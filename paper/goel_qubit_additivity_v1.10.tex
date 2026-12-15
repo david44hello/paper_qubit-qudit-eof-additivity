@@ -1,0 +1,1537 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array,graphicx,placeins,enumitem,needspace}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities},
+  pdfauthor={Dave Goel}
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\allowdisplaybreaks
+\raggedbottom
+\emergencystretch=1.8em
+
+\title[One Local Qubit Forces Universal Additivity]{One Local Qubit Forces Universal Additivity\\and Single-Letter Classical Capacities}
+\author{Dave Goel}
+\dedicatory{\normalfont\footnotesize First version: December 14, 2026. This version: December 15, 2026.}
+\subjclass[2020]{Primary 81P45, 94A40; Secondary 15A60, 47L07, 81P40}
+\keywords{entanglement of formation, entanglement cost, Schatten norm multiplicativity, Holevo capacity, strong-converse exponent, separable fidelity, LOCC simulation, Werner--Holevo channel}
+
+\begin{document}
+
+\begin{abstract}
+High-dimensional quantum states and channels violate additivity of entanglement of formation and output Schatten norm multiplicativity, so outside two-qubit or special channel regimes we generally know asymptotic entanglement costs and classical capacities only as infinite-copy regularizations. When we restrict one local Hilbert space to dimension at most two, these regularizations collapse to exact single-letter formulas for arbitrary partner dimensions. For states, we prove strong superadditivity of entanglement of formation, equality with entanglement cost, concave-roof norm and separable-fidelity multiplicativity, dilution strong-converse exponents, and separable infinite-dimensional extensions (with finite partner marginal entropy for entanglement cost). We establish all-order Schatten $r$-norm multiplicativity ($1 \le r \le \infty$) for arbitrary (even non-trace-preserving) completely positive maps, and unconstrained, energy-constrained, and strong-converse classical capacities plus parallel simulation cost for quantum channels. At dimension three, the Werner--Holevo channel and $3 \times 3$ antisymmetric state break multiplicativity for $r \ge 5$. To the extent permitted by Lean~4 (Mathlib), these results are formalized in Lean~4.\footnotemark
+\end{abstract}
+
+\maketitle
+\setcounter{footnote}{1}
+\footnotetext{Lean~4 verifies the finite-dimensional matching engine, right-derivative and two-row monotonicity estimates, concave-roof duality, and dimension-three sharpness directly, and verifies how the main additivity, capacity, strong-converse, simulation, and separable-space theorems follow from Vuong's two-row compression inequality and explicit operational interfaces. All ten checked top-level declarations passed \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Specifically, four finite-dimensional declarations (the Section~3 Fuchs--Caves and polar-unitary engine, the Section~4 right-derivative and Section~5 monotonicity estimates, Appendix~A concave-roof duality and separable fidelity, and Theorem~1.8 sharpness for $5 \le r \le \infty$) plus the Remark~A.2 qutrit witness are proved unconditionally; concrete matrix proofs of Proposition~4.1 and Theorems~1.1(1)--(2), 1.2, 1.3(1) (via Lemma~6.1 for Stinespring channel identification and pointwise superadditivity, together with the Theorem~1.3(3) Holevo budget-splitting reduction), and 1.5(1)--(2) follow from Vuong's two-row compression hypothesis; five operational interfaces supply coding, regularization, and reduction hypotheses (including the sandwiched R\'enyi interface used for one-shot additivity and the strong-converse exponent in Theorem~1.4); and Theorem~1.7 is verified as an abstract deduction with full trace-norm continuity left outside scope (details are documented in the companion repository). Lean source (released with this preprint): \url{https://github.com/david44hello/paper_qubit-qudit-eof-additivity}}
+
+
+\section{Introduction}
+
+
+A central obstacle in quantum Shannon theory is tensor-power regularization. For a bipartite quantum state $\rho$ or a quantum channel $\mathcal{N}$, we define operational quantities such as the entanglement cost $E_C(\rho) = \lim_{n \to \infty} n^{-1} E_F(\rho^{\otimes n})$ and the unassisted classical capacity $C(\mathcal{N}) = \lim_{n \to \infty} n^{-1} \chi(\mathcal{N}^{\otimes n})$ as limits over arbitrarily many entangled copies rather than single-copy optimizations. In general dimensions, these limits need not collapse. Already at local dimension three, Werner and Holevo \cite{WH02} disproved multiplicativity of maximum output Schatten $r$-norms for $r \ge 5$. Later, Hayden and Winter \cite{HW08} constructed counterexamples for every $r > 1$ in high dimensions, and Hastings \cite{Has09}, combined with Shor's equivalence theorem \cite{Sho04}, disproved additivity of minimum output entropy, Holevo capacity, and entanglement of formation in high dimensions. In low dimensions, however, no counterexample was known, and the qubit-restricted counterparts of Open Problems~7 and~10 of the Braunschweig collection \cite[Problems~7 and~10]{Kru05} remained explicitly open in Ruskai's problem list \cite[Problem~19, p.~16]{Rus07} and Holevo's survey \cite[Section~2.5]{Hol15}.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_qubit_additivity_landscape.pdf}
+  \caption{Phase diagram for bipartite-state additivity and multiplicativity on the local-dimension plane $(d_B, d_A)$ (channels and completely positive maps are shown separately in Figure~\ref{fig:channels}). \textbf{(a)}~Previously known landscape: general strong superadditivity and $E_C = E_F$ were established only at $(2,2)$ two-qubit states~\cite{DSYAW26} (blue square), leaving the entire $d_A = 2, d_B \ge 3$ strip and small-$d$ regimes open (gray), against high-dimensional $E_F$ failure at $d_A, d_B \gg 1$~\cite{Has09,Sho04} (crimson hatched). \textbf{(b)}~This paper: Theorems~1.1, 1.5, and~1.7 settle the entire $d_A = 2$ strip across all finite and separable infinite partner dimensions $d_B \le \infty$ (bold green, with the symmetric $d_B = 2$ strip stippled), right up to the sharp $(3,3)$ antisymmetric-state violation for $r > r_0 \approx 4.78$ (hence all $r \ge 5$; Theorem~1.8, crimson star).}
+  \label{fig:landscape}
+\end{figure}
+
+\begin{table}[t!]
+\centering
+\caption{Comparison of prior additivity and multiplicativity results with Theorems~1.1--1.8 proved in this paper.}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Problem} & \textbf{Prior Scope} & \textbf{Key Obstruction} & \textbf{This Paper (Theorems~1.1--1.8)} \\
+\midrule
+Entanglement of formation \& cost & Special subspaces~\cite{VDC02}; channel-induced states \& equivalences~\cite{MSW04,AB04}; $2 \times 2$ states~\cite{DSYAW26} (distinct measure: binary c--q EoP~\cite{Vuo26}) & No closed concurrence formula in $2 \times d$ ($d \ge 3$) & \textbf{Theorem~1.1:} Strong superadditivity of $E_F$ \& exact $E_C = E_F$ for all $\dim\mathcal{H}_A \le 2$ \\
+Schatten $\nu_r$ multiplicativity & Unital qubit~\cite{Kin02}, depolarizing~\cite{Kin03}, entanglement-breaking~\cite{Kin03b}, conjugate duality~\cite{Hol07,KMNR07} & Non-unital, rectangular, \& non-trace-preserving CP maps & \textbf{Theorem~1.2:} $\nu_r(\mathcal{N}\otimes\mathcal{M}) = \nu_r(\mathcal{N})\nu_r(\mathcal{M})$ ($1 \le r \le \infty$) for all CP maps with $d_{\mathrm{out}} \le 2$ or Kraus rank $\le 2$ \\
+Classical capacity \& Holevo additivity & Entanglement-breaking~\cite{Sho02}, unital/depol.~\cite{Kin02,Kin03}, qubit-environment~\cite{DSYAW26}, generalized amplitude-damping (GAD)~\cite{Fan26a}, phase-covariant~\cite{Wu26} & Multiple coherent Kraus operators in $\mathcal{B}(\mathbb{C}^d)\to\mathcal{B}(\mathbb{C}^2)$~\cite{Wu26} & \textbf{Theorem~1.3:} Strong $\chi$ additivity, $C = \chi$, and exact energy-constrained $C(E) = \chi(E)$ \\
+R\'enyi Holevo \& strong converse & Additive-norm covariant, entanglement-breaking, Hadamard~\cite{KW09,WWY14}; GAD~\cite{Fan26a}; regularized formula~\cite{CT26} & Output-filtered non-trace-preserving CP maps & \textbf{Theorem~1.4:} Strong additivity of $\chi_\alpha^*$ ($\alpha > 1$) \& single-letter $E_{\mathrm{sc},c}(R, \mathcal{N})$ \\
+Concave-roof $L_r$, $F_{\mathrm{sep}}$ \& dilution & Regularized dilution formula~\cite{GA26} & Multiplicativity of $L_r$ ($1 \le r \le \infty$) & \textbf{Theorem~1.5:} Complete $L_r$ multiplicativity, $E_G^{\log}$ additivity, \& single-letter $E_{\mathrm{dil}}(\rho, R)$ \\
+Parallel simulation \& $\infty$-dim.\ states & Qubit-to-qubit simulation~\cite{DSYAW26,Fan26b}; $\infty$-dim.\ $E_C$~\cite{YKHL25} & Arbitrary $d$, infinite marginal entropy & \textbf{Theorems~1.6--1.7:} Qubit-in/out $E_C^{\mathrm{par}}$ \& separable $\infty$-dim.\ extensions of state theorems \\
+Dimension-$3$ sharpness & Channel $\mathcal{W}_3$ ($r \ge 5$)~\cite{WH02}; $r = \infty$ geometric-measure examples~\cite{ZCH10} & Uniform analytic lift to $L_r(\rho_{\mathrm{as}}^{\otimes 2})$ ($5 \le r \le \infty$) & \textbf{Theorem~1.8:} Channel violation~\cite{WH02} lifted uniformly to $L_r$ and $F_{\mathrm{sep}}$ on $\rho_{\mathrm{as}}^{\otimes 2}$ ($5 \le r \le \infty$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Over the past quarter century, positive additivity and strong-converse results depended on either symmetry or two-qubit restrictions. Early work established additivity for entanglement-breaking channels \cite{Sho02,Kin03b}, unital qubit channels \cite{Kin02}, depolarizing channels \cite{Kin03}, and special mixed-state subspaces \cite{VDC02}. Strong converses were proved for additive-norm covariant, entanglement-breaking, and Hadamard channels \cite{KW09,WWY14}, and structural equivalences were established connecting entanglement of formation, Holevo capacity, complementary channels, minimum output entropy, and output norm multiplicativity \cite{MSW04,AB04,Sho04,Hol07,KMNR07}.
+
+Several 2026 preprints went further in dimension two: generalized amplitude-damping channels \cite{Fan26a}, phase-covariant channels \cite{Wu26}, arbitrary two-qubit states on $\mathbb{C}^2 \otimes \mathbb{C}^2$ with qubit simulation and qubit-environment capacity \cite[Theorem~1 and (7)--(8)]{DSYAW26}, and parallel and sequential simulation of channels between qubits \cite[Theorem~1 and Corollary~2]{Fan26b}. Both \cite[p.~3]{DSYAW26} and \cite[Section~6]{Wu26} pointed to two natural next problems. First, we would like to prove strong superadditivity and $E_C = E_F$ for general qubit--qudit states without Wootters's concurrence formula, which is available in closed form only on $\mathbb{C}^2 \otimes \mathbb{C}^2$. Second, we would like to prove strong Holevo additivity for rectangular channels $\mathcal{N}: \mathcal{B}(\mathbb{C}^d) \to \mathcal{B}(\mathbb{C}^2)$ with $d > 2$, where multiple Kraus operators $K_\ell$ in $\mathcal{N}(X) = \sum_\ell K_\ell X K_\ell^*$ create coherent cross-terms that block earlier block-entropy methods.
+
+In this paper, we prove that on a four-party cut $AA':BB'$ or on a tensor product $\mathcal{N} \otimes \mathcal{M}$ of completely positive maps, once we restrict a single local Hilbert space ($\dim \mathcal{H}_A \le 2$, or $\min\{\dim \mathcal{H}_{\mathrm{out}}, \mathrm{Kraus\ rank}\} \le 2$), we need no restriction on the other three subsystems. We then obtain exact single-letter formulas for all major additivity and strong-converse quantities, as summarized in Figures~\ref{fig:landscape} and~\ref{fig:channels} and Table~\ref{tab:overview}. To prove these results, we combine Vuong's 2026 resolution \cite[Theorem~1.1]{Vuo26} of Audenaert's two-row Schatten norm compression conjecture \cite{Aud08} with a matched two-sided basis construction in Section~3, where we realize the exact same $2 \times 2$ Gram matrix $G$ on the partner subsystem and on a purifying system.
+
+Throughout the paper, all Hilbert spaces are complex and, outside Appendix~B, finite dimensional; we treat a one-dimensional space as a qubit by isometric embedding into $\mathbb{C}^2$. All logarithms $\log$ are natural logarithms (nats), converting to bits upon dividing by $\log 2$, with $0 \log 0 = 0$.
+
+\emph{Organization.} In Section~1.1, we state Theorems~1.1--1.8, separating our two core structural theorems (Theorems~1.1--1.2) from their operational and infinite-dimensional consequences (Theorems~1.3--1.8). In Section~1.2, we outline the proof idea. In Section~2, we record preliminaries and Vuong's two-row compression theorem. In Section~3, we build the matched Fuchs--Caves and polar-unitary decomposition. In Sections~4--5, we prove Theorems~1.1 and~1.2. In Section~6, we deduce classical capacities and strong-converse exponents (Theorems~1.3--1.4), and in Section~7 we state three open questions. In Appendices~A--D, we prove concave-roof duality and parallel simulation (Theorems~1.5--1.6), separable infinite-dimensional extensions (Theorem~1.7), dimension-three sharpness (Theorem~1.8), and the coding verification and dependency summary.
+
+\needspace{6\baselineskip}
+\subsection{Statement of Main Theorems}
+
+We first state our two core structural theorems: strong superadditivity of entanglement of formation for qubit--qudit states (Theorem~1.1) and all-order Schatten norm multiplicativity for arbitrary non-trace-preserving completely positive maps with output dimension or Kraus rank at most two (Theorem~1.2). From these two theorems, we deduce all capacity, strong-converse, concave-roof, simulation, and infinite-dimensional results below.
+
+
+\begin{theorem}[{Strong superadditivity of entanglement of formation and exact entanglement cost}]
+Let $\mathcal{H}_A, \mathcal{H}_B, \mathcal{H}_{A'}, \mathcal{H}_{B'}$ be arbitrary finite-dimensional Hilbert spaces with $\dim \mathcal{H}_A \le 2$. Then:
+\begin{enumerate}
+\item (Strong superadditivity) For every density operator $\rho_{AA'BB'} \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_{A'} \otimes \mathcal{H}_B \otimes \mathcal{H}_{B'})$,
+\begin{equation}
+  E_F(AA':BB')_{\rho} \ge E_F(A:B)_{\rho_{AB}} + E_F(A':B')_{\rho_{A'B'}}.
+\end{equation}
+
+\item (Strong additivity) For every $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ and every $\sigma \in \mathcal{D}(\mathcal{H}_{A'} \otimes \mathcal{H}_{B'})$,
+\begin{equation}
+  E_F(\rho \otimes \sigma) = E_F(\rho) + E_F(\sigma).
+\end{equation}
+
+\item (Exact entanglement cost) For every $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ and every $\sigma \in \mathcal{D}(\mathcal{H}_{A'} \otimes \mathcal{H}_{B'})$,
+\begin{equation}
+  E_C(\rho) = E_F(\rho) \qquad \text{and} \qquad E_C(\rho \otimes \sigma) = E_F(\rho) + E_C(\sigma).
+\end{equation}
+
+
+\end{enumerate}
+\end{theorem}
+
+With Theorem~1.1, we resolve the open question of Dong, Song, Ye, Adesso, and Wang \cite[p. 3]{DSYAW26} for all qubit--qudit states and correlated pairs without using any closed-form concurrence formula.
+
+\begin{theorem}[{All-order multiplicativity of maximum output Schatten norms}]
+Let $\mathcal{N}: \mathcal{B}(\mathcal{H}_{\mathrm{in}}) \to \mathcal{B}(\mathcal{H}_{\mathrm{out}})$ be a completely positive map (not necessarily trace preserving) between finite-dimensional Hilbert spaces such that either $\dim \mathcal{H}_{\mathrm{out}} \le 2$ or the Kraus rank of $\mathcal{N}$ is at most $2$. Then for every finite-dimensional completely positive map $\mathcal{M}: \mathcal{B}(\mathcal{H}'_{\mathrm{in}}) \to \mathcal{B}(\mathcal{H}'_{\mathrm{out}})$ and every $1 \le r \le \infty$,
+\begin{equation}
+  \nu_r(\mathcal{N} \otimes \mathcal{M}) = \nu_r(\mathcal{N})\,\nu_r(\mathcal{M}),
+\end{equation}
+where $\nu_r(\Phi) := \sup \{ \|\Phi(\rho)\|_r : \rho \in \mathcal{D}(\mathcal{H}_{\mathrm{in}}) \} = \sup \{ \|\Phi(|\psi\rangle\langle\psi|)\|_r : \|\psi\| = 1 \}$. In particular, when $\mathcal{N}$ and $\mathcal{M}$ are quantum channels (completely positive and trace preserving), all minimum output R\'enyi-$r$ entropies are strongly additive for every $1 \le r \le \infty$:
+\begin{equation}
+  S_{r,\min}(\mathcal{N} \otimes \mathcal{M}) = S_{r,\min}(\mathcal{N}) + S_{r,\min}(\mathcal{M}).
+\end{equation}
+
+
+\end{theorem}
+
+Because we prove Theorem~1.2 for arbitrary non-trace-preserving completely positive maps, we can apply it to arbitrary input and output Kraus filters $X \mapsto K_1 \mathcal{N}(K_0 X K_0^*) K_1^*$. We use this generality directly in our proofs of sandwiched R\'enyi Holevo additivity (Theorem~1.4) and the dual concave-roof theorem (Theorem~1.5).
+
+We next state the main operational consequences for classical communication, entanglement dilution, channel simulation, infinite-dimensional states, and dimension-three sharpness.
+
+\begin{theorem}[{Strong additivity of Holevo information and unconstrained and energy-constrained classical capacity}]
+Let $\mathcal{N}: \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$ be a finite-dimensional quantum channel with either $\dim \mathcal{H}_B \le 2$ or Kraus rank at most $2$, and let $\mathcal{M}: \mathcal{B}(\mathcal{H}_{A'}) \to \mathcal{B}(\mathcal{H}_{B'})$ be an arbitrary finite-dimensional quantum channel. Then:
+\begin{enumerate}
+\item (Pointwise superadditivity of output-entropy convex closure) For every $\rho_{AA'} \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_{A'})$,
+\begin{equation}
+  \widehat{S}_{\mathcal{N} \otimes \mathcal{M}}(\rho_{AA'}) \ge \widehat{S}_{\mathcal{N}}(\rho_A) + \widehat{S}_{\mathcal{M}}(\rho_{A'}),
+\end{equation}
+and consequently the fixed-barycenter Holevo information satisfies $\chi(\mathcal{N} \otimes \mathcal{M}, \rho_{AA'}) \le \chi(\mathcal{N}, \rho_A) + \chi(\mathcal{M}, \rho_{A'})$.
+\item (Strong additivity and single-letter unconstrained classical capacity)
+\begin{equation}
+  \chi(\mathcal{N} \otimes \mathcal{M}) = \chi(\mathcal{N}) + \chi(\mathcal{M}), \qquad C(\mathcal{N}) = \chi(\mathcal{N}), \qquad C(\mathcal{N} \otimes \mathcal{M}) = \chi(\mathcal{N}) + C(\mathcal{M}).
+\end{equation}
+
+\item (Energy-constrained classical capacity) For any Hermitian input observables $H_A \in \mathcal{B}(\mathcal{H}_A)$ and $H_{A'} \in \mathcal{B}(\mathcal{H}_{A'})$ and any energy budgets $E \ge \lambda_{\min}(H_A)$ and $E' \ge \lambda_{\min}(H_{A'})$,
+\begin{equation}
+\begin{aligned}
+  \chi(\mathcal{N} \otimes \mathcal{M};\; &H_A \otimes I + I \otimes H_{A'}, E + E') \\
+  &= \sup_{\substack{E_1 \ge \lambda_{\min}(H_A),\; E_2 \ge \lambda_{\min}(H_{A'}) \\ E_1 + E_2 \le E + E'}} \bigl[\chi(\mathcal{N}; H_A, E_1) + \chi(\mathcal{M}; H_{A'}, E_2)\bigr],
+\end{aligned}
+\end{equation}
+and the energy-constrained unassisted classical capacity of $\mathcal{N}$ equals its single-letter constrained Holevo information:
+\begin{equation}
+  C(\mathcal{N}; H_A, E) = \chi(\mathcal{N}; H_A, E).
+\end{equation}
+
+
+\end{enumerate}
+\end{theorem}
+
+With Theorem~1.3, we settle the multi-coherent-Kraus obstruction for rectangular qudit-to-qubit channels $\mathcal{N}: \mathcal{B}(\mathbb{C}^d) \to \mathcal{B}(\mathbb{C}^2)$ ($d > 2$) raised in \cite[Section 6]{Wu26}. We also cover every complementary channel of a qubit-output channel (all Kraus-rank-$\le 2$ channels of arbitrary input and output dimensions) and extend \cite[(8)]{DSYAW26} beyond qubit environments. Two other open questions in \cite[Section 6]{Wu26} (non-diagonal covariance groups and the square-channel additivity threshold $N$) remain separate.
+
+\begin{theorem}[{Sandwiched R\'enyi-$\alpha$ Holevo additivity and exact single-letter classical strong-converse exponent}]
+Let $\mathcal{N}: \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$ be a finite-dimensional quantum channel with either $\dim \mathcal{H}_B \le 2$ or Kraus rank at most $2$, and let $\mathcal{M}: \mathcal{B}(\mathcal{H}_{A'}) \to \mathcal{B}(\mathcal{H}_{B'})$ be an arbitrary finite-dimensional quantum channel. Then for every $\alpha > 1$, the sandwiched R\'enyi-$\alpha$ Holevo information $\chi_\alpha^*$ is strongly additive:
+\begin{equation}
+  \chi_\alpha^*(\mathcal{N} \otimes \mathcal{M}) = \chi_\alpha^*(\mathcal{N}) + \chi_\alpha^*(\mathcal{M}).
+\end{equation}
+
+Hence, for every rate $R \ge 0$ (in nats per channel use), the optimal classical strong-converse exponent of $\mathcal{N}$ admits the exact single-letter expression
+\begin{equation}
+  E_{\mathrm{sc}, c}(R, \mathcal{N}) = \sup_{\alpha > 1} \frac{\alpha - 1}{\alpha}\bigl(R - \chi_\alpha^*(\mathcal{N})\bigr).
+\end{equation}
+
+
+\end{theorem}
+
+\begin{theorem}[{Multiplicativity of the concave-roof Schatten functional, logarithmic geometric measure of entanglement, and exact LOCC dilution strong-converse exponent}]
+For any finite-dimensional bipartite state $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ and $1 \le r \le \infty$, define
+\begin{equation}
+  L_r(\rho) := \max_{\rho = \sum_k t_k |\psi_k\rangle\langle\psi_k|} \sum_k t_k \bigl\|\operatorname{Tr}_B |\psi_k\rangle\langle\psi_k|\bigr\|_r,
+\end{equation}
+where the maximum runs over finite pure-state decompositions of $\rho$. Suppose $\dim \mathcal{H}_A \le 2$. Then:
+\begin{enumerate}
+\item (Complete multiplicativity) For every finite-dimensional bipartite state $\sigma \in \mathcal{D}(\mathcal{H}_{A'} \otimes \mathcal{H}_{B'})$ and every $1 \le r \le \infty$,
+\begin{equation}
+  L_r(\rho \otimes \sigma) = L_r(\rho)\,L_r(\sigma).
+\end{equation}
+
+\item (Maximum squared separable fidelity and logarithmic geometric measure of entanglement) Using the squared Uhlmann fidelity $F(\omega, \tau) := \|\sqrt{\omega}\sqrt{\tau}\|_1^2$, define $F_{\mathrm{sep}}(\omega) := \max_{\tau \in \mathrm{SEP}} F(\omega, \tau)$ and the logarithmic geometric measure of entanglement $E_G^{\log}(\omega) := -\log F_{\mathrm{sep}}(\omega)$. For every bipartite state $\omega$, $L_\infty(\omega) = F_{\mathrm{sep}}(\omega)$. Thus, for $\dim \mathcal{H}_A \le 2$ and arbitrary $\sigma$,
+\begin{equation}
+  F_{\mathrm{sep}}(\rho \otimes \sigma) = F_{\mathrm{sep}}(\rho)\,F_{\mathrm{sep}}(\sigma) \qquad \text{and} \qquad E_G^{\log}(\rho \otimes \sigma) = E_G^{\log}(\rho) + E_G^{\log}(\sigma),
+\end{equation}
+while the standard geometric measure $E_G(\omega) := 1 - F_{\mathrm{sep}}(\omega)$ obeys $E_G(\rho \otimes \sigma) = E_G(\rho) + E_G(\sigma) - E_G(\rho)E_G(\sigma)$.
+\item (Exact single-letter LOCC dilution strong-converse exponent) Let $F_\rho^*(n, k)$ denote the supremal squared Uhlmann fidelity to $\rho^{\otimes n}$ achievable by LOCC from a maximally entangled state of Schmidt rank $k$. For every $R \ge 0$ (in nats),
+\begin{equation}
+  E_{\mathrm{dil}}(\rho, R) := \lim_{n \to \infty} -\frac{1}{n}\log F_\rho^*\bigl(n, \lfloor e^{nR} \rfloor\bigr) = \sup_{0 \le t \le 1} \Bigl\{ -\log L_{1/(1-t)}(\rho) - t R \Bigr\},
+\end{equation}
+with the convention $1/(1-t) = \infty$ at $t = 1$. The right derivative of $t \mapsto -\log L_{1/(1-t)}(\rho)$ at $t = 0$ equals $E_F(\rho)$, so the exponent is strictly positive whenever $R < E_F(\rho)$.
+
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[{Exact parallel LOCC simulation cost of channels with qubit input or qubit output}]
+Let $\mathcal{N}: \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$ be a finite-dimensional quantum channel with either $\dim \mathcal{H}_A \le 2$ or $\dim \mathcal{H}_B \le 2$. Let $E_C^{\mathrm{par}}(\mathcal{N})$ denote its parallel LOCC entanglement simulation cost in the sense of Berta, Brand\~ao, Christandl, and Wehner \cite{BBCW13}. Then
+\begin{equation}
+  E_C^{\mathrm{par}}(\mathcal{N}) = \max_{|\psi\rangle_{AA'}} E_F\!\bigl((\mathcal{N} \otimes \mathcal{I}_{A'})(|\psi\rangle\langle\psi|)\bigr),
+\end{equation}
+where $\mathcal{H}_{A'} \cong \mathcal{H}_A$ and the maximum runs over unit vectors $|\psi\rangle_{AA'}$. For every finite-dimensional quantum channel $\mathcal{M}$, the parallel simulation cost is also strongly additive:
+\begin{equation}
+  E_C^{\mathrm{par}}(\mathcal{N} \otimes \mathcal{M}) = E_C^{\mathrm{par}}(\mathcal{N}) + E_C^{\mathrm{par}}(\mathcal{M}).
+\end{equation}
+
+
+\end{theorem}
+
+\begin{theorem}[{Extension to a qubit coupled to an arbitrary separable Hilbert space}]
+Let $\mathcal{H}_A$ satisfy $\dim \mathcal{H}_A \le 2$, and let $\mathcal{H}_B, \mathcal{H}_{A'}, \mathcal{H}_{B'}$ be arbitrary separable (possibly infinite-dimensional) complex Hilbert spaces. Let $E_F^c$ denote the measure convex roof entanglement of formation \cite{Shi10}. Then:
+\begin{enumerate}
+\item For every state $\rho_{AA'BB'} \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_{A'} \otimes \mathcal{H}_B \otimes \mathcal{H}_{B'})$,
+\begin{equation}
+  E_F^c(AA':BB')_\rho \ge E_F^c(A:B)_{\rho_{AB}} + E_F^c(A':B')_{\rho_{A'B'}}
+\end{equation}
+in $[0, +\infty]$, with no energy or finite-entropy assumption on $\mathcal{H}_B, \mathcal{H}_{A'}, \mathcal{H}_{B'}$; for product states, $E_F^c(\rho \otimes \sigma) = E_F^c(\rho) + E_F^c(\sigma)$.
+\item For every $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$, the LOCC entanglement cost and both one-way LOCC entanglement costs equal $E_F^c(\rho)$:
+\begin{equation}
+  E_C(\rho) = E_{C,\to}(\rho) = E_{C,\leftarrow}(\rho) = E_F^c(\rho).
+\end{equation}
+
+If $\sigma \in \mathcal{D}(\mathcal{H}_{A'} \otimes \mathcal{H}_{B'})$ has at least one finite marginal entropy ($\min\{S(\sigma_{A'}), S(\sigma_{B'})\} < \infty$), then $E_C(\rho \otimes \sigma) = E_F^c(\rho) + E_C(\sigma)$.
+\item The measure-roof functional $L_r(\rho) := \sup_{\int \psi\, d\mu = \rho} \int \|\operatorname{Tr}_B \psi\|_r\, d\mu$ ($1 \le r \le \infty$) is trace-norm continuous on $\mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ and satisfies $L_r(\rho \otimes \sigma) = L_r(\rho)L_r(\sigma)$ for every $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ and every $\sigma \in \mathcal{D}(\mathcal{H}_{A'} \otimes \mathcal{H}_{B'})$. Hence the single-letter LOCC dilution strong-converse exponent (1.15) holds verbatim for every state $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$.
+
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[{Sharpness of the dimension-two threshold for uniform all-order multiplicativity}]
+Let $\mathcal{W}_3: \mathcal{B}(\mathbb{C}^3) \to \mathcal{B}(\mathbb{C}^3)$ be the three-dimensional Werner--Holevo channel $\mathcal{W}_3(X) = \frac{1}{2}(\operatorname{Tr}(X)I_3 - X^T)$, which has output dimension $3$ and Kraus rank $3$, and let $\rho_{\mathrm{as}} = \frac{1}{3} V V^* \in \mathcal{D}(\mathbb{C}^3 \otimes \mathbb{C}^3)$ be the normalized projection onto the three-dimensional antisymmetric subspace, where $V: \mathbb{C}^3 \to \mathbb{C}^3 \otimes \mathbb{C}^3$ is the antisymmetric Stinespring isometry of $\mathcal{W}_3$. Then for every $5 \le r \le \infty$,
+\begin{equation}
+  \nu_r(\mathcal{W}_3 \otimes \mathcal{W}_3) > \nu_r(\mathcal{W}_3)^2 \qquad \text{and} \qquad L_r(\rho_{\mathrm{as}}^{\otimes 2}) > L_r(\rho_{\mathrm{as}})^2.
+\end{equation}
+
+Thus both all-order maximum output Schatten norm multiplicativity (Theorem~1.2, where the channel inequality in (1.20) is due to~\cite{WH02}) and all-order concave-roof multiplicativity, including maximum squared separable fidelity (Theorem~1.5 at $r = \infty$), fail already at local dimension $3$. This complements prior $r = \infty$ antisymmetric-state geometric-measure violations~\cite{ZCH10} via a uniform analytic lift of $\mathcal{W}_3^{\otimes 2}$ across $5 \le r \le \infty$.
+
+\end{theorem}
+
+
+\subsection{Idea of the Proof}
+
+Why does restricting a single subsystem $A$ to dimension at most two collapse asymptotic regularization across arbitrarily large partner spaces? A $2 \times 2$ Hermitian matrix has only one off-diagonal entry $f$. Because of this, we can choose two separate orthonormal bases, one on $\mathcal{H}_B$ and one on the purifying space $\mathcal{H}_C$, that saturate that off-diagonal fidelity $f$ at the same time, and we can align every branch coherently using diagonal qubit phase rotations $D_k = \operatorname{diag}(1, e^{i\phi_k})$. At dimension three, we have three off-diagonal phases and only two relative phase parameters, so this alignment fails. From the resulting $2 \times N$ block matrix, we apply Vuong's two-row Schatten norm compression inequality (Theorem~2.1) to deduce Theorems~1.1 and~1.2 together.
+
+Specifically, given any tripartite pure vector $|\Psi\rangle_{ABC} = |0\rangle \otimes |u_0\rangle + |1\rangle \otimes |u_1\rangle$ with $\dim \mathcal{H}_A \le 2$, let $U_i : \mathcal{H}_C \to \mathcal{H}_B$ be the coefficient matrix of $|u_i\rangle$ and set $P_i := U_i U_i^*$, $p_i := \operatorname{Tr}(P_i)$, and $f := \|\sqrt{P_0}\sqrt{P_1}\|_1 = \|U_0^* U_1\|_1$. We form the $2 \times 2$ Gram matrix
+\[
+  G := \begin{pmatrix} p_0 & f \\ f & p_1 \end{pmatrix} \ge 0.
+\]
+In Section~3, we construct two distinct orthonormal bases that realize $G$ simultaneously:
+\begin{enumerate}
+\item \emph{On $\mathcal{H}_B$ (Lemma~3.2):} using the singular-marginal Fuchs--Caves basis $\{|b_j\rangle\}$~\cite{FC95,Vuo26}, we obtain a $2 \times d_B$ entrywise nonnegative matrix $X_{ij} = \sqrt{\langle b_j, P_i b_j\rangle}$ with $X X^* = G$. When $\mathcal{H}_C = \mathcal{H}_{A'} \otimes \mathcal{H}_{B'}$, we partition $|\Psi\rangle$ across $AA' \mid BB'$ in this basis into a $2 \times d_B$ block matrix $T = [T_{ij}]$; its $2$-norm table $C_2(T)$ (defined in Theorem~2.1) equals $X$, and we have $C_2(T)C_2(T)^* = G$.
+\item \emph{On $\mathcal{H}_C$ (Lemma~3.3):} by diagonalizing a unitary extension of the polar factor of $U_0^* U_1$, we obtain an orthonormal basis $\{v_k\}$ of $\mathcal{H}_C$ and an unrotated pure-state decomposition $\rho_{AB} = \sum_k |z_k\rangle\langle z_k|$. After diagonal phase rotations $D_k$, the qubit reductions $\tau_k = \operatorname{Tr}_B |z_k\rangle\langle z_k|$ sum to the exact same matrix $G = \sum_k D_k \tau_k D_k^*$. By concavity and unitary invariance (Proposition~3.4), we have $S(G) \ge E_F(A:B)_{\rho_{AB}}$ and $\|G\|_r \le \sum_k \|\tau_k\|_r$ for all $1 \le r \le \infty$.
+\end{enumerate}
+
+From the upper branch $\|T\|_{2r} \le \|C_{2r}(T)\|_{2r}$ ($r \ge 1$) of Vuong's inequality (Theorem~2.1), we obtain both core theorems:
+\begin{itemize}
+\item \emph{Derivative at $r \downarrow 1$ (Section~4, Theorem~1.1):} we raise $\|T\|_{2r} \le \|C_{2r}(T)\|_{2r}$ to the $2r$-th power to obtain $\operatorname{Tr}(\rho_{AA'}^r) \le \operatorname{Tr}(M(r)^r)$, where $M(r) := C_{2r}(T)C_{2r}(T)^*$ and $M(1) = G$. Subtracting $1$, dividing by $r - 1$, and adding and subtracting $\operatorname{Tr}(M(r))$, we split the quotient into $(\operatorname{Tr}(M(r)^r) - \operatorname{Tr}(M(r)))/(r-1)$ and $(\operatorname{Tr}(M(r)) - 1)/(r-1)$; as $r \downarrow 1$, we recover $-S(G)$ on $A:B$ and $-\sum_{i,j} q_{ij} S(\tau_{ij})$ on the partner branches $A':B'$.
+\item \emph{All orders $r \ge 1$ for non-TP CP maps (Section~5, Theorem~1.2):} we apply Section~3 to $|\Phi\rangle = (V \otimes I)|\psi\rangle$ \emph{before} acting with the partner Stinespring operator $W$. Because the resulting $\mathcal{H}_E$ basis does not depend on $\mathcal{M}$, we have $\|T_{ij}\|_{2r} \le \nu_r(\mathcal{M})^{1/2} X_{ij}$ for every block $T_{ij}$. Combining this bound with entrywise monotonicity of $2 \times N$ nonnegative tables (Lemma~5.1), we have $\|(\mathcal{N}\otimes\mathcal{M})(|\psi\rangle\langle\psi|)\|_r \le \nu_r(\mathcal{M}) \|G\|_r \le \nu_r(\mathcal{M})\nu_r(\mathcal{N})$. By complementary-map duality~\cite{Hol07,KMNR07}, we transfer the bound from output dimension $\le 2$ to Kraus rank $\le 2$.
+\end{itemize}
+Related purifier-eigenbasis phase alignments were used in two-qubit and specialized settings in \cite[Appendix~A.1, Lemma~4]{Fan26b}, \cite[(5.11)]{Wu26}, and \cite[(34)]{Fan26a}; Vuong \cite[Corollary~1.2]{Vuo26} applied the singular Fuchs--Caves basis to binary classical--quantum entanglement of purification. We collect additional scope notes and proof dependencies in Appendix~D.2.
+
+
+
+\section{Preliminaries}
+
+
+For a complex Hilbert space $\mathcal{H}$, let $\mathcal{B}(\mathcal{H})$ be the space of bounded linear operators, $\mathcal{B}_1(\mathcal{H})$ the trace-class operators, and $\mathcal{D}(\mathcal{H}) := \{ \rho \in \mathcal{B}_1(\mathcal{H}) : \rho \ge 0,\; \operatorname{Tr}\rho = 1 \}$ the set of density operators (states). For a finite-dimensional operator $X$, write $|X| := (X^* X)^{1/2}$. Its Schatten $p$-norm is
+\begin{equation}
+  \|X\|_p := \bigl(\operatorname{Tr}|X|^p\bigr)^{1/p} \quad (1 \le p < \infty), \qquad \|X\|_\infty := \sup_{\|v\| = 1} \|Xv\|.
+\end{equation}
+
+For a positive semidefinite operator $\rho \ge 0$ with nonzero eigenvalues $(\lambda_j)$, its von Neumann entropy (in nats) is $S(\rho) := -\operatorname{Tr}(\rho \log \rho) = -\sum_j \lambda_j \log \lambda_j$, and for a state $\rho$ and $r \in (1, \infty)$ its R\'enyi-$r$ entropy is $S_r(\rho) := \frac{1}{1-r}\log \operatorname{Tr}(\rho^r)$, with $S_1(\rho) = S(\rho)$ and $S_\infty(\rho) = -\log \|\rho\|_\infty$. For a bipartite state $\rho_{AB} \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ in finite dimensions, its entanglement of formation is
+\begin{equation}
+  E_F(A:B)_\rho = E_F(\rho) := \inf \sum_k t_k \, S\bigl(\operatorname{Tr}_B |\psi_k\rangle\langle\psi_k|\bigr),
+\end{equation}
+where the infimum runs over all finite pure-state decompositions $\rho = \sum_k t_k |\psi_k\rangle\langle\psi_k|$ with $t_k > 0$, $\sum_k t_k = 1$, and unit vectors $|\psi_k\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$. By Carath\'eodory's theorem on the compact space of pure states, the infimum in (2.2) is attained, and $E_F$ is convex on $\mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$. By the regularization theorem of Hayden, Horodecki, and Terhal \cite[Theorem 1]{HHT01}, the asymptotic LOCC entanglement cost of a finite-dimensional bipartite state $\rho$ equals $E_C(\rho) = \lim_{n \to \infty} n^{-1} E_F(\rho^{\otimes n})$.
+
+For a finite-dimensional completely positive (CP) map $\mathcal{N}: \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$, its Kraus rank is the minimum number of operators $K_\ell$ in a representation $\mathcal{N}(X) = \sum_\ell K_\ell X K_\ell^*$. In a minimal Stinespring representation $\mathcal{N}(X) = \operatorname{Tr}_E(V X V^*)$ with linear operator $V: \mathcal{H}_A \to \mathcal{H}_B \otimes \mathcal{H}_E$ (an isometry when $\mathcal{N}$ is trace preserving), the Kraus rank equals $\dim \mathcal{H}_E$. The complementary map is $\mathcal{N}^c(X) := \operatorname{Tr}_B(V X V^*): \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_E)$.
+
+Our single external matrix-analytic input is Vuong's resolution \cite{Vuo26} of Audenaert's two-row Schatten norm compression conjecture \cite[Conjecture 1]{Aud08}.
+
+\begin{theorem}[{Two-row Schatten norm compression \cite[Theorem 1.1, (1.2), and \S 9.8]{Vuo26}}]
+Let $N \ge 1$ be an integer, and let $T = \begin{pmatrix} A_1 & \cdots & A_N \\ B_1 & \cdots & B_N \end{pmatrix}$ be a block matrix with compatible complex blocks $A_j \in \mathbb{C}^{r_1 \times k_j}$ and $B_j \in \mathbb{C}^{r_2 \times k_j}$ ($1 \le j \le N$). For $1 \le p \le \infty$, define the $2 \times N$ nonnegative scalar matrix
+\[
+  C_p(T) := \begin{pmatrix} \|A_1\|_p & \cdots & \|A_N\|_p \\ \|B_1\|_p & \cdots & \|B_N\|_p \end{pmatrix}.
+\]
+
+Then
+\begin{equation}
+  \|T\|_p \ge \|C_p(T)\|_p \quad (1 \le p \le 2), \qquad \|T\|_p \le \|C_p(T)\|_p \quad (2 \le p \le \infty),
+\end{equation}
+with equality $\|T\|_2 = \|C_2(T)\|_2$ at $p = 2$.
+
+\end{theorem}
+
+In fact, we will use only the upper branch $2 \le p \le \infty$ of (2.3) (together with equality at $p = 2$), writing $p = 2r$ for $1 \le r \le \infty$.
+
+
+
+\section{Matching the Fuchs--Caves Basis and Polar-Unitary Purifier Ensemble}
+
+
+The goal of this section is to build a two-sided bridge for any tripartite vector $|\Psi\rangle_{ABC}$ with $\dim \mathcal{H}_A \le 2$. We construct two distinct orthonormal bases, one on $\mathcal{H}_B$ (Lemma~3.2) and one on the purifying system $\mathcal{H}_C$ (Lemma~3.3), that both reproduce the exact same $2 \times 2$ positive semidefinite matrix $G$. In Sections~4 and~5, the $\mathcal{H}_B$ basis supplies the block partition for Vuong's $2 \times N$ compression (Theorem~2.1). At the same time, the $\mathcal{H}_C$ basis lower-bounds $S(G)$ by $E_F(A:B)$ and upper-bounds $\|G\|_r$ by a pure-ensemble average (Proposition~3.4).
+
+Let $\mathcal{H}_A, \mathcal{H}_B, \mathcal{H}_C$ be finite-dimensional Hilbert spaces with $\dim \mathcal{H}_A = 2$ (if $\dim \mathcal{H}_A = 1$, embed $\mathcal{H}_A$ isometrically as $\mathbb{C}|0\rangle \subset \mathbb{C}^2$). Fix an orthonormal basis $\{|0\rangle, |1\rangle\}$ of $\mathcal{H}_A$, and let $|\Psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B \otimes \mathcal{H}_C$ be an arbitrary vector, not necessarily normalized. Expand $|\Psi\rangle$ as
+\begin{equation}
+  |\Psi\rangle = |0\rangle \otimes |u_0\rangle + |1\rangle \otimes |u_1\rangle, \qquad |u_0\rangle, |u_1\rangle \in \mathcal{H}_B \otimes \mathcal{H}_C.
+\end{equation}
+
+Fix reference orthonormal bases $\{|e_m\rangle\}$ of $\mathcal{H}_B$ and $\{|f_n\rangle\}$ of $\mathcal{H}_C$, and associate to each $|u_i\rangle = \sum_{m,n} (U_i)_{mn} |e_m\rangle \otimes |f_n\rangle$ its coefficient matrix $U_i: \mathcal{H}_C \to \mathcal{H}_B$ ($i \in \{0, 1\}$), where we identify $\mathcal{H}_C$ with its conjugate space via the complex-conjugation involution $\overline{\sum_n c_n |f_n\rangle} := \sum_n \overline{c_n} |f_n\rangle$. Thus for any vector $v \in \mathcal{H}_C$,
+\begin{equation}
+  (\langle \bar{v}|_C)|u_i\rangle = U_i v \in \mathcal{H}_B, \qquad \operatorname{Tr}_C(|u_i\rangle\langle u_j|) = U_i U_j^*,
+\end{equation}
+and the reduced operator $\rho_{AB} := \operatorname{Tr}_C |\Psi\rangle\langle\Psi|$ has $2 \times 2$ block form $\bigl[U_i U_j^*\bigr]_{i,j \in \{0,1\}}$. Define the conditional positive semidefinite operators on $\mathcal{H}_B$,
+\begin{equation}
+  P_0 := U_0 U_0^*, \qquad P_1 := U_1 U_1^*, \qquad p_i := \operatorname{Tr}(P_i) = \|u_i\|^2 \quad (i \in \{0,1\}),
+\end{equation}
+and the nonnegative scalar $f$ and $2 \times 2$ matrix $G$ by
+\begin{equation}
+  f := \|\sqrt{P_0}\sqrt{P_1}\|_1, \qquad G := \begin{pmatrix} p_0 & f \\ f & p_1 \end{pmatrix}.
+\end{equation}
+
+
+\begin{lemma}[{Trace-norm identity and positivity of $G$}]
+We have $f = \|U_0^* U_1\|_1$, and $G$ is positive semidefinite with $\operatorname{Tr}(G) = \|\Psi\|^2$.
+
+\end{lemma}
+
+\begin{proof}
+Set $Z := U_0^* U_1: \mathcal{H}_C \to \mathcal{H}_C$. Then $Z^* Z = U_1^* U_0 U_0^* U_1 = U_1^* P_0 U_1$. For any two matrices $R, S$ of compatible sizes, $RS$ and $SR$ have identical nonzero eigenvalues with identical algebraic multiplicities. Setting $R = U_1^* \sqrt{P_0}$ and $S = \sqrt{P_0} U_1$, we see that $Z^* Z = RS$ and $SR = \sqrt{P_0} U_1 U_1^* \sqrt{P_0} = \sqrt{P_0} P_1 \sqrt{P_0}$ share the exact same nonzero eigenvalues. We take positive square roots and sum to obtain
+\begin{equation}
+  \|U_0^* U_1\|_1 = \operatorname{Tr}\bigl((Z^* Z)^{1/2}\bigr) = \operatorname{Tr}\bigl((\sqrt{P_0} P_1 \sqrt{P_0})^{1/2}\bigr) = \|\sqrt{P_0}\sqrt{P_1}\|_1 = f.
+\end{equation}
+
+By Cauchy--Schwarz for the Hilbert--Schmidt inner product, $f = \|\sqrt{P_0}\sqrt{P_1}\|_1 \le \|\sqrt{P_0}\|_2 \|\sqrt{P_1}\|_2 = \sqrt{p_0 p_1}$, so $\det(G) = p_0 p_1 - f^2 \ge 0$. Since $p_0, p_1 \ge 0$ and $p_0 + p_1 = \|u_0\|^2 + \|u_1\|^2 = \|\Psi\|^2$, it follows that $G \ge 0$ and $\operatorname{Tr}(G) = \|\Psi\|^2$.
+\end{proof}
+
+
+The heart of our method is that the exact same $2 \times 2$ matrix $G$ is attained on both $\mathcal{H}_B$ and $\mathcal{H}_C$. On $\mathcal{H}_B$, we use the singular-marginal Fuchs--Caves measurement (Lemma~3.2, following \cite{FC95} and \cite[proof of Corollary~1.2]{Vuo26}). On $\mathcal{H}_C$, we construct a polar-unitary ensemble (Lemma~3.3), extending the two-qubit purifier alignment of \cite[Appendix~A.1, Lemma~4]{Fan26b} to arbitrary partner dimension and any fixed qubit basis.
+
+\begin{lemma}[{Singular-marginal Fuchs--Caves basis on $\mathcal{H}_B$, cf. \cite{FC95} and \cite[proof of Corollary 1.2]{Vuo26}}]
+There exists an orthonormal basis $\{|b_j\rangle\}_{j=1}^{d_B}$ of $\mathcal{H}_B$ such that the $2 \times d_B$ entrywise nonnegative matrix $X$ with entries $X_{ij} := \sqrt{\langle b_j, P_i b_j\rangle}$ ($i \in \{0,1\}$, $1 \le j \le d_B$) satisfies
+\begin{equation}
+  X X^* = G.
+\end{equation}
+
+
+\end{lemma}
+
+\begin{proof}
+For every orthonormal basis $\{|b_j\rangle\}$ of $\mathcal{H}_B$, the diagonal entries of $X X^*$ are $\sum_{j=1}^{d_B} X_{ij}^2 = \sum_{j=1}^{d_B} \langle b_j, P_i b_j\rangle = \operatorname{Tr}(P_i) = p_i$. Thus (3.6) reduces to constructing $\{|b_j\rangle\}$ such that $\sum_{j=1}^{d_B} X_{0j} X_{1j} = f$.
+
+If $P_0 = 0$, then $f = 0$ and $X_{0j} = 0$ for every orthonormal basis of $\mathcal{H}_B$, so (3.6) holds trivially. Assume now that $P_0 \neq 0$, let $\mathcal{S} := \operatorname{ran}(P_0) = \ker(P_0)^\perp$ with dimension $d_{\mathcal{S}} := \dim \mathcal{S}$, and let $\Pi: \mathcal{H}_B \to \mathcal{S}$ be the orthogonal projection onto $\mathcal{S}$. Write $P_0^{-1/2}$ for the inverse of $\sqrt{P_0}$ on $\mathcal{S}$ (extended by zero on $\ker(P_0)$). To saturate the Cauchy--Schwarz bound $\sum_j X_{0j} X_{1j} \le f$, we introduce the Fuchs--Caves observable (the operator geometric mean $P_0^{-1} \# (\Pi P_1 \Pi)$ on $\mathcal{S}$), defining the positive semidefinite operator $H$ on $\mathcal{S}$ by
+\begin{equation}
+  H := P_0^{-1/2} \bigl(\sqrt{P_0}\, P_1 \sqrt{P_0}\bigr)^{1/2} P_0^{-1/2}.
+\end{equation}
+
+Because $\sqrt{P_0}$ maps $\mathcal{S}$ bijectively onto $\mathcal{S}$ and vanishes on $\ker(P_0)$, the operator $\sqrt{P_0}\, P_1 \sqrt{P_0}$ preserves $\mathcal{S}$ and vanishes on $\ker(P_0)$, and the same holds for its positive square root. By direct multiplication on $\mathcal{S}$, we have
+\begin{equation}
+  H P_0 H = P_0^{-1/2} \bigl(\sqrt{P_0}\, P_1 \sqrt{P_0}\bigr)^{1/2} \Pi \bigl(\sqrt{P_0}\, P_1 \sqrt{P_0}\bigr)^{1/2} P_0^{-1/2} = P_0^{-1/2} (\sqrt{P_0}\, P_1 \sqrt{P_0}) P_0^{-1/2} = \Pi P_1 \Pi.
+\end{equation}
+
+We choose an orthonormal eigenbasis $\{|b_j\rangle\}_{j=1}^{d_{\mathcal{S}}}$ of $H$ on $\mathcal{S}$ with eigenvalues $h_j \ge 0$, and we complete it with an arbitrary orthonormal basis $\{|b_j\rangle\}_{j=d_{\mathcal{S}}+1}^{d_B}$ of $\ker(P_0)$. For $j > d_{\mathcal{S}}$, we have $X_{0j} = \sqrt{\langle b_j, P_0 b_j\rangle} = 0$, and $X_{0j} X_{1j} = 0$. For $1 \le j \le d_{\mathcal{S}}$, since $|b_j\rangle \in \mathcal{S}$ and $H |b_j\rangle = h_j |b_j\rangle$, from~(3.8) we have
+\begin{equation}
+  X_{1j}^2 = \langle b_j, P_1 b_j\rangle = \langle b_j, \Pi P_1 \Pi b_j\rangle = \langle b_j, H P_0 H b_j\rangle = h_j^2 \langle b_j, P_0 b_j\rangle = h_j^2 X_{0j}^2.
+\end{equation}
+
+Since $h_j \ge 0$ and $X_{0j}, X_{1j} \ge 0$, taking square roots we have $X_{1j} = h_j X_{0j}$, and therefore $X_{0j} X_{1j} = h_j X_{0j}^2 = \langle b_j, H P_0 b_j\rangle$. Summing over $1 \le j \le d_{\mathcal{S}}$, we obtain
+\begin{equation}
+  \sum_{j=1}^{d_B} X_{0j} X_{1j} = \operatorname{Tr}_{\mathcal{S}}(H P_0) = \operatorname{Tr}_{\mathcal{S}}\!\bigl(P_0^{1/2} H P_0^{1/2}\bigr) = \operatorname{Tr}\!\bigl((\sqrt{P_0}\, P_1 \sqrt{P_0})^{1/2}\bigr) = f.
+\end{equation}
+
+This establishes~(3.6).
+\end{proof}
+
+
+\begin{lemma}[{Polar-unitary ensemble on $\mathcal{H}_C$}]
+There exists an orthonormal basis $\{v_k\}_{k=1}^{d_C}$ of $\mathcal{H}_C$ such that the unnormalized vectors $|z_k\rangle := |0\rangle \otimes (U_0 v_k) + |1\rangle \otimes (U_1 v_k) \in \mathcal{H}_A \otimes \mathcal{H}_B$ satisfy
+\begin{equation}
+  \sum_{k=1}^{d_C} |z_k\rangle\langle z_k| = \rho_{AB},
+\end{equation}
+and there exist diagonal qubit unitaries $D_k = \operatorname{diag}(1, e^{i\phi_k})$ ($1 \le k \le d_C$) such that
+\begin{equation}
+  \sum_{k=1}^{d_C} D_k \bigl(\operatorname{Tr}_B |z_k\rangle\langle z_k|\bigr) D_k^* = G.
+\end{equation}
+
+
+\end{lemma}
+
+\begin{proof}
+To align the phases of the off-diagonal inner products $\langle v_k, U_0^* U_1 v_k\rangle$ so their moduli sum to $\|U_0^* U_1\|_1 = f$, set $Z := U_0^* U_1: \mathcal{H}_C \to \mathcal{H}_C$. Let $Z = V |Z|$ be a polar decomposition of $Z$, where $V$ is a partial isometry with initial space $\ker(Z)^\perp$ and final space $\operatorname{ran}(Z)$. Because $\mathcal{H}_C$ is finite dimensional, $\dim \ker(Z) = \dim \operatorname{ran}(Z)^\perp$, so the restriction of $V^*$ to $\operatorname{ran}(Z)$ extends to a unitary operator $W$ on $\mathcal{H}_C$ satisfying $WZ = |Z|$. In particular, $\operatorname{Tr}(WZ) = \operatorname{Tr}(|Z|) = \|Z\|_1 = f$ by Lemma 3.1.
+
+Since $W$ is unitary, it is normal and admits an orthonormal eigenbasis $\{v_k\}_{k=1}^{d_C}$ with unimodular eigenvalues $W v_k = e^{i\theta_k} v_k$ ($\theta_k \in \mathbb{R}$), so $W^* v_k = e^{-i\theta_k} v_k$. Because $WZ = |Z| \ge 0$ and our inner product is linear in the second argument, for every $1 \le k \le d_C$ we have
+\begin{equation}
+  e^{i\theta_k} \langle v_k, Z v_k\rangle = \langle W^* v_k, Z v_k\rangle = \langle v_k, W Z v_k\rangle = \langle v_k, |Z| v_k\rangle \ge 0.
+\end{equation}
+
+We take moduli in (3.13) to get $|\langle v_k, Z v_k\rangle| = \langle v_k, |Z| v_k\rangle$ for each $k$, and sum over $k = 1, \dots, d_C$:
+\begin{equation}
+  \sum_{k=1}^{d_C} |\langle v_k, Z v_k\rangle| = \sum_{k=1}^{d_C} \langle v_k, |Z| v_k\rangle = \operatorname{Tr}(|Z|) = \|Z\|_1 = f.
+\end{equation}
+
+
+Now set $|z_k\rangle := |0\rangle \otimes (U_0 v_k) + |1\rangle \otimes (U_1 v_k) = (\langle \bar{v}_k|_C)|\Psi\rangle$, corresponding to measuring $\mathcal{H}_C$ in the complex-conjugate orthonormal basis $\{\bar{v}_k\}_{k=1}^{d_C}$. By completeness $\sum_{k=1}^{d_C} v_k v_k^* = I_C$, the $(i, j)$ block of $\sum_k |z_k\rangle\langle z_k|$ is $\sum_k U_i v_k v_k^* U_j^* = U_i U_j^*$, proving (3.11). For each $k$, the $2 \times 2$ reduced operator $\tau_k := \operatorname{Tr}_B |z_k\rangle\langle z_k|$ on $\mathcal{H}_A$ has entries
+\begin{equation}
+  \tau_k = \begin{pmatrix} \|U_0 v_k\|^2 & \langle U_1 v_k, U_0 v_k\rangle \\ \langle U_0 v_k, U_1 v_k\rangle & \|U_1 v_k\|^2 \end{pmatrix} = \begin{pmatrix} \langle v_k, U_0^* U_0 v_k\rangle & \overline{\langle v_k, Z v_k\rangle} \\ \langle v_k, Z v_k\rangle & \langle v_k, U_1^* U_1 v_k\rangle \end{pmatrix}.
+\end{equation}
+
+We choose $\phi_k \in \mathbb{R}$ so that $e^{-i\phi_k} \overline{\langle v_k, Z v_k\rangle} = |\langle v_k, Z v_k\rangle|$ (with $\phi_k = 0$ if $\langle v_k, Z v_k\rangle = 0$), and we set $D_k := \operatorname{diag}(1, e^{i\phi_k})$. Then we have
+\begin{equation}
+  D_k \tau_k D_k^* = \begin{pmatrix} \langle v_k, U_0^* U_0 v_k\rangle & |\langle v_k, Z v_k\rangle| \\ |\langle v_k, Z v_k\rangle| & \langle v_k, U_1^* U_1 v_k\rangle \end{pmatrix}.
+\end{equation}
+
+Summing~(3.16) over $k = 1, \dots, d_C$, we see that the diagonal entries are $\operatorname{Tr}(U_0^* U_0) = p_0$ and $\operatorname{Tr}(U_1^* U_1) = p_1$, and the off-diagonal entry is $\sum_k |\langle v_k, Z v_k\rangle| = f$; we thus obtain~(3.12). Notice that we apply the phase rotations $D_k$ only to compare spectra; the unrotated vectors $|z_k\rangle$ themselves form the decomposition~(3.11) of $\rho_{AB}$.
+\end{proof}
+
+
+\begin{proposition}[{Matched entropy and Schatten-norm bounds}]
+Under the hypotheses of this section:
+\begin{enumerate}
+\item If $\|\Psi\| = 1$, then
+\begin{equation}
+  S(G) \ge E_F(A:B)_{\rho_{AB}}.
+\end{equation}
+
+\item For arbitrary $\|\Psi\| \ge 0$ and every $1 \le r \le \infty$, the vectors $|z_k\rangle$ of Lemma 3.3 satisfy
+\begin{equation}
+  \|G\|_r \le \sum_{k=1}^{d_C} \bigl\|\operatorname{Tr}_B |z_k\rangle\langle z_k|\bigr\|_r = \sum_{k=1}^{d_C} \bigl\|\operatorname{Tr}_A |z_k\rangle\langle z_k|\bigr\|_r.
+\end{equation}
+
+
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Set $w_k := \|z_k\|^2 = \operatorname{Tr}(\tau_k)$. If $\|\Psi\| = 1$, then we have $\sum_k w_k = 1$, and for every $k$ with $w_k > 0$ the unit vector $|\hat{z}_k\rangle := w_k^{-1/2} |z_k\rangle$ satisfies $\rho_{AB} = \sum_{w_k > 0} w_k |\hat{z}_k\rangle\langle\hat{z}_k|$ and $\operatorname{Tr}_B |\hat{z}_k\rangle\langle\hat{z}_k| = w_k^{-1} \tau_k$. From~(3.12), by unitary invariance and concavity of von Neumann entropy, we have
+\begin{equation}
+\begin{aligned}
+  S(G) &= S\!\left(\sum_{w_k > 0} w_k D_k (w_k^{-1}\tau_k) D_k^*\right)
+  \ge \sum_{w_k > 0} w_k S\bigl(D_k (w_k^{-1}\tau_k) D_k^*\bigr) \\
+  &= \sum_{w_k > 0} w_k S\bigl(\operatorname{Tr}_B |\hat{z}_k\rangle\langle\hat{z}_k|\bigr)
+  \ge E_F(A:B)_{\rho_{AB}},
+\end{aligned}
+\end{equation}
+which proves~(3.17). For~(3.18), from~(3.12) and the triangle inequality together with unitary invariance of $\|\cdot\|_r$, we have
+\[
+  \|G\|_r \le \sum_{k=1}^{d_C} \|D_k \tau_k D_k^*\|_r = \sum_{k=1}^{d_C} \|\tau_k\|_r.
+\]
+Since each $|z_k\rangle$ is a pure bipartite vector on $\mathcal{H}_A \otimes \mathcal{H}_B$, by Schmidt decomposition the operators $\operatorname{Tr}_B |z_k\rangle\langle z_k|$ and $\operatorname{Tr}_A |z_k\rangle\langle z_k|$ have the exact same nonzero eigenvalues, and therefore equal Schatten $r$-norms for every $1 \le r \le \infty$.
+\end{proof}
+
+
+
+
+\section{Strong Superadditivity of Entanglement of Formation and Exact Entanglement Cost}
+
+
+We now deduce Theorem~1.1 from Theorem~2.1 and Section~3 by differentiating Vuong's two-row norm compression inequality from the right at $p = 2r = 2$. Setting $M(r) := C_{2r}(T)C_{2r}(T)^*$, we use the algebraic split in~(4.6) to separate the $r$-derivative into two terms: the first converges to $-S(G)$ (from which we bound $E_F(A:B)$ by Proposition~3.4(1)), and the second converges to $-\sum_{i,j} q_{ij} S(\tau_{ij})$ (from which we bound $E_F(A':B')$ using the partner ensemble induced by the Fuchs--Caves measurement).
+
+\begin{proposition}[{Pure-state strong superadditivity}]
+Let $\mathcal{H}_A, \mathcal{H}_B, \mathcal{H}_{A'}, \mathcal{H}_{B'}$ be finite-dimensional Hilbert spaces with $\dim \mathcal{H}_A \le 2$. For every unit vector $|\Psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_{A'} \otimes \mathcal{H}_B \otimes \mathcal{H}_{B'}$, with marginals $\rho_{AA'} = \operatorname{Tr}_{BB'}|\Psi\rangle\langle\Psi|$, $\rho_{AB} = \operatorname{Tr}_{A'B'}|\Psi\rangle\langle\Psi|$, and $\rho_{A'B'} = \operatorname{Tr}_{AB}|\Psi\rangle\langle\Psi|$,
+\begin{equation}
+  S(\rho_{AA'}) \ge E_F(A:B)_{\rho_{AB}} + E_F(A':B')_{\rho_{A'B'}}.
+\end{equation}
+
+
+\end{proposition}
+
+\begin{proof}
+Embed $\mathcal{H}_A$ in $\mathbb{C}^2$ if $\dim \mathcal{H}_A = 1$, and apply Section 3 to $|\Psi\rangle$ with $\mathcal{H}_C := \mathcal{H}_{A'} \otimes \mathcal{H}_{B'}$. Let $\{|b_j\rangle\}_{j=1}^{d_B}$ be the Fuchs--Caves orthonormal basis of $\mathcal{H}_B$ furnished by Lemma 3.2, so that $X_{ij} = \sqrt{\langle b_j, P_i b_j\rangle}$ satisfies $X X^* = G$.
+
+For each $i \in \{0,1\}$ and $1 \le j \le d_B$, define the projected vector $|v_{ij}\rangle := (\langle i|_A \otimes \langle b_j|_B)|\Psi\rangle \in \mathcal{H}_{A'} \otimes \mathcal{H}_{B'}$, and let $T_{ij}: \mathcal{H}_{B'} \to \mathcal{H}_{A'}$ be its coefficient matrix across $A' \mid B'$ (in fixed orthonormal bases of $\mathcal{H}_{A'}$ and $\mathcal{H}_{B'}$). Then the coefficient matrix $T$ of $|\Psi\rangle$ across $AA' \mid BB'$ in the bases $\{|i\rangle \otimes |e_{A'}\rangle\}$ and $\{|b_j\rangle \otimes |e_{B'}\rangle\}$ is the $2 \times d_B$ block matrix $T = [T_{ij}]_{i \in \{0,1\},\, 1 \le j \le d_B}$. In particular, $T T^* = \rho_{AA'}$, and for every $(i, j)$,
+\begin{equation}
+  q_{ij} := \|T_{ij}\|_2^2 = \|v_{ij}\|^2 = \langle b_j, P_i b_j\rangle = X_{ij}^2.
+\end{equation}
+
+From~(4.2), we have $C_2(T) = X$ and $C_2(T) C_2(T)^* = G$. Moreover, the nonzero $|v_{ij}\rangle$ decompose the marginal $\rho_{A'B'}$:
+\begin{equation}
+  \rho_{A'B'} = \operatorname{Tr}_{AB}|\Psi\rangle\langle\Psi| = \sum_{i=0}^1 \sum_{j=1}^{d_B} |v_{ij}\rangle\langle v_{ij}| = \sum_{q_{ij} > 0} q_{ij} |\hat{v}_{ij}\rangle\langle\hat{v}_{ij}|,
+\end{equation}
+where $|\hat{v}_{ij}\rangle := q_{ij}^{-1/2} |v_{ij}\rangle$ has reduced state $\tau_{ij} := \operatorname{Tr}_{B'}|\hat{v}_{ij}\rangle\langle\hat{v}_{ij}| = q_{ij}^{-1} T_{ij} T_{ij}^* \in \mathcal{D}(\mathcal{H}_{A'})$.
+
+For every $r \ge 1$, substituting $p = 2r \ge 2$ and defining $Y(r) := C_{2r}(T)$ with entries $Y_{ij}(r) = \|T_{ij}\|_{2r}$, since $T_{ij} T_{ij}^* = q_{ij} \tau_{ij}$ for $q_{ij} > 0$ (and $Y_{ij}(r) = 0$ for $q_{ij} = 0$), we have
+\begin{equation}
+  Y_{ij}(r)^2 = \|T_{ij}\|_{2r}^2 = \begin{cases} q_{ij}\bigl(\operatorname{Tr}(\tau_{ij}^r)\bigr)^{1/r}, & q_{ij} > 0, \\ 0, & q_{ij} = 0. \end{cases}
+\end{equation}
+
+We set $M(r) := Y(r) Y(r)^* \ge 0$; this $2 \times 2$ positive semidefinite matrix depends continuously on $r \ge 1$ and satisfies $M(1) = X X^* = G$ and $\operatorname{Tr}(M(r)) = \sum_{i,j} Y_{ij}(r)^2 \le \sum_{i,j} q_{ij} = 1$ (since $\operatorname{Tr}(\tau_{ij}^r) \le 1$ for $r \ge 1$). From the upper branch of Theorem~2.1 at $p = 2r \ge 2$, raising both sides to the power $2r$, we have
+\begin{equation}
+  \operatorname{Tr}\bigl(\rho_{AA'}^r\bigr) = \|T\|_{2r}^{2r} \le \|Y(r)\|_{2r}^{2r} = \operatorname{Tr}\bigl(M(r)^r\bigr) \qquad (\forall\, r \ge 1),
+\end{equation}
+with equality $\operatorname{Tr}(\rho_{AA'}) = \operatorname{Tr}(G) = 1$ at $r = 1$. Subtracting $1$ from both sides of~(4.5), dividing by $r - 1 > 0$, and adding and subtracting $\operatorname{Tr}(M(r))$, we separate the spectral differentiation of $M(r)^r$ from the trace derivative of $M(r)$:
+\begin{equation}
+  \frac{\operatorname{Tr}(\rho_{AA'}^r) - 1}{r - 1} \le \frac{\operatorname{Tr}(M(r)^r) - 1}{r - 1} = \frac{\operatorname{Tr}(M(r)^r) - \operatorname{Tr}(M(r))}{r - 1} + \frac{\operatorname{Tr}(M(r)) - 1}{r - 1}.
+\end{equation}
+
+We pass to the limit $r \downarrow 1$ in each term of (4.6) without differentiating eigenvectors (so that singular rank-one $G$ is handled automatically):
+\begin{itemize}
+\item On the left-hand side, $\lim_{r \downarrow 1} \frac{\operatorname{Tr}(\rho_{AA'}^r) - 1}{r - 1} = \operatorname{Tr}(\rho_{AA'} \log \rho_{AA'}) = -S(\rho_{AA'})$.
+\item For the first term on the right-hand side, let $\lambda_1(r) \ge \lambda_2(r) \ge 0$ be the eigenvalues of $M(r)$. Since $M(r) \ge 0$ and $\operatorname{Tr}(M(r)) \le 1$, we have $\lambda_a(r) \in [0, 1]$, and by continuity of eigenvalues $\lambda_a(r) \to \lambda_a(1)$ as $r \downarrow 1$, where $\lambda_1(1), \lambda_2(1)$ are the eigenvalues of $G$. Define $f_r(x) := (x^r - x)/(r - 1)$ for $x \in (0, 1]$ and $f_r(0) := 0$. By Taylor's theorem with remainder for $r \mapsto x^r = e^{r \log x}$ on $[1, r]$, for every $x \in (0, 1]$ there exists $\xi \in (1, r)$ such that
+\begin{equation}
+  \left|f_r(x) - x \log x\right| = \frac{r - 1}{2}\, x^\xi (\log x)^2 \le \frac{r - 1}{2}\, x (\log x)^2 \le \frac{2}{e^2}(r - 1).
+\end{equation}
+
+From~(4.7), we see that $f_r(x) \to x \log x$ uniformly on $[0, 1]$ as $r \downarrow 1$, and we obtain
+\begin{equation}
+  \lim_{r \downarrow 1} \frac{\operatorname{Tr}(M(r)^r) - \operatorname{Tr}(M(r))}{r - 1} = \lim_{r \downarrow 1} \bigl(f_r(\lambda_1(r)) + f_r(\lambda_2(r))\bigr) = \sum_{a=1}^2 \lambda_a(1)\log \lambda_a(1) = -S(G).
+\end{equation}
+
+\item For the second term on the right-hand side, we have $\operatorname{Tr}(M(r)) - 1 = \sum_{q_{ij} > 0} q_{ij}\bigl[(\operatorname{Tr}(\tau_{ij}^r))^{1/r} - 1\bigr]$. For each $(i, j)$ with $q_{ij} > 0$, the function $g_{ij}(r) := \frac{1}{r}\log \operatorname{Tr}(\tau_{ij}^r)$ is smooth on $(0, \infty)$ with $g_{ij}(1) = 0$ and $g'_{ij}(1) = \operatorname{Tr}(\tau_{ij} \log \tau_{ij}) = -S(\tau_{ij})$. It follows that $\lim_{r \downarrow 1} \frac{(\operatorname{Tr}(\tau_{ij}^r))^{1/r} - 1}{r - 1} = g'_{ij}(1) = -S(\tau_{ij})$, and
+\begin{equation}
+  \lim_{r \downarrow 1} \frac{\operatorname{Tr}(M(r)) - 1}{r - 1} = -\sum_{q_{ij} > 0} q_{ij} S(\tau_{ij}).
+\end{equation}
+
+
+\end{itemize}
+Combining~(4.6), (4.8), and~(4.9) and multiplying by $-1$, we have
+\begin{equation}
+  S(\rho_{AA'}) \ge S(G) + \sum_{q_{ij} > 0} q_{ij} S(\tau_{ij}).
+\end{equation}
+
+From Proposition~3.4(1), we have $S(G) \ge E_F(A:B)_{\rho_{AB}}$; from~(4.3) and the definition~(2.2) of entanglement of formation, we have $\sum_{q_{ij} > 0} q_{ij} S(\tau_{ij}) \ge E_F(A':B')_{\rho_{A'B'}}$. Note that the two admissible ensembles bounding $E_F(A:B)$ (from Lemma~3.3) and $E_F(A':B')$ (from~(4.3)) need not arise from any common joint measurement. Combining these bounds with~(4.10), we obtain~(4.1).
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem 1.1]
+For an arbitrary mixed state $\rho_{AA'BB'} \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_{A'} \otimes \mathcal{H}_B \otimes \mathcal{H}_{B'})$, let $\rho_{AA'BB'} = \sum_\ell s_\ell |\Psi_\ell\rangle\langle\Psi_\ell|$ be any finite pure-state decomposition ($s_\ell > 0$, $\sum_\ell s_\ell = 1$). Applying Proposition~4.1 to each $|\Psi_\ell\rangle$ and using convexity of $E_F$ on each marginal, we have
+\begin{equation}
+\begin{aligned}
+  \sum_\ell s_\ell S\bigl(\operatorname{Tr}_{BB'} |\Psi_\ell\rangle\langle\Psi_\ell|\bigr)
+  &\ge \sum_\ell s_\ell E_F(A:B)_{\rho^{(\ell)}_{AB}} + \sum_\ell s_\ell E_F(A':B')_{\rho^{(\ell)}_{A'B'}} \\
+  &\ge E_F(A:B)_{\rho_{AB}} + E_F(A':B')_{\rho_{A'B'}}.
+\end{aligned}
+\end{equation}
+
+Taking the infimum over all finite pure-state decompositions of $\rho_{AA'BB'}$, we obtain~(1.1).
+
+For a product state $\rho \otimes \sigma$, we obtain subadditivity $E_F(\rho \otimes \sigma) \le E_F(\rho) + E_F(\sigma)$ by forming tensor products of optimal pure-state decompositions of $\rho$ and $\sigma$, and from~(1.1) we have the reverse inequality; together these prove~(1.2). By induction on $n \ge 1$, applying~(1.2) successively to each qubit--qudit factor $\rho$, we have
+\begin{equation}
+  E_F(\rho^{\otimes n} \otimes \sigma^{\otimes n}) = n E_F(\rho) + E_F(\sigma^{\otimes n}) \qquad (\forall\, n \ge 1).
+\end{equation}
+
+Dividing by $n$, letting $n \to \infty$, and applying the regularization theorem of Hayden, Horodecki, and Terhal \cite[Theorem 1]{HHT01}, we have $E_C(\rho \otimes \sigma) = E_F(\rho) + E_C(\sigma)$. Substituting $\sigma = 1$ (a trivial one-dimensional state), we obtain $E_C(\rho) = E_F(\rho)$, which completes the proof of~(1.3).
+\end{proof}
+
+
+
+\section{All-Order Multiplicativity of Maximum Output Schatten Norms}
+
+
+We next prove Theorem~1.2 for arbitrary completely positive maps (not necessarily trace preserving) with output dimension or Kraus rank at most two (Figure~\ref{fig:channels}). We need this non-trace-preserving generality in two later proofs: we use output-filtered maps $\Phi_{\sigma_1}(X) = \sigma_1^{(1-\alpha)/(2\alpha)}\mathcal{N}(X)\sigma_1^{(1-\alpha)/(2\alpha)}$ for sandwiched R\'enyi Holevo additivity (Theorem~1.4), and input-filtered dual maps $\Phi_H(X) = \operatorname{Tr}_B(H^{-1/2}XH^{-1/2})$ for concave-roof multiplicativity (Theorem~1.5). The key step is to apply Section~3 to $(V \otimes I)|\psi\rangle$ \emph{before} acting with the partner Stinespring operator $W$. To lift the resulting entrywise block bounds $\|T_{ij}\|_{2r} \le \nu_r(\mathcal{M})^{1/2} X_{ij}$ to the global $2r$-norm $\|C_{2r}(T)\|_{2r}$, we first prove an entrywise monotonicity lemma for nonnegative $2 \times N$ matrices.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig2_channel_phase_diagram.pdf}
+  \caption{Phase diagram for channels and completely positive maps on the $(r, d)$ plane with $d = \min\{d_{\mathrm{out}}, \mathrm{Kraus\ rank}\}$. \textbf{(a)}~Previously known landscape: positive additivity and multiplicativity at $d = 2$ covered only restricted subclasses (unital, depolarizing, entanglement-breaking, generalized amplitude-damping, and phase-covariant channels; blue dashed sliver)~\cite{Kin02,Sho02,Kin03,Kin03b,KW09,WWY14,Fan26a,Wu26}, leaving general non-unital, rectangular ($d_{\mathrm{in}} > 2$), and non-trace-preserving maps open (gray), against the $d \ge 3, r > r_0 \approx 4.78$ (hence all $r \ge 5$) Werner--Holevo barrier~\cite{WH02} and large-$d$ counterexamples~\cite{HW08,Has09,Sho04}. \textbf{(b)}~This paper: Theorems~1.2--1.4 collapse the entire $d \le 2$ band across every $1 \le r \le \infty$ for all finite-dimensional completely positive maps (bold green).}
+  \label{fig:channels}
+\end{figure}
+
+\begin{lemma}[{Entrywise monotonicity for nonnegative two-row matrices}]
+Let $N \ge 1$, and let $A = (a_{ij})$ and $B = (b_{ij})$ be $2 \times N$ real matrices satisfying $0 \le a_{ij} \le b_{ij}$ for all $i \in \{0, 1\}$ and $1 \le j \le N$. Then for every $1 \le r \le \infty$,
+\begin{equation}
+  \|A\|_{2r} \le \|B\|_{2r}.
+\end{equation}
+
+
+\end{lemma}
+
+\begin{proof}
+Set $G_A := A A^* = \begin{pmatrix} \alpha_0 & \gamma_A \\ \gamma_A & \alpha_1 \end{pmatrix}$ and $G_B := B B^* = \begin{pmatrix} \beta_0 & \gamma_B \\ \gamma_B & \beta_1 \end{pmatrix}$, where $\alpha_i = \sum_j a_{ij}^2 \le \sum_j b_{ij}^2 = \beta_i$ and $0 \le \gamma_A = \sum_j a_{0j} a_{1j} \le \sum_j b_{0j} b_{1j} = \gamma_B$. We introduce the intermediate symmetric matrix
+\begin{equation}
+  G_{\mathrm{mid}} := \begin{pmatrix} \beta_0 & \gamma_A \\ \gamma_A & \beta_1 \end{pmatrix}.
+\end{equation}
+
+Since $G_{\mathrm{mid}} - G_A = \operatorname{diag}(\beta_0 - \alpha_0, \beta_1 - \alpha_1) \ge 0$, we have $0 \le G_A \le G_{\mathrm{mid}}$ in the Loewner order. By Weyl's monotonicity theorem, we have $\lambda_1(G_A) \le \lambda_1(G_{\mathrm{mid}})$ and $\lambda_2(G_A) \le \lambda_2(G_{\mathrm{mid}})$, and thus $\|G_A\|_r \le \|G_{\mathrm{mid}}\|_r$ for all $1 \le r \le \infty$. From $G_B \ge 0$, we have $\beta_0 \beta_1 \ge \gamma_B^2 \ge \gamma_A^2$, and therefore $G_{\mathrm{mid}} \ge 0$ as well. Notice that $G_B$ and $G_{\mathrm{mid}}$ share the same trace $\beta_0 + \beta_1$, and we have
+\begin{equation}
+  \sqrt{(\beta_0 - \beta_1)^2 + 4\gamma_B^2} \ge \sqrt{(\beta_0 - \beta_1)^2 + 4\gamma_A^2}.
+\end{equation}
+From~(5.3), we see that the eigenvalues of $G_B$ majorize those of $G_{\mathrm{mid}}$: $\lambda_1(G_B) \ge \lambda_1(G_{\mathrm{mid}}) \ge \lambda_2(G_{\mathrm{mid}}) \ge \lambda_2(G_B) \ge 0$. Because $x \mapsto x^r$ is convex on $[0, \infty)$ for every $1 \le r < \infty$ and $\lambda_1$ increases directly for $r = \infty$, we obtain $\|G_{\mathrm{mid}}\|_r \le \|G_B\|_r$ for every $1 \le r \le \infty$. Combining these inequalities, we have
+\begin{equation}
+  \|A\|_{2r}^2 = \|G_A\|_r \le \|G_{\mathrm{mid}}\|_r \le \|G_B\|_r = \|B\|_{2r}^2,
+\end{equation}
+which proves~(5.1).
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem 1.2]
+Let $\mathcal{N}: \mathcal{B}(\mathcal{H}_{\mathrm{in}}) \to \mathcal{B}(\mathcal{H}_{\mathrm{out}})$ and $\mathcal{M}: \mathcal{B}(\mathcal{H}'_{\mathrm{in}}) \to \mathcal{B}(\mathcal{H}'_{\mathrm{out}})$ be finite-dimensional completely positive maps. If either $\mathcal{N} = 0$ or $\mathcal{M} = 0$, both sides of (1.4) vanish trivially. Assume therefore that both $\mathcal{N}$ and $\mathcal{M}$ are nonzero, and take minimal Stinespring representations
+\begin{equation}
+  \mathcal{N}(X) = \operatorname{Tr}_E(V X V^*), \qquad \mathcal{M}(Y) = \operatorname{Tr}_{E'}(W Y W^*),
+\end{equation}
+where $V: \mathcal{H}_{\mathrm{in}} \to \mathcal{H}_{\mathrm{out}} \otimes \mathcal{H}_E$ and $W: \mathcal{H}'_{\mathrm{in}} \to \mathcal{H}'_{\mathrm{out}} \otimes \mathcal{H}_{E'}$ are arbitrary linear operators (not required to be isometries), with $\dim \mathcal{H}_E \ge 1$ equal to the Kraus rank of $\mathcal{N}$ and $\dim \mathcal{H}_{E'} \ge 1$.
+
+By convexity of $\rho \mapsto \|\Phi(\rho)\|_r$ on $\mathcal{D}(\mathcal{H}_{\mathrm{in}})$ and $\mathcal{D}(\mathcal{H}_{\mathrm{in}} \otimes \mathcal{H}'_{\mathrm{in}})$, pure inputs attain the supremum: $\nu_r(\Phi) = \sup_{\|\psi\| = 1} \|\Phi(|\psi\rangle\langle\psi|)\|_r$. On any product unit vector $|\psi_1\rangle \otimes |\psi_2\rangle$, we have $\|(\mathcal{N} \otimes \mathcal{M})(|\psi_1\rangle\langle\psi_1| \otimes |\psi_2\rangle\langle\psi_2|)\|_r = \|\mathcal{N}(|\psi_1\rangle\langle\psi_1|)\|_r \|\mathcal{M}(|\psi_2\rangle\langle\psi_2|)\|_r$, so $\nu_r(\mathcal{N} \otimes \mathcal{M}) \ge \nu_r(\mathcal{N})\nu_r(\mathcal{M})$ holds at once.
+
+For the reverse inequality $\nu_r(\mathcal{N} \otimes \mathcal{M}) \le \nu_r(\mathcal{N})\nu_r(\mathcal{M})$, treat the case $\dim \mathcal{H}_{\mathrm{out}} \le 2$ first and write $\mathcal{H}_A := \mathcal{H}_{\mathrm{out}}$, $\mathcal{H}_B := \mathcal{H}_E$. Pick any unit vector $|\psi\rangle \in \mathcal{H}_{\mathrm{in}} \otimes \mathcal{H}'_{\mathrm{in}}$, and apply Section 3 to the intermediate vector
+\begin{equation}
+  |\Phi\rangle := (V \otimes I_{\mathcal{H}'_{\mathrm{in}}})|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B \otimes \mathcal{H}_C, \qquad \mathcal{H}_C := \mathcal{H}'_{\mathrm{in}},
+\end{equation}
+\textbf{before} applying $W$ (so that the resulting orthonormal basis $\{|b_j\rangle\}$ of $\mathcal{H}_B = \mathcal{H}_E$ is independent of $\mathcal{M}$ and allows $W$ to act blockwise). Lemma 3.2 provides an orthonormal basis $\{|b_j\rangle\}_{j=1}^{d_B}$ of $\mathcal{H}_B$ whose $2 \times d_B$ nonnegative table $X_{ij} = \sqrt{\langle b_j, P_i b_j\rangle}$ satisfies $X X^* = G$. Define $|w_{ij}\rangle := (\langle i|_A \otimes \langle b_j|_B)|\Phi\rangle \in \mathcal{H}'_{\mathrm{in}}$ for each $(i, j)$, so $\|w_{ij}\| = X_{ij}$.
+
+Now apply $W$ on $\mathcal{H}'_{\mathrm{in}}$ to form the joint output vector
+\begin{equation}
+  |\widetilde{\Phi}\rangle := (I_{AB} \otimes W)|\Phi\rangle = (V \otimes W)|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B \otimes \mathcal{H}'_{\mathrm{out}} \otimes \mathcal{H}_{E'}.
+\end{equation}
+
+Write $T = [T_{ij}]_{i \in \{0,1\},\, 1 \le j \le d_B}$ for the coefficient matrix of $|\widetilde{\Phi}\rangle$ across $A \mathcal{H}'_{\mathrm{out}} \mid B \mathcal{H}_{E'}$ in the bases $\{|i\rangle\}$ of $\mathcal{H}_A$ and $\{|b_j\rangle\}$ of $\mathcal{H}_B$. Then $T T^* = \operatorname{Tr}_{B E'} |\widetilde{\Phi}\rangle\langle\widetilde{\Phi}| = (\mathcal{N} \otimes \mathcal{M})(|\psi\rangle\langle\psi|)$, while each block $T_{ij}: \mathcal{H}_{E'} \to \mathcal{H}'_{\mathrm{out}}$ is the coefficient matrix of $W |w_{ij}\rangle$, so
+\begin{equation}
+  T_{ij} T_{ij}^* = \operatorname{Tr}_{E'}\bigl(W |w_{ij}\rangle\langle w_{ij}| W^*\bigr) = \mathcal{M}(|w_{ij}\rangle\langle w_{ij}|).
+\end{equation}
+
+By homogeneity of $\mathcal{M}$ and the definition of $\nu_r(\mathcal{M})$, every entry of $C_{2r}(T)$ satisfies
+\begin{equation}
+  \|T_{ij}\|_{2r}^2 = \bigl\|\mathcal{M}(|w_{ij}\rangle\langle w_{ij}|)\bigr\|_r \le \nu_r(\mathcal{M})\, \|w_{ij}\|^2 = \nu_r(\mathcal{M})\, X_{ij}^2.
+\end{equation}
+
+Taking nonnegative square roots in~(5.9), we have $0 \le C_{2r}(T)_{ij} \le \nu_r(\mathcal{M})^{1/2} X_{ij}$ entrywise. Combining the upper branch of Theorem~2.1 at $p = 2r \ge 2$ with Lemma~5.1, we have
+\begin{equation}
+  \bigl\|(\mathcal{N} \otimes \mathcal{M})(|\psi\rangle\langle\psi|)\bigr\|_r = \|T\|_{2r}^2 \le \|C_{2r}(T)\|_{2r}^2 \le \nu_r(\mathcal{M})\, \|X\|_{2r}^2 = \nu_r(\mathcal{M})\, \|G\|_r.
+\end{equation}
+
+Finally, we apply Lemma~3.3 and Proposition~3.4(2) to $|\Phi\rangle = (V \otimes I_C)|\psi\rangle$. For the polar-unitary orthonormal basis $\{v_k\}_{k=1}^{d_C}$ of $\mathcal{H}_C = \mathcal{H}'_{\mathrm{in}}$, we define $|x_k\rangle := (\langle \bar{v}_k|_C)|\psi\rangle \in \mathcal{H}_{\mathrm{in}}$. Then we have $\sum_{k=1}^{d_C} \|x_k\|^2 = \|\psi\|^2 = 1$, and the ensemble vectors of Lemma~3.3 are $|z_k\rangle = (\langle \bar{v}_k|_C)(V \otimes I_C)|\psi\rangle = V |x_k\rangle$, with $\operatorname{Tr}_B |z_k\rangle\langle z_k| = \operatorname{Tr}_E(V |x_k\rangle\langle x_k| V^*) = \mathcal{N}(|x_k\rangle\langle x_k|)$. From Proposition~3.4(2), we have
+\begin{equation}
+  \|G\|_r \le \sum_{k=1}^{d_C} \bigl\|\mathcal{N}(|x_k\rangle\langle x_k|)\bigr\|_r \le \sum_{k=1}^{d_C} \nu_r(\mathcal{N}) \|x_k\|^2 = \nu_r(\mathcal{N}).
+\end{equation}
+
+Combining~(5.10) and~(5.11) and taking the supremum over unit vectors $|\psi\rangle$, we obtain~(1.4) whenever $\dim \mathcal{H}_{\mathrm{out}} \le 2$.
+
+Now suppose instead that $\mathcal{N}$ has Kraus rank at most $2$, so $\dim \mathcal{H}_E \le 2$ in~(5.5). Then the complementary map $\mathcal{N}^c(X) = \operatorname{Tr}_{\mathcal{H}_{\mathrm{out}}}(V X V^*)$ is a completely positive map with output dimension $\dim \mathcal{H}_E \le 2$. By complementary-channel Schmidt duality \cite{Hol07,KMNR07}, for any unit vector $|\psi\rangle \in \mathcal{H}_{\mathrm{in}} \otimes \mathcal{H}'_{\mathrm{in}}$, the two reductions of $|\widetilde{\Phi}\rangle = (V \otimes W)|\psi\rangle$ across $\mathcal{H}_{\mathrm{out}}\mathcal{H}'_{\mathrm{out}} \mid \mathcal{H}_E \mathcal{H}_{E'}$ are $(\mathcal{N} \otimes \mathcal{M})(|\psi\rangle\langle\psi|)$ and $(\mathcal{N}^c \otimes \mathcal{M}^c)(|\psi\rangle\langle\psi|)$, which have the same nonzero eigenvalues. Likewise, $\mathcal{N}(|x\rangle\langle x|)$ and $\mathcal{N}^c(|x\rangle\langle x|)$ share the same nonzero eigenvalues, as do $\mathcal{M}$ and $\mathcal{M}^c$. We therefore have $\nu_r(\mathcal{N}) = \nu_r(\mathcal{N}^c)$, $\nu_r(\mathcal{M}) = \nu_r(\mathcal{M}^c)$, and $\nu_r(\mathcal{N} \otimes \mathcal{M}) = \nu_r(\mathcal{N}^c \otimes \mathcal{M}^c)$ for every $1 \le r \le \infty$. Applying the qubit-output case to $\mathcal{N}^c$ and $\mathcal{M}^c$, we obtain
+\begin{equation}
+  \nu_r(\mathcal{N} \otimes \mathcal{M}) = \nu_r(\mathcal{N}^c \otimes \mathcal{M}^c) = \nu_r(\mathcal{N}^c)\,\nu_r(\mathcal{M}^c) = \nu_r(\mathcal{N})\,\nu_r(\mathcal{M}).
+\end{equation}
+
+This proves~(1.4) in full generality.
+
+Finally, when $\mathcal{N}$ and $\mathcal{M}$ are quantum channels, for $1 < r < \infty$ we have $S_{r,\min}(\Phi) = \frac{r}{1-r}\log \nu_r(\Phi)$ (since $\operatorname{Tr}(\omega^r) = \|\omega\|_r^r$). Taking $\frac{r}{1-r}\log$ in~(1.4), we have $S_{r,\min}(\mathcal{N} \otimes \mathcal{M}) = S_{r,\min}(\mathcal{N}) + S_{r,\min}(\mathcal{M})$, and taking $-\log$ we obtain the case $r = \infty$. At $r = 1$, we have $S_r(\Phi(\rho)) \uparrow S_1(\Phi(\rho))$ monotonically as $r \downarrow 1$, and each $S_r \circ \Phi$ is continuous on the compact finite-dimensional state space. By Dini's theorem, convergence is uniform, and we may interchange $\min_\rho$ with $\lim_{r \downarrow 1}$ (alternatively, we may minimize~(1.6) over pure inputs in Section~6); this establishes~(1.5) for all $1 \le r \le \infty$.
+\end{proof}
+
+
+
+\section{Classical Capacities and Strong-Converse Exponents}
+
+
+From our two core theorems, we obtain single-letter classical communication formulas directly. In Section~6.1, we combine the classical Stinespring correspondence~\cite{MSW04,Sho04,Hol07} with strong superadditivity of $E_F$ (Theorem~1.1) to prove unconstrained and energy-constrained classical capacity (Theorem~1.3). In Section~6.2, we apply Theorem~1.2 for non-trace-preserving maps to output-filtered maps and deduce sandwiched R\'enyi Holevo additivity and the exact strong-converse exponent (Theorem~1.4). Throughout this section, quantum channels are completely positive trace-preserving (CPTP) linear maps.
+
+For a quantum channel $\mathcal{N} : \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$, the convex closure (or convex roof) of its output von Neumann entropy at an input state $\rho \in \mathcal{D}(\mathcal{H}_A)$ is defined by
+\begin{equation}
+  \widehat{S}_{\mathcal{N}}(\rho)
+:= \inf\left\{\sum_k p_k\, S\big(\mathcal{N}(|\phi_k\rangle\langle\phi_k|)\big)
+\;:\; \rho = \sum_k p_k |\phi_k\rangle\langle\phi_k|\right\},
+\end{equation}
+where the infimum runs over all finite pure-state decompositions of $\rho$. The Holevo information at fixed input barycenter $\rho$ is
+\begin{equation}
+  \chi(\mathcal{N}, \rho) := S\big(\mathcal{N}(\rho)\big) - \widehat{S}_{\mathcal{N}}(\rho),
+\end{equation}
+and the unconstrained one-shot Holevo capacity is $\chi(\mathcal{N}) := \sup_{\rho \in \mathcal{D}(\mathcal{H}_A)} \chi(\mathcal{N}, \rho)$. For a Hermitian input-cost observable (Hamiltonian) $H \in \mathrm{Herm}(\mathcal{H}_A)$ with minimum eigenvalue $E_{\min}(H) := \lambda_{\min}(H)$ and any budget $E \ge E_{\min}(H)$, the energy-constrained one-shot Holevo quantity is
+\begin{equation}
+  \chi(\mathcal{N}; H, E)
+:= \sup\big\{\chi(\mathcal{N}, \rho) \;:\; \rho \in \mathcal{D}(\mathcal{H}_A),\ \operatorname{Tr}(H\rho) \le E\big\}.
+\end{equation}
+
+
+
+\subsection{Output-entropy convex closure and classical capacities (Proof of Theorem 1.3)}
+
+
+We first recall the classical Stinespring correspondence between output-entropy convex closure and entanglement of formation \cite{MSW04,Sho04,Hol07} and combine it with Theorem~1.1 to deduce pointwise strong superadditivity whenever the channel has qubit output or Kraus rank at most two.
+
+\begin{lemma}[{Stinespring identification and pointwise superadditivity}]
+Let $\mathcal{N} : \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$ be a quantum channel with Stinespring isometry $V : \mathcal{H}_A \to \mathcal{H}_B \otimes \mathcal{H}_E$, so that $\mathcal{N}(X) = \operatorname{Tr}_E(V X V^*)$ and its complementary channel is $\mathcal{N}^c(X) = \operatorname{Tr}_B(V X V^*)$. Then for every input state $\rho \in \mathcal{D}(\mathcal{H}_A)$,
+\begin{equation}
+  \widehat{S}_{\mathcal{N}}(\rho) = E_F\big(V\rho V^*\big)_{B:E} = \widehat{S}_{\mathcal{N}^c}(\rho).
+\end{equation}
+
+Hence, if $\dim \mathcal{H}_B \le 2$ or $\mathcal{N}$ has Kraus rank at most two ($\dim \mathcal{H}_E \le 2$ for a minimal Stinespring dilation), then for every finite-dimensional channel $\mathcal{M} : \mathcal{B}(\mathcal{H}_{A'}) \to \mathcal{B}(\mathcal{H}_{B'})$ and every joint input state $\rho_{AA'} \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_{A'})$ with marginals $\rho_A = \operatorname{Tr}_{A'}\rho_{AA'}$ and $\rho_{A'} = \operatorname{Tr}_A \rho_{AA'}$,
+\begin{equation}
+  \widehat{S}_{\mathcal{N} \otimes \mathcal{M}}(\rho_{AA'})
+\ge \widehat{S}_{\mathcal{N}}(\rho_A) + \widehat{S}_{\mathcal{M}}(\rho_{A'}),
+\end{equation}
+and therefore
+\begin{equation}
+  \chi(\mathcal{N} \otimes \mathcal{M}, \rho_{AA'})
+\le \chi(\mathcal{N}, \rho_A) + \chi(\mathcal{M}, \rho_{A'}),
+\end{equation}
+with equality on product states $\rho_{AA'} = \rho_A \otimes \rho_{A'}$.
+
+\end{lemma}
+
+\begin{proof}
+Every pure state $|\psi\rangle \in \mathcal{H}_B \otimes \mathcal{H}_E$ in the support of $V \rho V^*$ lies in the isometric range $\operatorname{im}(V)$, so it has a unique preimage $|\phi\rangle = V^* |\psi\rangle \in \mathcal{H}_A$ with $\|\phi\| = \|\psi\| = 1$ and $V|\phi\rangle = |\psi\rangle$. In the reverse direction, every pure decomposition $\rho = \sum_k p_k |\phi_k\rangle\langle\phi_k|$ maps bijectively to $V\rho V^* = \sum_k p_k |V\phi_k\rangle\langle V\phi_k|$. On each branch, the pure bipartite state $V|\phi_k\rangle \in \mathcal{H}_B \otimes \mathcal{H}_E$ has reduced states $\mathcal{N}(|\phi_k\rangle\langle\phi_k|)$ on $B$ and $\mathcal{N}^c(|\phi_k\rangle\langle\phi_k|)$ on $E$, which share the same nonzero eigenvalues and thus the same von Neumann entropy. We take the infimum over decompositions to obtain (6.4).
+
+Now let $W : \mathcal{H}_{A'} \to \mathcal{H}_{B'} \otimes \mathcal{H}_{E'}$ be a Stinespring isometry for $\mathcal{M}$, and choose $V : \mathcal{H}_A \to \mathcal{H}_B \otimes \mathcal{H}_E$ minimal so that $\dim \mathcal{H}_B \le 2$ or $\dim \mathcal{H}_E \le 2$. Then $V \otimes W$ is a Stinespring isometry for $\mathcal{N} \otimes \mathcal{M}$, and the joint state $\Omega_{BB'EE'} := (V \otimes W)\rho_{AA'}(V \otimes W)^*$ has marginals $\Omega_{BE} = V\rho_A V^*$ and $\Omega_{B'E'} = W\rho_{A'} W^*$ across the cut $BB':EE'$. Because at least one of $\mathcal{H}_B, \mathcal{H}_E$ has dimension at most two, from Theorem~1.1 we have
+\[
+  \widehat{S}_{\mathcal{N} \otimes \mathcal{M}}(\rho_{AA'})
+= E_F(\Omega)_{BB':EE'}
+\ge E_F(\Omega_{BE})_{B:E} + E_F(\Omega_{B'E'})_{B':E'}
+= \widehat{S}_{\mathcal{N}}(\rho_A) + \widehat{S}_{\mathcal{M}}(\rho_{A'}),
+\]
+which proves~(6.5). Subtracting~(6.5) from subadditivity of von Neumann entropy $S((\mathcal{N}\otimes\mathcal{M})(\rho_{AA'})) \le S(\mathcal{N}(\rho_A)) + S(\mathcal{M}(\rho_{A'}))$, we have~(6.6). For a product input $\rho_A \otimes \rho_{A'}$, by tensoring optimal ensembles for $\rho_A$ and $\rho_{A'}$ we obtain the reverse inequality in~(6.5) and thus equality in~(6.6).
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem 1.3]
+Assume $\mathcal{N} : \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$ has $\dim \mathcal{H}_B \le 2$ or Kraus rank at most two, and let $\mathcal{M} : \mathcal{B}(\mathcal{H}_{A'}) \to \mathcal{B}(\mathcal{H}_{B'})$ be any finite-dimensional channel. Part~(1) of Theorem~1.3 follows directly from Lemma~6.1 above (eqs.~(6.5)--(6.6)). We now prove Parts~(2) and~(3).
+
+\begin{enumerate}
+\setcounter{enumi}{1}
+\item \emph{Unconstrained Holevo information and classical capacity.}
+Taking the supremum of~(6.6) over all $\rho_{AA'} \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_{A'})$, we have $\chi(\mathcal{N} \otimes \mathcal{M}) \le \chi(\mathcal{N}) + \chi(\mathcal{M})$. Using product inputs, we obtain the reverse inequality, and therefore
+\begin{equation}
+  \chi(\mathcal{N} \otimes \mathcal{M}) = \chi(\mathcal{N}) + \chi(\mathcal{M}).
+\end{equation}
+
+By induction on $n$ for each copy of $\mathcal{N}$ in $(\mathcal{N} \otimes \mathcal{M})^{\otimes n} \cong \mathcal{N}^{\otimes n} \otimes \mathcal{M}^{\otimes n}$, we have
+\begin{equation}
+  \chi\big((\mathcal{N} \otimes \mathcal{M})^{\otimes n}\big)
+= n\,\chi(\mathcal{N}) + \chi(\mathcal{M}^{\otimes n})
+\qquad (n \ge 1).
+\end{equation}
+
+By the Holevo--Schumacher--Westmoreland coding theorem \cite[Theorem on p. 3, (5)]{Hol98}, the unassisted classical capacity of any finite-dimensional channel $\mathcal{T}$ equals $C(\mathcal{T}) = \lim_{n \to \infty} n^{-1} \chi(\mathcal{T}^{\otimes n})$ in natural logarithms. In detail, we obtain the achievable rate from finite input ensembles approaching $\chi(\mathcal{T}^{\otimes k})$ at block length $k$ upon dividing by $k$, we obtain the matching converse from data processing in Appendix~D.1 and Fano's inequality, and the limit exists by superadditivity and the upper bound $k \log d_{\mathrm{out}}$. Dividing~(6.8) by $n$ and letting $n \to \infty$, we have
+\begin{equation}
+  C(\mathcal{N} \otimes \mathcal{M}) = \chi(\mathcal{N}) + C(\mathcal{M}) = C(\mathcal{N}) + C(\mathcal{M}).
+\end{equation}
+Substituting the trivial one-dimensional channel for $\mathcal{M}$ in~(6.9), we have $C(\mathcal{N}) = \chi(\mathcal{N})$.
+
+\item \emph{Energy-constrained Holevo information and classical capacity.}
+Let $H \in \mathrm{Herm}(\mathcal{H}_A)$ and $H' \in \mathrm{Herm}(\mathcal{H}_{A'})$ be input-cost observables with total additive Hamiltonian $H_{\mathrm{tot}} := H \otimes I_{A'} + I_A \otimes H'$. Consider any joint state $\rho_{AA'}$ with $\operatorname{Tr}(H_{\mathrm{tot}}\rho_{AA'}) \le E_{\mathrm{tot}}$, and set $E_1 := \operatorname{Tr}(H\rho_A)$ and $E_2 := \operatorname{Tr}(H'\rho_{A'})$, noting that $E_1 + E_2 \le E_{\mathrm{tot}}$. From~(6.6), we have $\chi(\mathcal{N}\otimes\mathcal{M}, \rho_{AA'}) \le \chi(\mathcal{N}; H, E_1) + \chi(\mathcal{M}; H', E_2)$; taking the supremum over feasible states and using product states for the reverse bound, we obtain
+\begin{equation}
+  \chi(\mathcal{N}\otimes\mathcal{M}; H_{\mathrm{tot}}, E_{\mathrm{tot}})
+= \sup_{\substack{E_1 \ge E_{\min}(H),\ E_2 \ge E_{\min}(H') \\ E_1 + E_2 \le E_{\mathrm{tot}}}}
+\big(\chi(\mathcal{N}; H, E_1) + \chi(\mathcal{M}; H', E_2)\big).
+\end{equation}
+On $n$ independent uses of $\mathcal{N}$ with additive average-cost observable $H^{(n)} := \sum_{j=1}^n I^{\otimes (j-1)} \otimes H \otimes I^{\otimes (n-j)}$ and per-use budget $E \ge E_{\min}(H)$, iterating~(6.6) across all $n$ factors, for every $n$-use state $\rho_{A^n}$ with $n^{-1}\operatorname{Tr}(H^{(n)}\rho_{A^n}) \le E$ and single-letter marginals $\rho^{(j)}$ we have
+\begin{equation}
+  \chi(\mathcal{N}^{\otimes n}, \rho_{A^n})
+\le \sum_{j=1}^n \chi(\mathcal{N}, \rho^{(j)})
+\le n\,\chi\big(\mathcal{N}, \bar{\rho}\big)
+\le n\,\chi(\mathcal{N}; H, E),
+\end{equation}
+where $\bar{\rho} := n^{-1}\sum_{j=1}^n \rho^{(j)}$ satisfies $\operatorname{Tr}(H\bar{\rho}) \le E$, and in the second inequality we use concavity of $\rho \mapsto \chi(\mathcal{N}, \rho) = S(\mathcal{N}(\rho)) - \widehat{S}_{\mathcal{N}}(\rho)$ (the difference of a concave function and a convex function).
+
+We defer the standard operational coding verification of $C(\mathcal{N}; H, E) = \chi(\mathcal{N}; H, E)$ under the per-codeword cost constraint to Appendix~D.1, where we combine the weak converse (data processing and Fano's inequality), ground-eigenspace restriction at $E = E_{\min}(H)$, and random-codebook expurgation with POVM reassignment for $E > E_{\min}(H)$.
+\end{enumerate}
+\end{proof}
+
+
+
+
+\subsection{Sandwiched R\'enyi Holevo additivity and exact classical strong-converse exponent (Proof of Theorem 1.4)}
+
+
+For any order $\alpha > 1$, state $\rho$, and positive semidefinite operator $\sigma$ on $\mathcal{H}$, recall the sandwiched R\'enyi divergence (in nats) \cite[Section III]{MO17}, \cite[(26)]{CT26}
+\begin{equation}
+  \widetilde{D}_\alpha(\rho \| \sigma)
+:= \frac{1}{\alpha - 1}\log \operatorname{Tr}\!\left[\left(\sigma^{\frac{1-\alpha}{2\alpha}} \rho\, \sigma^{\frac{1-\alpha}{2\alpha}}\right)^\alpha\right]
+= \frac{\alpha}{\alpha - 1}\log\left\|\sigma^{\frac{1-\alpha}{2\alpha}} \rho\, \sigma^{\frac{1-\alpha}{2\alpha}}\right\|_\alpha
+\end{equation}
+when $\operatorname{supp}(\rho) \subseteq \operatorname{supp}(\sigma)$ (with negative powers evaluated on $\operatorname{supp}(\sigma)$), and $+\infty$ otherwise. For a finite-dimensional channel $\mathcal{M} : \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$, its one-shot sandwiched R\'enyi-$\alpha$ Holevo quantity is \cite[Section V]{Bei13}, \cite[(83)]{MO17}, \cite[(11)--(12)]{CT26}
+\begin{equation}
+  \chi_\alpha^*(\mathcal{M})
+:= \sup_{\{p_x, \rho_x\}} \inf_{\sigma \in \mathcal{D}(\mathcal{H}_B)}
+\widetilde{D}_\alpha\!\left(\sum_x p_x |x\rangle\langle x| \otimes \mathcal{M}(\rho_x) \;\middle\|\; \left(\sum_x p_x |x\rangle\langle x|\right) \otimes \sigma\right),
+\end{equation}
+where the supremum runs over all finite ensembles $\{p_x, \rho_x\}$ on $\mathcal{D}(\mathcal{H}_A)$, and its regularized R\'enyi-$\alpha$ classical capacity is
+\begin{equation}
+  C_\alpha(\mathcal{M}) := \lim_{n \to \infty} \frac{1}{n} \chi_\alpha^*(\mathcal{M}^{\otimes n}).
+\end{equation}
+
+
+\begin{proof}[Proof of Theorem 1.4]
+Fix $\alpha > 1$, a channel $\mathcal{N} : \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$ with $\dim \mathcal{H}_B \le 2$ or Kraus rank at most two, and an arbitrary finite-dimensional channel $\mathcal{M} : \mathcal{B}(\mathcal{H}_{A'}) \to \mathcal{B}(\mathcal{H}_{B'})$.
+
+\begin{enumerate}
+\item \emph{Radius representation and full-rank reduction.}
+Apply Mosonyi and Ogawa \cite[Proposition IV.2, (86)--(89)]{MO17} to the classical-quantum family indexed by $\mathcal{X} = \mathcal{D}(\mathcal{H}_A)$ with $(t) = *$ (valid for all $\alpha \in [1/2, +\infty)$). For every finite-dimensional channel $\mathcal{T}$, the one-shot sandwiched R\'enyi Holevo quantity equals the divergence radius:
+\begin{equation}
+  \chi_\alpha^*(\mathcal{T})
+= R_\alpha^*(\mathcal{T})
+:= \inf_{\sigma \in \mathcal{D}(\mathcal{H}_{\mathrm{out}})} \sup_{\rho \in \mathcal{D}(\mathcal{H}_{\mathrm{in}})} \widetilde{D}_\alpha\big(\mathcal{T}(\rho)\|\sigma\big).
+\end{equation}
+
+We may restrict this infimum to full-rank states $\sigma > 0$. Take any $\sigma \in \mathcal{D}(\mathcal{H}_{\mathrm{out}})$ with $\sup_\rho \widetilde{D}_\alpha(\mathcal{T}(\rho)\|\sigma) < \infty$, and for $\delta \in (0, 1)$ set $\sigma_\delta := (1 - \delta)\sigma + (\delta / d_{\mathrm{out}}) I > 0$. By monotonicity of $\widetilde{D}_\alpha$ under adding a positive scalar multiple of $I$ to the second argument \cite[Lemma III.26(1), (73)]{MO17} together with scaling, for all $\rho \in \mathcal{D}(\mathcal{H}_{\mathrm{in}})$ we have
+\[
+  \widetilde{D}_\alpha\big(\mathcal{T}(\rho)\|\sigma_\delta\big)
+\le \widetilde{D}_\alpha\big(\mathcal{T}(\rho)\|(1-\delta)\sigma\big)
+= \widetilde{D}_\alpha\big(\mathcal{T}(\rho)\|\sigma\big) - \log(1 - \delta).
+\]
+Letting $\delta \downarrow 0$, we obtain
+\begin{equation}
+  \chi_\alpha^*(\mathcal{T})
+= \inf_{\substack{\sigma \in \mathcal{D}(\mathcal{H}_{\mathrm{out}}) \\ \sigma > 0}}
+\sup_{\rho \in \mathcal{D}(\mathcal{H}_{\mathrm{in}})} \widetilde{D}_\alpha\big(\mathcal{T}(\rho)\|\sigma\big).
+\end{equation}
+
+
+\item \emph{Strong additivity of $\chi_\alpha^*$.}
+Fix arbitrary full-rank reference states $\sigma_1 \in \mathcal{D}(\mathcal{H}_B)$ and $\sigma_2 \in \mathcal{D}(\mathcal{H}_{B'})$, and define the output-filtered completely positive (in general non-trace-preserving) maps
+\[
+  \Phi_{\sigma_1}(X) := \sigma_1^{\frac{1-\alpha}{2\alpha}} \mathcal{N}(X)\, \sigma_1^{\frac{1-\alpha}{2\alpha}},
+\qquad
+\Psi_{\sigma_2}(Y) := \sigma_2^{\frac{1-\alpha}{2\alpha}} \mathcal{M}(Y)\, \sigma_2^{\frac{1-\alpha}{2\alpha}}.
+\]
+
+Since conjugation on the output preserves both the output dimension and the Kraus rank, $\Phi_{\sigma_1}$ still has output dimension or Kraus rank at most two. From~(6.12), for any state $\rho$ on $\mathcal{H}_A$ we have $\widetilde{D}_\alpha(\mathcal{N}(\rho)\|\sigma_1) = \frac{\alpha}{\alpha-1}\log\|\Phi_{\sigma_1}(\rho)\|_\alpha$. Maximizing over inputs, we have $\sup_\rho \widetilde{D}_\alpha(\mathcal{N}(\rho)\|\sigma_1) = \frac{\alpha}{\alpha-1}\log \nu_\alpha(\Phi_{\sigma_1})$, with the same identity for $\Psi_{\sigma_2}$ and $\Phi_{\sigma_1} \otimes \Psi_{\sigma_2}$. Testing the product reference $\sigma_1 \otimes \sigma_2 > 0$ in~(6.16) for $\mathcal{N} \otimes \mathcal{M}$ and applying Theorem~1.2 to the possibly non-trace-preserving map $\Phi_{\sigma_1}$, we obtain
+
+\[\begin{aligned}
+  \chi_\alpha^*(\mathcal{N} \otimes \mathcal{M})
+  &\le \frac{\alpha}{\alpha - 1}\log \nu_\alpha(\Phi_{\sigma_1} \otimes \Psi_{\sigma_2})
+  = \frac{\alpha}{\alpha - 1}\log\big(\nu_\alpha(\Phi_{\sigma_1})\,\nu_\alpha(\Psi_{\sigma_2})\big) \\
+  &= \sup_{\rho_1} \widetilde{D}_\alpha(\mathcal{N}(\rho_1)\|\sigma_1) + \sup_{\rho_2} \widetilde{D}_\alpha(\mathcal{M}(\rho_2)\|\sigma_2).
+\end{aligned}\]
+
+Taking the infimum over all full-rank $\sigma_1 > 0$ and $\sigma_2 > 0$, we have $\chi_\alpha^*(\mathcal{N} \otimes \mathcal{M}) \le \chi_\alpha^*(\mathcal{N}) + \chi_\alpha^*(\mathcal{M})$. For the reverse inequality for arbitrary channels $\mathcal{N}$ and $\mathcal{M}$, from Beigi \cite[Theorems 11 and 12]{Bei13} we know that sandwiched $\alpha$-R\'enyi mutual information is additive on product states, and we have $\chi_\alpha^*(\mathcal{N} \otimes \mathcal{M}) \ge \chi_\alpha^*(\mathcal{N}) + \chi_\alpha^*(\mathcal{M})$ for every $\alpha \ge 1$. Combining these two bounds, we have
+\begin{equation}
+  \chi_\alpha^*(\mathcal{N} \otimes \mathcal{M}) = \chi_\alpha^*(\mathcal{N}) + \chi_\alpha^*(\mathcal{M})
+\qquad (\forall\,\alpha > 1).
+\end{equation}
+
+By induction on $n$ copies in~(6.17), we have $C_\alpha(\mathcal{N} \otimes \mathcal{M}) = \chi_\alpha^*(\mathcal{N}) + C_\alpha(\mathcal{M})$, and substituting the trivial channel for $\mathcal{M}$ we obtain $C_\alpha(\mathcal{N}) = \chi_\alpha^*(\mathcal{N})$ for all $\alpha > 1$.
+
+\item \emph{Exact single-letter classical strong-converse exponent.}
+For $\mathcal{N}$ as in Theorem~1.4 and any rate $R \ge 0$ (in nats), let $P_s^\star(n, R)$ denote the maximum average success probability of an $(n, M_n)$ unassisted classical code over $\mathcal{N}^{\otimes n}$ with $M_n \ge \lceil e^{nR} \rceil$, and set $E_{\mathrm{sc},c}(R, \mathcal{N}) := \lim_{n \to \infty} -n^{-1}\log P_s^\star(n, R)$. Combining Cheng and Tomamichel \cite[Theorem 5, (25) and Appendix E]{CT26} (converted from binary to natural logarithms by multiplying rate and exponent by $\log 2$) with $C_\alpha(\mathcal{N}) = \chi_\alpha^*(\mathcal{N})$, we have
+\begin{equation}
+  E_{\mathrm{sc},c}(R, \mathcal{N})
+= \sup_{\alpha > 1} \frac{\alpha - 1}{\alpha}\big(R - C_\alpha(\mathcal{N})\big)
+= \sup_{\alpha > 1} \frac{\alpha - 1}{\alpha}\big(R - \chi_\alpha^*(\mathcal{N})\big).
+\end{equation}
+By \cite[Theorem 5]{CT26}, this exponent is strictly positive for every $R > C(\mathcal{N}) = \chi(\mathcal{N})$. For $0 \le R \le \chi(\mathcal{N})$, by monotonicity of $\widetilde{D}_\alpha$ we have $\chi_\alpha^*(\mathcal{N}) \ge \chi(\mathcal{N})$ for all $\alpha > 1$, so $\frac{\alpha - 1}{\alpha}(R - \chi_\alpha^*(\mathcal{N})) \le 0$ with limit $0$ as $\alpha \downarrow 1$.
+\end{enumerate}
+\end{proof}
+
+
+\section{Discussion}\label{sec:discussion}
+
+With Theorems~1.1--1.8, we establish a sharp dimensional boundary for asymptotic regularization in quantum information theory: once we restrict a single local Hilbert space to dimension at most two, we obtain single-letter formulas for entanglement cost, unassisted and energy-constrained classical capacity, sandwiched R\'enyi Holevo information, classical and dilution strong-converse exponents, logarithmic geometric entanglement, and parallel LOCC simulation cost across arbitrary finite partner dimensions (and across arbitrary separable infinite partner dimensions for all state theorems). At local dimension three, by contrast, we break all-order $\nu_r$ and $L_r$ multiplicativity for every $5 \le r \le \infty$ using the Werner--Holevo channel $\mathcal{W}_3$ and the normalized antisymmetric state $\rho_{\mathrm{as}}$.
+
+Three concrete problems remain open beyond the scope of our theorems.
+
+\begin{openquestion}[Von Neumann Additivity at Local Dimension Three]\label{oq:dim3-vN}
+In Theorem~1.8, we proved that dimension two is sharp for uniform all-order ($1 \le r \le \infty$) multiplicativity of $\nu_r$ and $L_r$, using violations for $r \ge 5$. Does strong superadditivity of von Neumann entanglement of formation $E_F$ (or additivity of minimum output von Neumann entropy $S_{\min}$ at $r = 1$) hold for qutrit--qudit states and qutrit-output channels, or can an entangled-input violation already appear at local dimension three?
+\end{openquestion}
+
+\begin{openquestion}[Energy-Constrained Classical Strong-Converse Exponent]\label{oq:energy-sc}
+In Theorem~1.3, we proved the exact single-letter capacity $C(\mathcal{N}; H_A, E) = \chi(\mathcal{N}; H_A, E)$ under an energy constraint for all qubit-output and Kraus-rank-$2$ channels, and in Theorem~1.4 we settled the unconstrained strong-converse exponent via $\chi_\alpha^*$. Does the classical strong-converse exponent under an energy constraint also collapse to a single-letter sandwiched R\'enyi formula?
+\end{openquestion}
+
+\begin{openquestion}[Adaptive Sequential LOCC Simulation Beyond Two Qubits]\label{oq:adaptive-sim}
+In Theorem~1.6, we determined the exact parallel LOCC simulation cost $E_C^{\mathrm{par}}(\mathcal{N})$ whenever $\mathcal{N}$ has qubit input or qubit output, generalizing the parallel half of~\cite{Fan26b}. Does the adaptive sequential LOCC simulation cost of a rectangular qudit-to-qubit or qubit-to-qudit channel also equal its single-letter entanglement of formation maximum?
+\end{openquestion}
+
+
+\appendix
+
+\section{Concave-Roof Schatten Functional, Dilution Exponent, and Parallel Channel Simulation}
+
+
+
+\subsection{Multiplicativity of the concave-roof Schatten functional (Proof of Theorem 1.5)}
+
+
+For any bipartite finite-dimensional state $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ and any exponent $1 \le r \le \infty$, recall the concave-roof Schatten functional
+\begin{equation}
+  L_r(\rho)
+:= \sup\left\{\sum_k t_k \big\|\operatorname{Tr}_B |\psi_k\rangle\langle\psi_k|\big\|_r
+\;:\; \rho = \sum_k t_k |\psi_k\rangle\langle\psi_k|\right\},
+\end{equation}
+where the supremum is taken over all finite pure-state decompositions of $\rho$ (with $\|\omega\|_\infty$ the largest eigenvalue of $\omega$). Note that $L_1(\rho) = 1$, and for $r > 1$ the quantity $E_{F,r}^c(\rho) := -\frac{r}{r-1}\log L_r(\rho)$ is the \emph{conditional} R\'enyi entanglement of formation \cite[(3)]{GA26}, which is distinct from the ordinary convex roof of R\'enyi entropy $\inf \sum_k t_k S_r(\operatorname{Tr}_B |\psi_k\rangle\langle\psi_k|)$ because the logarithm is applied outside the ensemble average.
+
+\begin{lemma}[{Dual witness representation of $L_r$}]
+Let $\mathcal{H}_A, \mathcal{H}_B$ be finite-dimensional Hilbert spaces, let $1 \le r \le \infty$, and let $\rho_0 \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$. Then
+\begin{equation}
+  L_r(\rho_0)
+= \inf\Big\{\operatorname{Tr}(H\rho_0)
+\;:\; H \in \mathrm{Herm}(\mathcal{H}_A \otimes \mathcal{H}_B),\ \langle z | H | z \rangle \ge \big\|\operatorname{Tr}_B |z\rangle\langle z|\big\|_r \;\; \forall\, z \in \mathcal{H}_A \otimes \mathcal{H}_B\Big\}.
+\end{equation}
+
+Every feasible operator $H$ in (A.2) is strictly positive definite, and $H > 0$ is feasible if and only if the completely positive map
+\begin{equation}
+  \Phi_H : \mathcal{B}(\mathcal{H}_A \otimes \mathcal{H}_B) \to \mathcal{B}(\mathcal{H}_A),
+\qquad
+\Phi_H(X) := \operatorname{Tr}_B\big(H^{-1/2} X H^{-1/2}\big),
+\end{equation}
+satisfies $\nu_r(\Phi_H) \le 1$.
+
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal{P}_{\mathrm{pure}} := \{|\psi\rangle\langle\psi| : \psi \in \mathcal{H}_A \otimes \mathcal{H}_B,\ \|\psi\| = 1\}$ be the compact manifold of pure states, and consider the continuous function $g(|\psi\rangle\langle\psi|) := \|\operatorname{Tr}_B |\psi\rangle\langle\psi|\|_r$ on $\mathcal{P}_{\mathrm{pure}}$, which satisfies $d_A^{1/r - 1} \le g \le 1$ (interpreting $1/\infty = 0$ and $d_A := \dim \mathcal{H}_A$). Define the compact set $K := \{(\psi, u) \in \mathrm{Herm}(\mathcal{H}_A \otimes \mathcal{H}_B) \times \mathbb{R} : \psi \in \mathcal{P}_{\mathrm{pure}},\ 0 \le u \le g(\psi)\}$. By Carath\'eodory's theorem in finite dimensions, its convex hull $\operatorname{conv}(K)$ is compact and therefore closed; by definition (A.1), $L_r(\rho)$ is attained for every $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$, and the hypograph
+\[
+  \mathrm{hyp}(L_r|_{\mathcal{D}})
+:= \big\{(\rho, t) \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B) \times \mathbb{R} \;:\; t \le L_r(\rho)\big\}
+= \operatorname{conv}(K) - \big(\{0\} \times [0, \infty)\big)
+\]
+is closed and convex in $\mathrm{Herm}(\mathcal{H}_A \otimes \mathcal{H}_B) \times \mathbb{R}$.
+
+For any feasible $H$ in~(A.2) and any pure decomposition $\rho_0 = \sum_k t_k |\psi_k\rangle\langle\psi_k|$, by linearity we have $\operatorname{Tr}(H\rho_0) = \sum_k t_k \langle \psi_k | H | \psi_k \rangle \ge \sum_k t_k g(|\psi_k\rangle\langle\psi_k|)$, and therefore $\operatorname{Tr}(H\rho_0) \ge L_r(\rho_0)$. For the reverse bound, fix any $\varepsilon > 0$. Since $(\rho_0, L_r(\rho_0) + \varepsilon) \notin \mathrm{hyp}(L_r|_{\mathcal{D}})$ and $\mathrm{hyp}(L_r|_{\mathcal{D}})$ is closed and convex, by the Hahn--Banach strict separation theorem there exist $(M, \gamma) \in \mathrm{Herm}(\mathcal{H}_A \otimes \mathcal{H}_B) \times \mathbb{R}$ and $c \in \mathbb{R}$ such that
+\begin{equation}
+  \operatorname{Tr}(M\rho) - \gamma t \ge c
+\quad \forall\, (\rho, t) \in \mathrm{hyp}(L_r|_{\mathcal{D}}),
+\qquad\text{and}\qquad
+\operatorname{Tr}(M\rho_0) - \gamma\big(L_r(\rho_0) + \varepsilon\big) < c.
+\end{equation}
+
+Fixing $\rho = \rho_0$ and letting $t \to -\infty$ in the first inequality of~(A.4), we must have $\gamma \ge 0$. If $\gamma = 0$, then from~(A.4) we have both $\operatorname{Tr}(M\rho_0) \ge c$ (since $(\rho_0, L_r(\rho_0)) \in \mathrm{hyp}(L_r|_{\mathcal{D}})$) and $\operatorname{Tr}(M\rho_0) < c$, a contradiction; thus $\gamma > 0$. Setting $H := \gamma^{-1}(M - c I)$ and noting that $\operatorname{Tr}(\rho) = 1$ on $\mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$, we rewrite~(A.4) as
+\[
+  \operatorname{Tr}(H\rho) \ge L_r(\rho) \quad \forall\,\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B),
+\qquad\text{and}\qquad
+\operatorname{Tr}(H\rho_0) < L_r(\rho_0) + \varepsilon.
+\]
+
+By degree-two homogeneity in $z$, we obtain $\langle z | H | z \rangle \ge \|\operatorname{Tr}_B |z\rangle\langle z|\|_r$ for all $z \in \mathcal{H}_A \otimes \mathcal{H}_B$. Letting $\varepsilon \downarrow 0$, we establish~(A.2), with no need for a global supporting hyperplane at boundary or singular states.
+
+Now take any feasible $H$ and any nonzero $z$. We have $\langle z | H | z \rangle \ge \|\operatorname{Tr}_B |z\rangle\langle z|\|_r \ge d_A^{1/r - 1}\|z\|^2 > 0$, so $H > 0$. Substituting $w = H^{1/2} z$, we see that the condition $\langle z | H | z \rangle \ge \|\operatorname{Tr}_B |z\rangle\langle z|\|_r$ for all $z$ is equivalent to $\|\Phi_H(|w\rangle\langle w|)\|_r \le \|w\|^2$ for all $w$, which means $\nu_r(\Phi_H) \le 1$.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem 1.5]
+Let $\rho \in \mathcal{D}(\mathcal{H}_A \otimes \mathcal{H}_B)$ with $\dim \mathcal{H}_A \le 2$, let $\sigma \in \mathcal{D}(\mathcal{H}_{A'} \otimes \mathcal{H}_{B'})$ be an arbitrary finite-dimensional bipartite state, and fix $1 \le r \le \infty$.
+
+\begin{enumerate}
+\item \emph{Multiplicativity of $L_r$.}
+Take any feasible witnesses $H_1 > 0$ for $L_r(\rho)$ and $H_2 > 0$ for $L_r(\sigma)$ in~(A.2). From Lemma~A.1, the CP maps $\Phi_{H_1} : \mathcal{B}(\mathcal{H}_A \otimes \mathcal{H}_B) \to \mathcal{B}(\mathcal{H}_A)$ and $\Phi_{H_2} : \mathcal{B}(\mathcal{H}_{A'} \otimes \mathcal{H}_{B'}) \to \mathcal{B}(\mathcal{H}_{A'})$ satisfy $\nu_r(\Phi_{H_1}) \le 1$ and $\nu_r(\Phi_{H_2}) \le 1$, and $\Phi_{H_1}$ has output dimension $\dim \mathcal{H}_A \le 2$. Under the canonical identification $(\mathcal{H}_A \otimes \mathcal{H}_{A'}) \otimes (\mathcal{H}_B \otimes \mathcal{H}_{B'}) \cong (\mathcal{H}_A \otimes \mathcal{H}_B) \otimes (\mathcal{H}_{A'} \otimes \mathcal{H}_{B'})$, we have $\Phi_{H_1 \otimes H_2} = \Phi_{H_1} \otimes \Phi_{H_2}$. From Theorem~1.2, we then have
+\begin{equation}
+  \nu_r(\Phi_{H_1 \otimes H_2})
+= \nu_r(\Phi_{H_1} \otimes \Phi_{H_2})
+= \nu_r(\Phi_{H_1})\,\nu_r(\Phi_{H_2})
+\le 1.
+\end{equation}
+
+By Lemma~A.1, $H_1 \otimes H_2$ is feasible for $L_r(\rho \otimes \sigma)$, and we have
+\[
+  L_r(\rho \otimes \sigma)
+\le \operatorname{Tr}\big((H_1 \otimes H_2)(\rho \otimes \sigma)\big)
+= \operatorname{Tr}(H_1 \rho)\,\operatorname{Tr}(H_2 \sigma).
+\]
+
+Taking the infimum over all feasible $H_1, H_2$, we obtain $L_r(\rho \otimes \sigma) \le L_r(\rho) L_r(\sigma)$. For the lower bound, by tensoring optimal pure decompositions of $\rho$ and $\sigma$ we have $L_r(\rho \otimes \sigma) \ge L_r(\rho) L_r(\sigma)$. Combining the two inequalities, we have
+\begin{equation}
+  L_r(\rho \otimes \sigma) = L_r(\rho)\,L_r(\sigma)
+\qquad (\forall\, 1 \le r \le \infty),
+\end{equation}
+and taking $-\frac{r}{r-1}\log$ we obtain $E_{F,r}^c(\rho \otimes \sigma) = E_{F,r}^c(\rho) + E_{F,r}^c(\sigma)$ for all $r > 1$.
+
+\item \emph{Maximal squared fidelity with separable states and the logarithmic geometric measure.}
+Under the squared-fidelity convention $F(\rho, \tau) := \|\sqrt{\rho}\sqrt{\tau}\|_1^2$ of \cite{GA26}, define $F_{\mathrm{sep}}(\rho) := \sup_{\tau \in \mathrm{SEP}(\mathcal{H}_A \otimes \mathcal{H}_B)} F(\rho, \tau)$ and $E_G^{\log}(\rho) := -\log F_{\mathrm{sep}}(\rho)$. We verify directly (matching \cite[(S52)]{GA26}) that $F_{\mathrm{sep}}(\rho) = L_\infty(\rho)$ for every finite-dimensional bipartite state $\rho$.
+
+Fix any separable state $\tau = \sum_{k=1}^m q_k |\alpha_k\rangle\langle\alpha_k| \otimes |\beta_k\rangle\langle\beta_k|$. Choose an ancillary space $\mathcal{H}_R$ of dimension $M \ge \max\{m, \operatorname{rank}(\rho)\}$ with orthonormal basis $\{|k\rangle_R\}_{k=1}^M$, and form the purification $|\Psi_\tau\rangle := \sum_{k=1}^M \sqrt{q_k} |\alpha_k \beta_k\rangle_{AB} |k\rangle_R$ (padding with zero weights for $k > m$). By Uhlmann's theorem, we have $F(\rho, \tau) = \max |\langle \Psi_\rho | \Psi_\tau \rangle|^2$ over all purifications $|\Psi_\rho\rangle$ of $\rho$ on $\mathcal{H}_A \otimes \mathcal{H}_B \otimes \mathcal{H}_R$. Expanding any such purification as $|\Psi_\rho\rangle = \sum_{k=1}^M \sqrt{t_k} |\psi_k\rangle_{AB} |k\rangle_R$, we obtain a pure decomposition $\rho = \sum_k t_k |\psi_k\rangle\langle\psi_k|$ for which we have
+\begin{equation}
+\begin{aligned}
+  \big|\langle \Psi_\rho | \Psi_\tau \rangle\big|
+  &\le \sum_k \sqrt{t_k q_k}\, \big|\langle \psi_k | \alpha_k \beta_k \rangle\big|
+  \le \sum_k \sqrt{t_k q_k}\, \big\|\operatorname{Tr}_B |\psi_k\rangle\langle\psi_k|\big\|_\infty^{1/2} \\
+  &\le \left(\sum_k q_k\right)^{1/2} \left(\sum_k t_k \big\|\operatorname{Tr}_B |\psi_k\rangle\langle\psi_k|\big\|_\infty\right)^{1/2}.
+\end{aligned}
+\end{equation}
+In the middle step we use $\max_{\|\alpha\|=\|\beta\|=1} |\langle \psi_k | \alpha\beta \rangle|^2 = \|\operatorname{Tr}_B |\psi_k\rangle\langle\psi_k|\|_\infty$ (the largest Schmidt probability of $|\psi_k\rangle$), and in the last step we apply Cauchy--Schwarz. Squaring~(A.7) and taking the supremum over purifications, we have $F_{\mathrm{sep}}(\rho) \le L_\infty(\rho)$. For the opposite bound, take an optimal pure decomposition $\rho = \sum_k t_k |\psi_k\rangle\langle\psi_k|$ attaining $L_\infty(\rho)$, and let $|\alpha_k \beta_k\rangle$ be a leading Schmidt product vector of $|\psi_k\rangle$ with $|\langle \psi_k | \alpha_k \beta_k \rangle|^2 = s_k := \|\operatorname{Tr}_B |\psi_k\rangle\langle\psi_k|\|_\infty$ and phase aligned so that $\langle \psi_k | \alpha_k \beta_k \rangle = \sqrt{s_k}$. Setting $Z := \sum_k t_k s_k = L_\infty(\rho)$ and $q_k := t_k s_k / Z$, we have equality throughout~(A.7) for $\tau = \sum_k q_k |\alpha_k \beta_k\rangle\langle\alpha_k \beta_k| \in \mathrm{SEP}$, and therefore $F(\rho, \tau) \ge Z = L_\infty(\rho)$. Thus we have $F_{\mathrm{sep}}(\rho) = L_\infty(\rho)$.
+
+Substituting $r = \infty$ into~(A.6), we obtain
+\begin{equation}
+  F_{\mathrm{sep}}(\rho \otimes \sigma) = F_{\mathrm{sep}}(\rho)\,F_{\mathrm{sep}}(\sigma),
+\qquad
+E_G^{\log}(\rho \otimes \sigma) = E_G^{\log}(\rho) + E_G^{\log}(\sigma).
+\end{equation}
+
+In terms of the standard geometric measure $E_G(\rho) := 1 - F_{\mathrm{sep}}(\rho)$, from~(A.8) we have the exact relation $E_G(\rho \otimes \sigma) = E_G(\rho) + E_G(\sigma) - E_G(\rho) E_G(\sigma)$ (rather than plain additivity).
+
+\item \emph{Exact single-letter strong-converse exponent of LOCC entanglement dilution.}
+For any $n \ge 1$ and $k \ge 1$, let $F_\rho^*(n, k)$ denote the supremal squared fidelity $F(\rho^{\otimes n}, \Lambda(\Phi_k))$ of preparing $\rho^{\otimes n}$ by LOCC from a maximally entangled state $\Phi_k$ of Schmidt rank $k$, and for any rate $R \ge 0$ (in nats) define $E_{\mathrm{dil}}(\rho, R) := \lim_{n \to \infty} -n^{-1}\log F_\rho^*(n, \lfloor e^{nR} \rfloor)$. In \cite[(3), (S52), (S56)--(S57)]{GA26}, Gao and Adesso prove for every finite-dimensional bipartite target state $\rho$ that
+\begin{equation}
+  E_{\mathrm{dil}}(\rho, R) = \sup_{0 \le t \le 1} \big\{a(t) - t R\big\},
+\qquad
+a(t) := \lim_{n \to \infty} -\frac{1}{n}\log \Upsilon_{1/(1-t)}(\rho^{\otimes n}).
+\end{equation}
+
+Here $1/(1-1) = \infty$ and $a(0) := 0$. In \cite[(3)]{GA26}, $\Upsilon_\alpha(\omega)$ is defined as a supremum over Borel probability measures on pure states; by compactness of $\operatorname{conv}(K)$ (Lemma~A.1), it agrees with our finite-decomposition supremum $L_\alpha(\omega)$ in finite dimensions. By induction on $n$, from~(A.6) we have $L_\alpha(\rho^{\otimes n}) = L_\alpha(\rho)^n$ for every $\alpha \in (1, \infty]$. Therefore $a(t) = -\log L_{1/(1-t)}(\rho)$, and we obtain
+\begin{equation}
+  E_{\mathrm{dil}}(\rho, R)
+= \sup_{0 \le t \le 1} \Big\{-\log L_{1/(1-t)}(\rho) - t R\Big\}
+\qquad (\forall\, R \ge 0).
+\end{equation}
+
+
+To confirm the sharp threshold at $R = E_F(\rho)$, we substitute $r = 1/(1-t)$ and note that $t = (r-1)/r \in (0, 1)$ as $r \downarrow 1$. For every pure state $|\psi\rangle$ on $\mathcal{H}_A \otimes \mathcal{H}_B$ with $\dim \mathcal{H}_A \le 2$, its reduced state $\psi_A$ has binary eigenvalues $(\lambda, 1 - \lambda)$ with $\lambda \in [0, 1]$. For $r > 1$, the R\'enyi entropy $S_r(\psi_A) = -t^{-1}\log\|\psi_A\|_r$ is nonincreasing in $r$ and converges uniformly on $[0, 1]$ as $r \downarrow 1$ to the binary entropy $S(\psi_A) = -\lambda\log\lambda - (1-\lambda)\log(1-\lambda)$ (with $0\log 0 = 0$, by Dini's theorem on the continuous monotone difference $S - S_r$). We therefore have $\|\psi_A\|_r = \exp(-t S_r(\psi_A)) = 1 - t S(\psi_A) + o(t)$ uniformly over all pure states $|\psi\rangle$ on $\mathcal{H}_A \otimes \mathcal{H}_B$. Taking the supremum over pure decompositions of $\rho$, we obtain
+\begin{equation}
+  \lim_{t \downarrow 0} \frac{-\log L_{1/(1-t)}(\rho)}{t}
+= \lim_{r \downarrow 1} \frac{1 - L_r(\rho)}{1 - 1/r}
+= \inf_{\rho = \sum_k t_k \psi_k} \sum_k t_k S\big((\psi_k)_A\big)
+= E_F(\rho).
+\end{equation}
+
+In addition, since $S_r(\psi_A) \le S(\psi_A)$ for all $r > 1$, we have $\|\psi_A\|_r = \exp(-t S_r(\psi_A)) \ge \exp(-t S(\psi_A))$ on every pure branch. Averaging over any decomposition of $\rho$ and applying Jensen's inequality, we have $L_{1/(1-t)}(\rho) \ge \exp(-t E_F(\rho))$, and thus $-\log L_{1/(1-t)}(\rho) \le t E_F(\rho)$ for every $t \in (0, 1]$. Combining this upper bound with~(A.11), we see that $E_{\mathrm{dil}}(\rho, R) > 0$ for every $0 \le R < E_F(\rho)$, $E_{\mathrm{dil}}(\rho, R) = 0$ for every $R \ge E_F(\rho)$, and $E_{\mathrm{dil}}(\rho, 0) = -\log L_\infty(\rho) = E_G^{\log}(\rho)$ (illustrated alongside the classical strong-converse exponent in Figure~\ref{fig:exponents}).
+\end{enumerate}
+\end{proof}
+
+
+
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_single_letter_exponents.pdf}
+  \caption{Exact single-letter strong-converse exponents in qubit-threshold regimes. \textbf{(a)}~LOCC entanglement dilution strong-converse exponent $E_{\mathrm{dil}}(\rho, R)$ from Theorem~1.5(3) (eq.~(1.15)) for mixed $2 \times 3$ qubit--qutrit flag states $\rho_{q,\lambda} = (1-q)|\psi_\lambda\rangle\langle\psi_\lambda| + q |02\rangle\langle 02|$ with $|\psi_\lambda\rangle = \sqrt{\lambda}|00\rangle + \sqrt{1-\lambda}|11\rangle$ (where orthogonal support on $\mathcal{H}_B$ gives exact $L_r(\rho_{q,\lambda}) = (1-q)(\lambda^r + (1-\lambda)^r)^{1/r} + q$ and $E_F(\rho_{q,\lambda}) = (1-q)h_2(\lambda)$, with binary entropy $h_2(\lambda) = -\lambda\log\lambda - (1-\lambda)\log(1-\lambda)$), showing exact $y$-intercepts $E_G^{\log}$ and sharp transitions at $R = E_F(\rho)$. \textbf{(b)}~Classical strong-converse exponent $E_{\mathrm{sc},c}(R, \mathcal{A}_\gamma)$ from Theorem~1.4 (eq.~(1.11)) for non-unital qubit amplitude-damping channels $\mathcal{A}_\gamma$ with Kraus operators $\operatorname{diag}(1, \sqrt{1-\gamma})$ and $\sqrt{\gamma}|0\rangle\langle 1|$ ($\gamma \in \{0.20, 0.45, 0.70\}$), turning strictly positive immediately above $R = C(\mathcal{A}_\gamma) = \chi(\mathcal{A}_\gamma)$.}
+  \label{fig:exponents}
+\end{figure}
+
+\subsection{Exact parallel channel simulation cost and strong additivity (Proof of Theorem 1.6)}
+
+
+For a finite-dimensional quantum channel $\mathcal{N} : \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$, let $E_C^{\mathrm{par}}(\mathcal{N})$ denote its asymptotic parallel LOCC entanglement simulation cost in nats (as defined in Berta, Brand\~ao, Christandl, and Wehner \cite[Definitions 10--11]{BBCW13}, with Schmidt rank $R_n$ measured by $\log R_n$ rather than $\log_2 R_n$). By \cite[Theorem 12, (22)]{BBCW13},
+\begin{equation}
+  E_C^{\mathrm{par}}(\mathcal{N})
+= \lim_{n \to \infty} \frac{1}{n} \max_{\psi_{A^n A'^n}}
+E_F\!\left(\big(\mathcal{N}^{\otimes n} \otimes \mathcal{I}_{A'^n}\big)\big(\psi_{A^n A'^n}\big)\right),
+\end{equation}
+where $\mathcal{H}_{A'} \cong \mathcal{H}_A$ and the maximum runs over pure states $\psi_{A^n A'^n} \in \mathcal{D}(\mathcal{H}_A^{\otimes n} \otimes \mathcal{H}_{A'}^{\otimes n})$, and by \cite[Corollary 17, (69)]{BBCW13},
+\begin{equation}
+  \max_{\psi_{AA'}} E_C\big((\mathcal{N} \otimes \mathcal{I}_{A'})(\psi_{AA'})\big)
+\le E_C^{\mathrm{par}}(\mathcal{N})
+\le \max_{\psi_{AA'}} E_F\big((\mathcal{N} \otimes \mathcal{I}_{A'})(\psi_{AA'})\big).
+\end{equation}
+
+
+\begin{proof}[Proof of Theorem 1.6]
+Assume that $\mathcal{N} : \mathcal{B}(\mathcal{H}_A) \to \mathcal{B}(\mathcal{H}_B)$ has either \textbf{qubit input} ($\dim \mathcal{H}_A \le 2$) or \textbf{qubit output} ($\dim \mathcal{H}_B \le 2$).
+
+\begin{enumerate}
+\item \emph{Single-letter formula.}
+For every pure input $\psi_{AA'}$ on $\mathcal{H}_A \otimes \mathcal{H}_{A'}$ with $\mathcal{H}_{A'} \cong \mathcal{H}_A$, the bipartite output state $\omega_{BA'}(\psi) := (\mathcal{N} \otimes \mathcal{I}_{A'})(\psi_{AA'})$ acts on $\mathcal{H}_B \otimes \mathcal{H}_{A'}$, where at least one of $\mathcal{H}_B, \mathcal{H}_{A'}$ has dimension at most two. By Theorem 1.1, $E_C(\omega_{BA'}(\psi)) = E_F(\omega_{BA'}(\psi))$ pointwise for every $\psi_{AA'}$. We substitute this equality into the sandwich (A.13) to collapse both sides and obtain
+\begin{equation}
+  E_C^{\mathrm{par}}(\mathcal{N})
+= \max_{\psi_{AA'} \in \mathcal{P}_{\mathrm{pure}}(\mathcal{H}_A \otimes \mathcal{H}_{A'})}
+E_F\!\left((\mathcal{N} \otimes \mathcal{I}_{A'})(\psi_{AA'})\right).
+\end{equation}
+The optimizer $\psi_{AA'}$ in (A.14) need not be the maximally entangled state in arbitrary input or output dimension.
+
+\item \emph{Strong additivity with any finite-dimensional partner channel.}
+Let $\mathcal{M} : \mathcal{B}(\mathcal{H}_C) \to \mathcal{B}(\mathcal{H}_D)$ be any finite-dimensional channel. For the upper bound, running asymptotic LOCC simulation protocols $\mathcal{F}_n$ for $\mathcal{N}^{\otimes n}$ (of rate $R_1$ and error $\varepsilon_n = \|\mathcal{F}_n - \mathcal{N}^{\otimes n}\|_\diamond \to 0$) and $\mathcal{G}_n$ for $\mathcal{M}^{\otimes n}$ (of rate $R_2$ and error $\delta_n = \|\mathcal{G}_n - \mathcal{M}^{\otimes n}\|_\diamond \to 0$) in parallel, we obtain a valid parallel LOCC simulation $\mathcal{F}_n \otimes \mathcal{G}_n$ of $(\mathcal{N} \otimes \mathcal{M})^{\otimes n}$ of rate $R_1 + R_2$; by the triangle inequality and stability of the diamond norm under tensor products, we have
+\[
+  \big\|\mathcal{F}_n \otimes \mathcal{G}_n - \mathcal{N}^{\otimes n} \otimes \mathcal{M}^{\otimes n}\big\|_\diamond
+\le \big\|\mathcal{F}_n - \mathcal{N}^{\otimes n}\big\|_\diamond + \big\|\mathcal{G}_n - \mathcal{M}^{\otimes n}\big\|_\diamond
+= \varepsilon_n + \delta_n \to 0.
+\]
+It follows that $E_C^{\mathrm{par}}(\mathcal{N} \otimes \mathcal{M}) \le E_C^{\mathrm{par}}(\mathcal{N}) + E_C^{\mathrm{par}}(\mathcal{M})$.
+
+For the matching lower bound, choose a pure state $\psi_0 \in \mathcal{P}_{\mathrm{pure}}(\mathcal{H}_A \otimes \mathcal{H}_{A'})$ attaining the maximum in~(A.14), so that $\omega_0 := (\mathcal{N} \otimes \mathcal{I}_{A'})(\psi_0)$ has a qubit on at least one side and satisfies $E_F(\omega_0) = E_C^{\mathrm{par}}(\mathcal{N})$. For each $n \ge 1$, choose a pure state $\Psi_n \in \mathcal{P}_{\mathrm{pure}}(\mathcal{H}_C^{\otimes n} \otimes \mathcal{H}_{C'}^{\otimes n})$ (with $\mathcal{H}_{C'} \cong \mathcal{H}_C$) attaining the maximum of $E_F((\mathcal{M}^{\otimes n} \otimes \mathcal{I}_{C'^n})(\Psi_n))$. Substituting the product input $\psi_0^{\otimes n} \otimes \Psi_n$ into~(A.12) for $(\mathcal{N} \otimes \mathcal{M})^{\otimes n}$ and applying Theorem~1.1 inductively to the $n$ copies of the qubit--qudit state $\omega_0$, we have
+\begin{equation}
+\begin{aligned}
+  \max_{\Phi_n} E_F\!\left(\big((\mathcal{N}\otimes\mathcal{M})^{\otimes n} \otimes \mathcal{I}_{A'^n C'^n}\big)(\Phi_n)\right)
+  &\ge E_F\!\left(\omega_0^{\otimes n} \otimes (\mathcal{M}^{\otimes n} \otimes \mathcal{I}_{C'^n})(\Psi_n)\right) \\
+  &\ge n\,E_F(\omega_0) + E_F\!\left((\mathcal{M}^{\otimes n} \otimes \mathcal{I}_{C'^n})(\Psi_n)\right).
+\end{aligned}
+\end{equation}
+
+Dividing~(A.15) by $n$, letting $n \to \infty$, and applying~(A.12) to both $\mathcal{N} \otimes \mathcal{M}$ and $\mathcal{M}$, we have $E_C^{\mathrm{par}}(\mathcal{N} \otimes \mathcal{M}) \ge E_C^{\mathrm{par}}(\mathcal{N}) + E_C^{\mathrm{par}}(\mathcal{M})$, and therefore
+\begin{equation}
+  E_C^{\mathrm{par}}(\mathcal{N} \otimes \mathcal{M}) = E_C^{\mathrm{par}}(\mathcal{N}) + E_C^{\mathrm{par}}(\mathcal{M}). \qedhere
+\end{equation}
+\end{enumerate}
+\end{proof}
+
+\begin{remark}[{Parallel simulation, qubit-to-qubit precedents, and Kraus rank two}]
+In Theorem~1.6, we treat parallel LOCC simulation and require qubit input or qubit output, rather than Kraus rank at most two alone. In the qubit-to-qubit case ($\dim \mathcal{H}_A = \dim \mathcal{H}_B = 2$), the parallel simulation cost $E_C^{\mathrm{par}}(\mathcal{N}) = E_F(J_{\mathcal{N}})$ and parallel additivity with arbitrary partner channels were proved in \cite[(7)]{DSYAW26} and \cite[Theorem 1, (5), and Corollary 2, (12)]{Fan26b}. Note that in~(A.12), the bipartite cut groups the channel output $B$ against the reference $A' \cong A$; having Kraus rank at most two restricts only the dimension of the environment $E$ (and thus the rank of $(\mathcal{N} \otimes \mathcal{I}_{A'})(\psi_{AA'})$), not $\dim \mathcal{H}_B$ or $\dim \mathcal{H}_{A'}$. For example, the qutrit-to-qutrit channel $\mathcal{N}(X) := \frac{1}{2} X + \frac{1}{2} U X U^*$ with $U = \operatorname{diag}(1, e^{2\pi i/3}, e^{4\pi i/3})$ has Kraus rank two, yet its normalized Choi state $(\mathcal{N} \otimes \mathcal{I}_3)(\Phi_3)$ has rank two with both marginal ranks equal to three. Adaptive sequential channel simulation for qubit-to-qubit channels is treated separately in \cite[Theorem 1]{Fan26b}; in Theorem~1.6 we make no adaptive-simulation assertion in higher dimensions.
+
+\end{remark}
+
+
+
+
+\section{Extension to a Qubit Coupled to a Separable Hilbert Space}
+
+
+We now prove Theorem~1.7 for arbitrary separable (possibly infinite-dimensional) Hilbert spaces $\mathcal{H}_B, \mathcal{H}_{A'}, \mathcal{H}_{B'}$, assuming only $\dim \mathcal{H}_A \le 2$ with no energy or finite-entropy restriction on the partner spaces. To do this, we combine finite-rank local truncations on the partner spaces (which cannot increase entanglement of formation) with trace-norm lower semicontinuity of the measure convex roof.
+
+
+\subsection{Formation and local truncation}
+
+
+Write $\mathcal{P}(\rho)$ for the Borel probability measures on pure-state projectors with barycenter $\rho$, equipped with the trace-norm topology. On any bipartition $X:Y$ we work with the measure convex roof
+\begin{equation}
+  E_F^c(\rho_{XY}) =
+ \inf_{\mu\in\mathcal{P}(\rho_{XY})}
+ \int S(\psi_X)\,d\mu(\psi) \in [0, +\infty].
+\end{equation}
+
+
+In finite dimensions, (B.1) coincides with $E_F$ by compactness of the convex hull of the pure-state entropy graph. The same equality holds for any state supported on a finite-dimensional product subspace of a larger space: because the expectation of the orthogonal-complement projection vanishes, almost every pure state in any representing measure lies in that subspace. From \cite[Theorem~2(A-2) and Section~5]{Shi10}, we know that the measure roof $E_F^c$ is lower semicontinuous in trace norm and nonincreasing under local channels, so we can argue directly even in regimes where equality with the countable-ensemble roof is unknown.
+
+On each of $\mathcal{H}_B, \mathcal{H}_{A'}, \mathcal{H}_{B'}$, choose increasing finite-rank orthogonal projections $P_m$ converging strongly to the identity whose ranges contain a fixed unit vector $e_1$ (taking $P_m = I$ on any finite-dimensional factor), and define the local truncation channel
+\begin{equation}
+  \Lambda_m(X)=P_m X P_m+
+       \operatorname{Tr}[(I-P_m)X]\,|e_1\rangle\langle e_1|.
+\end{equation}
+
+
+Both the compression term and the measure-and-prepare term are completely positive, and their sum is trace preserving. Let $\omega_m$ be the state we obtain by applying these three local channels to $\omega_{AA'BB'}$ with $I_A$ on $A$. Then we have $\omega_m \to \omega$ in trace norm: if we let $Q_m$ be the tensor product of the four projections including $I_A$, then $Q_m \omega Q_m \to \omega$ in trace norm by finite-rank approximation, and the sum of the remaining terms is positive with trace $1 - \operatorname{Tr}(Q_m \omega) \to 0$. Consequently, the partial traces also converge in trace norm.
+
+Combining local monotonicity across $AA':BB'$ with the finite-dimensional inequality (Theorem~1.1), we have
+\begin{equation}
+  E_F^c(AA':BB')_\omega
+ \ \ge\ E_F^c(AA':BB')_{\omega_m}
+ \ \ge\ E_F^c(A:B)_{\omega_m}+E_F^c(A':B')_{\omega_m}.
+\end{equation}
+
+
+Taking the lower limit as $m \to \infty$ in~(B.3) and using trace-norm lower semicontinuity, we have
+\begin{equation}
+  E_F^c(AA':BB')_\omega
+ \ \ge\ E_F^c(A:B)_\omega+E_F^c(A':B')_\omega.
+\end{equation}
+
+
+Because both summands are nonnegative, (B.4) also holds when the partner formation is infinite. For a product of the two marginals, we have equality. When both values are finite, we obtain the upper bound by taking products of pure-state measures approaching the two infima and using entropy additivity on each pure product; when either value is infinite, the lower bound already suffices.
+
+
+\subsection{Entanglement cost}
+
+
+For a state $\rho$ on $A:B$, from~(B.4) and product equality we have $E_F^c(\rho^{\otimes n}) = n E_F^c(\rho)$ for every $n \ge 1$. Note that $S(\rho_A) \le \log 2$ even when $S(\rho_B) = \infty$. By \cite[Theorem 7, (41)--(42)]{YKHL25}, the entanglement cost equals the regularized measure-roof formation both for unrestricted LOCC and for one-way LOCC in either direction. Converting from ebits to nats (one ebit equals $\log 2$ nats), we have
+\begin{equation}
+  E_{C,\to}(\rho)=E_{C,\leftarrow}(\rho)=E_C(\rho)=E_F^c(\rho).
+\end{equation}
+
+
+For an additional state $\sigma$ on $A':B'$, assume $\min\{S(\sigma_{A'}),S(\sigma_{B'})\}<\infty$. We claim that
+\begin{equation}
+  E_C(\rho\otimes\sigma)=E_F^c(\rho)+E_C(\sigma).
+\end{equation}
+
+
+Note that the finite-entropy sides of $\rho$ and $\sigma$ need not coincide. By running independent dilution protocols in parallel, we obtain the upper bound $E_C(\rho\otimes\sigma) \le E_F^c(\rho) + E_C(\sigma)$. For the lower bound, we apply the local channel~(B.2) on $B$ alone to form $\rho_m$. By local postprocessing of any dilution protocol and trace-norm contractivity, we have $E_C(\rho\otimes\sigma) \ge E_C(\rho_m\otimes\sigma)$. Since both marginals of $\rho_m$ now have finite entropy, we may apply \cite[Theorem 7]{YKHL25} to both $\rho_m\otimes\sigma$ and $\sigma$. By induction on $n$, from product equality in~(B.4) we have
+\begin{equation}
+  E_F^c((\rho_m\otimes\sigma)^{\otimes n})
+       = n E_F^c(\rho_m)+E_F^c(\sigma^{\otimes n}).
+\end{equation}
+
+Dividing~(B.7) by $n$, letting $n \to \infty$, and using lower semicontinuity as $m \to \infty$, we obtain~(B.6). We get the same equality for either direction of one-way classical communication by the same steps.
+
+
+\subsection{The norm roofs and the dilution exponent}
+
+
+For $1\le r\le\infty$ we define, on any bipartition,
+\begin{equation}
+  L_r(\rho_{XY})=\sup_{\mu\in\mathcal{P}(\rho_{XY})}
+      \int\|\psi_X\|_r\,d\mu(\psi).
+\end{equation}
+
+
+On pure-state projectors, $-\|\psi_X\|_r$ is bounded and continuous: by the triangle inequality and trace-norm contractivity of partial trace, we have $\bigl|\|\psi_X\|_r - \|\phi_X\|_r\bigr| \le \|\psi - \phi\|_1$. From \cite[Corollary 2]{Shi10}, it follows that the measure convex roof $-L_r$ agrees with its countable-ensemble ($\sigma$-convex) roof and is continuous on the entire state space.
+
+As in Appendix~B.1, if a state is supported on a finite-dimensional product subspace, every representing measure is supported almost surely on that subspace; by compactness of $\operatorname{conv}(K)$ (Lemma~A.1), the measure roof~(B.8) coincides with the finite-decomposition supremum~(A.1). Applying Theorem~1.5(1) to the local truncations of $\rho_{AB}$ and $\sigma_{A'B'}$ and passing to the trace-norm limit, we have
+\begin{equation}
+  L_r(\rho_{AB}\otimes\sigma_{A'B'})
+       =L_r(\rho_{AB})L_r(\sigma_{A'B'}).
+\end{equation}
+
+
+We need no entropy hypothesis on $\sigma$. From \cite[(S52)]{GA26}, we also obtain that the supremal squared fidelity with separable states is multiplicative and its negative logarithm is additive.
+
+Let $F_\rho^*(n,k)$ be the supremal squared fidelity of preparing $\rho^{\otimes n}$ by LOCC from a maximally entangled state of Schmidt rank $k$. In \cite[(3), (S50), (S52), (S56)--(S57)]{GA26}, Gao and Adesso prove the general dilution exponent formula with $\Upsilon_r=L_r$ directly for arbitrary bipartite targets on separable Hilbert spaces. (Alternatively, we may embed each local separable space isometrically into a single-mode Fock space with a local channel left inverse that compresses back and replaces the orthogonal tail by a fixed state, preserving both achievable fidelities and measure roofs.) For $R \ge 0$, substituting~(B.9) into the regularized intercept, we have
+\begin{equation}
+  \lim_{n\to\infty}-\frac{1}{n}\log F_\rho^*(n,\lfloor e^{nR}\rfloor)
+ =\sup_{0\le t\le 1}
+       \left\{-\log L_{1/(1-t)}(\rho)-tR\right\},
+\end{equation}
+where $t=1$ denotes order infinity. To check the threshold directly, note that each pure-state marginal on $A$ has at most two eigenvalues. Uniformly over this probability simplex, we have
+\begin{equation}
+  \|\psi_A\|_{1/(1-t)}=1-t S(\psi_A)+O(t^2)
+       \qquad(t\downarrow0).
+\end{equation}
+
+
+On $0 \le x \le 1$ and $1 \le s \le 2$, the product $x^s(\log x)^2$ is uniformly bounded (vanishing at $x = 0$), and the power sum is bounded below by $1/2$. Because of this, the $O(t^2)$ remainder in~(B.11) remains uniform after we average over ensembles and take the supremum, and we see that the right derivative of $-\log L_{1/(1-t)}(\rho)$ at $t = 0$ equals $E_F^c(\rho)$. By interpolation, the logarithm of each norm is convex in $t$, and by H\"older's inequality and pointwise comparison, both integration and taking a supremum preserve log-convexity; it follows that $-\log L_{1/(1-t)}(\rho)$ is concave in $t$. From uniform convergence of the norms on the binary simplex, we also have continuity at $t = 1$. Combining these facts, we conclude that~(B.10) is strictly positive below $E_F^c(\rho)$ and vanishes at and above it.
+
+
+
+\section{Sharpness of the Dimension-Two Bound at Local Dimension Three}
+
+
+We prove Theorem 1.8 (illustrated in Figure~\ref{fig:sharpness}). The channel example is due to Werner and Holevo \cite[(6)--(13)]{WH02}. We give the computation to show how its two-copy input supplies an entire decomposition for the state problem.
+
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_werner_holevo_sharpness.pdf}
+  \caption{Strict sharpness of local dimension two for uniform all-order multiplicativity (Theorem~1.8, Appendix~C). \textbf{(a)}~Exact two-copy Schatten $r$-norm $\|(\mathcal{W}_3 \otimes \mathcal{W}_3)(\Phi)\|_r = ((1/3)^r + 8(1/12)^r)^{1/r}$ (which also lower-bounds $L_r(\rho_{\mathrm{as}}^{\otimes 2})$ via the nine Weyl-shifted entangled states) versus the product baseline $\nu_r(\mathcal{W}_3)^2 = L_r(\rho_{\mathrm{as}})^2 = 4^{1/r - 1}$, violating multiplicativity for every $r \ge 5$ ($4^4 = 256 > 243 = 3^5$). \textbf{(b)}~Supermultiplicative ratio crossing $1$ near $r \approx 4.78$ (strict for all $r \ge 5$) and converging to $4/3$ as $r \to \infty$.}
+  \label{fig:sharpness}
+\end{figure}
+
+\subsection{The channel}
+
+
+In the standard basis of $\mathbb C^3$ let $\epsilon_{ijk}$ be the alternating symbol with $\epsilon_{012}=1$. Define $V:\mathbb C^3\to\mathbb C^3\otimes\mathbb C^3$ by
+\begin{equation}
+  V e_i=2^{-1/2}\sum_{j,k=0}^{2}\epsilon_{ijk}\, e_j\otimes e_k .
+\end{equation}
+
+
+The three images form an orthonormal basis of the antisymmetric subspace. Contracting the last index with $\sum_k\epsilon_{ijk}\epsilon_{\ell m k}=\delta_{i\ell}\delta_{jm}-\delta_{im}\delta_{j\ell}$, we obtain the channel
+\begin{equation}
+  \mathcal{W}_3(X)=\operatorname{Tr}_2(VX V^*)
+       =\frac{1}{2}\big((\operatorname{Tr}X)I-X^{T}\big).
+\end{equation}
+
+
+Its unnormalized Choi matrix is $(I-\mathrm{Flip})/2$, the rank-three antisymmetric projector, so its Kraus rank as well as its output dimension is three. Every pure input has output spectrum $(1/2,1/2,0)$. By convexity,
+\begin{equation}
+  \nu_r(\mathcal{W}_3)=2^{1/r-1}\qquad (1\le r\le\infty)
+\end{equation}
+with $1/\infty=0$. For $\Phi=|\phi\rangle\langle\phi|$ with $\phi=3^{-1/2}\sum_i e_i\otimes e_i$, both reductions equal $I/3$ and $\Phi^{T}=\Phi$. We expand (C.2) to get
+\begin{equation}
+  (\mathcal{W}_3\otimes\mathcal{W}_3)(\Phi)
+ =\frac{1}{4}\left(I\otimes I-\frac{1}{3} I\otimes I
+                  -\frac{1}{3} I\otimes I+\Phi\right)
+ =\frac{1}{12}I\otimes I+\frac{1}{4}\Phi .
+\end{equation}
+
+
+Its eigenvalues are $1/3$ once and $1/12$ eight times. Thus for $5\le r\le\infty$,
+\begin{equation}
+  \nu_r(\mathcal{W}_3\otimes\mathcal{W}_3)
+ \ \ge\ \frac{1}{3}\ >\ 4^{1/r-1}=\nu_r(\mathcal{W}_3)^2 .
+\end{equation}
+
+
+The strict comparison at five is $4^4>3^5$, and $4^{1/r-1}$ decreases with $r$.
+
+
+\subsection{The normalized antisymmetric state}
+
+
+Let $\rho_{\mathrm{as}}=VV^*/3$. Every vector in every pure decomposition of $\rho_{\mathrm{as}}$ with nonzero weight lies in the range of $V$, and from~(C.2) we have $L_r(\rho_{\mathrm{as}})=2^{1/r-1}$. To construct an ensemble of $\rho_{\mathrm{as}}^{\otimes2}$, we set $\zeta=e^{2\pi i/3}$ and use the Weyl matrices $U_{ab}e_j=\zeta^{bj}e_{j+a\bmod 3}$ for $a,b\in\{0,1,2\}$. The nine vectors
+\begin{equation}
+  \phi_{ab}=(I\otimes U_{ab})\phi
+\end{equation}
+form an orthonormal basis since their inner products are $\operatorname{Tr}(U_{ab}^*U_{cd})/3=\delta_{ac}\delta_{bd}$. Their images under $V\otimes V$, each with weight $1/9$, therefore have average projector $\rho_{\mathrm{as}}^{\otimes2}$. Across the cut grouping the two first outputs against the two second outputs, every image has the same reduced spectrum as in~(C.4); directly from~(C.2), we have $\mathcal{W}_3(UXU^*)=\overline{U}\,\mathcal{W}_3(X)\overline{U}^*$ for every unitary $U$. It follows that
+\begin{equation}
+  L_r(\rho_{\mathrm{as}}^{\otimes2})\ \ge\ \frac{1}{3}\ >\
+        4^{1/r-1}=L_r(\rho_{\mathrm{as}})^2\qquad (5\le r\le\infty).
+\end{equation}
+
+
+In particular, the maximum squared separable fidelity is strictly supermultiplicative on $\rho_{\mathrm{as}}^{\otimes 2}$, and its negative logarithm $E_G^{\log}$ is strictly subadditive (complementing prior $r = \infty$ geometric-measure non-multiplicativity examples on antisymmetric states~\cite{ZCH10} by lifting~\cite{WH02} uniformly across all $5 \le r \le \infty$). Combining~(C.5) and~(C.7), we establish Theorem~1.8 and confirm that we cannot increase dimension two in our uniform all-order multiplicativity theorems, although additivity at $r = 1$ in dimension three remains open.
+
+
+\section{Energy-Constrained Coding Verification and Proof Dependencies}\label{app:deps}
+
+\begin{table}[t!]
+\centering
+\caption{External inputs and main proof components across Theorems~1.1--1.8.}
+\label{tab:deps}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Theorem} & \textbf{External Inputs Invoked} & \textbf{Main Proof Steps in This Paper} \\
+\midrule
+Theorem~1.1 ($E_F$, $E_C$) & Two-row norm compression~\cite{Vuo26,Aud08}; singular Fuchs--Caves basis~\cite{FC95,Vuo26}; $E_C$ regularization~\cite{HHT01} & Matched polar-unitary purifier ensemble (Lemma~3.3) + uniform right derivative at $p = 2$ retaining weighted partner branch entropy (Prop.~4.1) \\
+Theorem~1.2 ($\nu_r$ CP maps) & Two-row norm compression~\cite{Vuo26} ($p = 2r \ge 2$); singular Fuchs--Caves basis~\cite{FC95,Vuo26}; complementary-map Schmidt duality~\cite{Hol07,KMNR07} & Entrywise $2\times N$ monotonicity (Lemma~5.1) + Fuchs--Caves basis chosen prior to $\mathcal{M}$ for arbitrary non-trace-preserving CP maps \\
+Theorem~1.3 ($\chi$, $C$, $C(E)$) & Stinespring correspondence~\cite{MSW04,Sho04,Hol07}; HSW coding theorem~\cite{Hol98}; sandwiched R\'enyi DPI~\cite{Bei13} & Pointwise $\widehat{S}$ superadditivity from Theorem~1.1 + Holevo budget splitting, strict-slack expurgation, \& ground-subspace boundary reduction \\
+Theorem~1.4 ($\chi_\alpha^*$, $E_{\mathrm{sc},c}$) & R\'enyi radius~\cite{MO17}; product superadditivity~\cite{Bei13}; strong-converse formula~\cite{CT26} & Full-rank reduction $\sigma_\delta > 0$ + output-filtered non-trace-preserving CP maps $\Phi_{\sigma_1}$ via Theorem~1.2 \\
+Theorem~1.5 ($L_r$, $F_{\mathrm{sep}}$, $E_{\mathrm{dil}}$) & Regularized dilution exponent~\cite{GA26} & Hahn--Banach hypograph duality identifying witnesses $H > 0$ with input-filtered CP maps $\Phi_H$ of output dimension $\le 2$ (Lemma~A.1) \\
+Theorem~1.6 ($E_C^{\mathrm{par}}$) & Parallel LOCC simulation sandwich~\cite{BBCW13} & Pointwise $E_C = E_F$ collapse on qubit-in/out outputs + inductive $n$-copy lower bound (with qutrit Kraus-rank-$2$ example in Remark~A.2) \\
+Theorem~1.7 ($\infty$-dim.) & Measure roof LSC \& continuity~\cite{Shi10}; $\infty$-dim.\ $E_C$~\cite{YKHL25}; separable dilution~\cite{GA26} & Local finite-rank truncation channels $\Lambda_m$ + one-sided $B$-truncation handling misaligned infinite-entropy marginals \\
+Theorem~1.8 (Sharpness) & $3\times 3$ Werner--Holevo channel~\cite{WH02}; $r = \infty$ geometric-measure examples~\cite{ZCH10} & Nine Weyl-shifted entangled states lifting $\mathcal{W}_3^{\otimes 2}$ uniformly to a pure decomposition of $\rho_{\mathrm{as}}^{\otimes 2}$ ($5 \le r \le \infty$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Operational coding verification for energy-constrained capacity (Theorem~1.3(3))}
+
+We complete the proof of Theorem~1.3(3) from Section~6.1 by verifying the matching operational capacity $C(\mathcal{N}; H, E) = \chi(\mathcal{N}; H, E)$ under the standard per-codeword average-cost constraint $n^{-1}\operatorname{Tr}(H^{(n)}\rho_{A^n}^{(m)}) \le E$ for each message $m$ (or averaged over equiprobable messages).
+
+For the weak converse, consider any sequence of $(n, M_n)$ codes with equiprobable messages $m \in \{1, \dots, M_n\}$, codewords $\rho_{A^n}^{(m)}$, average input state $\rho_{A^n} = M_n^{-1}\sum_m \rho_{A^n}^{(m)}$ satisfying $n^{-1}\operatorname{Tr}(H^{(n)}\rho_{A^n}) \le E$, decoding POVM $\{\Lambda_m\}$, and average error $\varepsilon_n \to 0$. Set $\omega_{M B^n} := M_n^{-1}\sum_m |m\rangle\langle m| \otimes \mathcal{N}^{\otimes n}(\rho_{A^n}^{(m)})$. Letting $\alpha \downarrow 1$ in the data-processing inequality for sandwiched R\'enyi divergence \cite[Theorem 6, (17)]{Bei13} via L'H\^opital's rule, we recover relative-entropy data processing:
+\[
+  I(M; \widehat{M}) \le D(\omega_{M B^n} \| \omega_M \otimes \omega_{B^n}) = S(\mathcal{N}^{\otimes n}(\rho_{A^n})) - M_n^{-1}\sum_m S(\mathcal{N}^{\otimes n}(\rho_{A^n}^{(m)})),
+\]
+which is the Holevo bound cited in \cite[Section 2]{Hol98}. Combining pure refinement, Fano's inequality, and~(6.11), we have
+\[
+  (1 - \varepsilon_n)\log M_n - \log 2
+\le \chi(\mathcal{N}^{\otimes n}, \rho_{A^n})
+\le n\,\chi(\mathcal{N}; H, E),
+\]
+and therefore every achievable rate satisfies $R \le \chi(\mathcal{N}; H, E)$.
+
+For achievability, we treat the two budget regimes separately:
+\begin{itemize}
+\item If $E = E_{\min}(H)$, every state $\rho$ with $\operatorname{Tr}(H\rho) \le E_{\min}(H)$ is supported in the ground eigenspace $\mathcal{H}_0 := \ker(H - E_{\min}(H)I_A)$. On $\mathcal{D}(\mathcal{H}_0)$, every codeword satisfies the cost constraint with equality, and by \cite[Theorem on p.~3, (5)]{Hol98} we achieve $\chi(\mathcal{N}|_{\mathcal{D}(\mathcal{H}_0)}) = \chi(\mathcal{N}; H, E_{\min}(H))$.
+\item If $E > E_{\min}(H)$ and $\chi(\mathcal{N}; H, E) = 0$, we achieve rate $0$ trivially using a single codeword supported in $\mathcal{H}_0$. Assume now that $\chi(\mathcal{N}; H, E) > 0$, and fix $\eta$ with $0 < 2\eta < \chi(\mathcal{N}; H, E)$. Because $E \mapsto \chi(\mathcal{N}; H, E)$ is concave and bounded on $[E_{\min}(H), \infty)$, it is continuous at every interior budget $E > E_{\min}(H)$. We choose $\delta \in (0, E - E_{\min}(H))$ small enough that $\chi(\mathcal{N}; H, E - \delta) \ge \chi(\mathcal{N}; H, E) - \eta/2$, and we pick a finite ensemble $\{p_x, \sigma_x\}$ with average $\bar{\sigma} = \sum_x p_x \sigma_x$ satisfying $\operatorname{Tr}(H\bar{\sigma}) \le E - \delta$ and $S(\mathcal{N}(\bar{\sigma})) - \sum_x p_x S(\mathcal{N}(\sigma_x)) \ge \chi(\mathcal{N}; H, E) - \eta$.
+
+We draw a random codebook of $M_n = \lfloor \exp(n(\chi(\mathcal{N}; H, E) - 2\eta))\rfloor \ge 1$ codewords independently from the product distribution $p^{\otimes n}$. By the bounded weak law of large numbers, the expected fraction $q_n$ of codewords with empirical per-use cost exceeding $E$ vanishes as $n \to \infty$. By \cite[Section~6, (18)]{Hol98}, each random codebook admits a decoding POVM with expected average error $\varepsilon_n \to 0$. Since the nonnegative sum of average error and over-budget codeword fraction has expectation at most $\varepsilon_n + q_n \to 0$, for every large $n$ we obtain a deterministic codebook with average error $\bar{e}_n \le \varepsilon_n + q_n$ and over-budget fraction $\bar{q}_n \le \varepsilon_n + q_n < 1/2$.
+
+Expurgating the $\bar{q}_n M_n$ over-budget codewords, we retain $M'_n = (1 - \bar{q}_n)M_n \ge M_n/2$ valid messages, each satisfying $n^{-1}\operatorname{Tr}(H^{(n)}\rho_{A^n}^{(m)}) \le E$. We add the deleted POVM effects and any residual inconclusive effect to one surviving message; we thereby preserve completeness without decreasing that message's success probability, and we obtain a POVM with average error at most $(M_n/M'_n)\bar{e}_n \le 2(\varepsilon_n + q_n) \to 0$ and asymptotic rate at least $\chi(\mathcal{N}; H, E) - 2\eta$. Letting $\eta \downarrow 0$, we have $C(\mathcal{N}; H, E) = \chi(\mathcal{N}; H, E)$.
+\end{itemize}
+By the same steps, we obtain the matching statement for both $\mathcal{N}$ and its complementary channel $\mathcal{N}^c$ whenever $\mathcal{N}$ has qubit output or Kraus rank at most two.
+
+
+\subsection{Proof dependencies and scope notes}
+
+In Table~\ref{tab:deps}, we list the external theorems invoked across Sections~2--6 and Appendices~A--C alongside the proof steps established in this paper. We note five scope points. In Theorem~1.1, we do not construct a Wootters-type closed concurrence formula for $2 \times d$ ($d \ge 3$). In Theorems~1.3--1.4, we treat unassisted classical capacity without claiming an energy-constrained strong converse in~(1.9). In Theorem~1.5, we work with the concave-roof functional $L_r$ and $E_G^{\log} = -\log L_\infty$ rather than the ordinary convex roof of R\'enyi entropy. In Theorem~1.6, we treat parallel rather than adaptive simulation (Remark~A.2). Finally, in Theorem~1.8, we address uniform all-order ($1 \le r \le \infty$) multiplicativity without implying a violation at $r = 1$.
+\FloatBarrier
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness. Additionally, the main results have been verified through multi-kernel machine-checked formalization (Lean 4, Comparator, and nanoda).
+
+\begingroup\raggedright\sloppy
+\begin{thebibliography}{DSYAW26}
+
+\bibitem[AB04]{AB04}
+K.~M.~R.~Audenaert and S.~L.~Braunstein,
+\emph{On strong superadditivity of the entanglement of formation},
+Comm.\ Math.\ Phys.\ \textbf{246} (2004), no.~3, 443--452; arXiv:quant-ph/0303045v2.
+\url{https://doi.org/10.1007/s00220-003-0987-1}
+
+\bibitem[Aud08]{Aud08}
+K.~M.~R.~Audenaert,
+\emph{On a norm compression inequality for $2\times N$ partitioned block matrices},
+Linear Algebra Appl.\ \textbf{428} (2008), no.~4, 781--795; arXiv:math/0702186v2.
+\url{https://doi.org/10.1016/j.laa.2007.08.007}
+
+\bibitem[Bei13]{Bei13}
+S.~Beigi,
+\emph{Sandwiched R\'enyi divergence satisfies data processing inequality},
+J.\ Math.\ Phys.\ \textbf{54} (2013), no.~12, 122202; arXiv:1306.5920v6.
+\url{https://doi.org/10.1063/1.4838855}
+
+\bibitem[BBCW13]{BBCW13}
+M.~Berta, F.~G.~S.~L.~Brand\~ao, M.~Christandl, and S.~Wehner,
+\emph{Entanglement cost of quantum channels},
+IEEE Trans.\ Inform.\ Theory \textbf{59} (2013), no.~10, 6779--6795; arXiv:1108.5357v3.
+\url{https://doi.org/10.1109/TIT.2013.2268533}
+
+\bibitem[CT26]{CT26}
+H.-C.~Cheng and M.~Tomamichel,
+\emph{No information transmission through quantum channels above capacity},
+preprint (2026), arXiv:2609.08998v1.
+\url{https://arxiv.org/abs/2609.08998v1}
+
+\bibitem[DSYAW26]{DSYAW26}
+D.-D.~Dong, X.-K.~Song, L.~Ye, G.~Adesso, and D.~Wang,
+\emph{Entanglement cost of an arbitrary state of two qubits},
+preprint (2026), arXiv:2611.40180v1.
+\url{https://arxiv.org/abs/2611.40180v1}
+
+\bibitem[Fan26a]{Fan26a}
+K.~Fang,
+\emph{The classical capacity of generalized amplitude-damping channels and its strong-converse exponent},
+preprint (2026), arXiv:2609.14621v2.
+\url{https://arxiv.org/abs/2609.14621v2}
+
+\bibitem[Fan26b]{Fan26b}
+K.~Fang,
+\emph{Entanglement cost of simulating qubit channels},
+preprint (2026), arXiv:2612.03467v1.
+\url{https://arxiv.org/abs/2612.03467v1}
+
+\bibitem[FC95]{FC95}
+C.~A.~Fuchs and C.~M.~Caves,
+\emph{Mathematical techniques for quantum communication theory},
+Open Syst.\ Inf.\ Dyn.\ \textbf{3} (1995), no.~3, 345--356; arXiv:quant-ph/9604001v1.\\
+\url{https://doi.org/10.1007/BF02228997}
+
+\bibitem[GA26]{GA26}
+Y.~Gao and G.~Adesso,
+\emph{Gaussian is all you need: R\'enyi optimizers and optical channel simulation},
+preprint (2026), arXiv:2611.33955v1.
+\url{https://arxiv.org/abs/2611.33955v1}
+
+\bibitem[Has09]{Has09}
+M.~B.~Hastings,
+\emph{Superadditivity of communication capacity using entangled inputs},
+Nature Phys.\ \textbf{5} (2009), no.~4, 255--257; arXiv:0809.3972v2.
+\url{https://doi.org/10.1038/nphys1224}
+
+\bibitem[HHT01]{HHT01}
+P.~M.~Hayden, M.~Horodecki, and B.~M.~Terhal,
+\emph{The asymptotic entanglement cost of preparing a quantum state},
+J.\ Phys.\ A \textbf{34} (2001), no.~35, 6891--6898; arXiv:quant-ph/0008134v1.
+\url{https://doi.org/10.1088/0305-4470/34/35/314}
+
+\bibitem[HW08]{HW08}
+P.~Hayden and A.~Winter,
+\emph{Counterexamples to the maximal $p$-norm multiplicativity conjecture for all $p > 1$},
+Comm.\ Math.\ Phys.\ \textbf{284} (2008), no.~1, 263--280; arXiv:0807.4753v1.
+\url{https://doi.org/10.1007/s00220-008-0624-0}
+
+\bibitem[Hol98]{Hol98}
+A.~S.~Holevo,
+\emph{The capacity of the quantum channel with general signal states},
+IEEE Trans.\ Inform.\ Theory \textbf{44} (1998), no.~1, 269--273; arXiv:quant-ph/9611023v1.
+\url{https://doi.org/10.1109/18.651037}
+
+\bibitem[Hol07]{Hol07}
+A.~S.~Holevo,
+\emph{Complementary channels and the additivity problem},
+Theory Probab.\ Appl.\ \textbf{51} (2007), no.~1, 92--100; arXiv:quant-ph/0509101v3.
+\url{https://doi.org/10.1137/S0040585X97982244}
+
+\bibitem[Hol15]{Hol15}
+A.~S.~Holevo,
+\emph{Gaussian optimizers and the additivity problem in quantum information theory},
+Russian Math.\ Surveys \textbf{70} (2015), no.~2, 331--367; arXiv:1501.00652v2.
+\url{https://doi.org/10.1070/RM2015v070n02ABEH004949}
+
+\bibitem[Kin02]{Kin02}
+C.~King,
+\emph{Additivity for unital qubit channels},
+J.\ Math.\ Phys.\ \textbf{43} (2002), no.~10, 4641--4653; arXiv:quant-ph/0103156v2.
+\url{https://doi.org/10.1063/1.1500791}
+
+\bibitem[Kin03]{Kin03}
+C.~King,
+\emph{The capacity of the quantum depolarizing channel},
+IEEE Trans.\ Inform.\ Theory \textbf{49} (2003), no.~1, 221--229; arXiv:quant-ph/0204172v2.
+\url{https://doi.org/10.1109/TIT.2002.806153}
+
+\bibitem[Kin03b]{Kin03b}
+C.~King,
+\emph{Maximal $p$-norms of entanglement breaking channels},
+Quantum Inf.\ Comput.\ \textbf{3} (2003), no.~2, 186--190; arXiv:quant-ph/0212057v1.
+\url{https://doi.org/10.26421/QIC3.2-9}
+
+\bibitem[KMNR07]{KMNR07}
+C.~King, K.~Matsumoto, M.~Nathanson, and M.~B.~Ruskai,
+\emph{Properties of conjugate channels with applications to additivity and multiplicativity},
+Markov Process.\ Related Fields \textbf{13} (2007), no.~2, 391--423; arXiv:quant-ph/0509126v3.
+\url{https://arxiv.org/abs/quant-ph/0509126v3}
+
+\bibitem[KW09]{KW09}
+R.~K\"onig and S.~Wehner,
+\emph{A strong converse for classical channel coding using entangled inputs},
+Phys.\ Rev.\ Lett.\ \textbf{103} (2009), no.~7, 070504; arXiv:0903.2838v1.
+\url{https://doi.org/10.1103/PhysRevLett.103.070504}
+
+\bibitem[Kru05]{Kru05}
+O.~Kr\"uger and R.~F.~Werner (eds.),
+\emph{Some open problems in quantum information theory},
+preprint (2005), arXiv:quant-ph/0504166v1.
+\url{https://arxiv.org/abs/quant-ph/0504166v1}
+
+\bibitem[MSW04]{MSW04}
+K.~Matsumoto, T.~Shimono, and A.~Winter,
+\emph{Remarks on additivity of the Holevo channel capacity and of the entanglement of formation},
+Comm.\ Math.\ Phys.\ \textbf{246} (2004), no.~3, 427--442; arXiv:quant-ph/0206148v4.
+\url{https://doi.org/10.1007/s00220-003-0919-0}
+
+\bibitem[MO17]{MO17}
+M.~Mosonyi and T.~Ogawa,
+\emph{Strong converse exponent for classical-quantum channel coding},
+Comm.\ Math.\ Phys.\ \textbf{355} (2017), no.~1, 373--426; arXiv:1409.3562v8.
+\url{https://doi.org/10.1007/s00220-017-2928-4}
+
+\bibitem[Rus07]{Rus07}
+M.~B.~Ruskai,
+\emph{Open problems in quantum information theory},
+preprint (2007), arXiv:0708.1902v1.
+\url{https://arxiv.org/abs/0708.1902v1}
+
+\bibitem[Shi10]{Shi10}
+M.~E.~Shirokov,
+\emph{On properties of the space of quantum states and their application to the construction of entanglement monotones},
+Izv.\ Math.\ \textbf{74} (2010), no.~4, 849--882; arXiv:0804.1515v4.
+\url{https://doi.org/10.1070/IM2010v074n04ABEH002510}
+
+\bibitem[Sho02]{Sho02}
+P.~W.~Shor,
+\emph{Additivity of the classical capacity of entanglement-breaking quantum channels},
+J.\ Math.\ Phys.\ \textbf{43} (2002), no.~9, 4334--4340; arXiv:quant-ph/0201149v3.
+\url{https://doi.org/10.1063/1.1498000}
+
+\bibitem[Sho04]{Sho04}
+P.~W.~Shor,
+\emph{Equivalence of additivity questions in quantum information theory},
+Comm.\ Math.\ Phys.\ \textbf{246} (2004), no.~3, 453--472; arXiv:quant-ph/0305035v4.
+\url{https://doi.org/10.1007/s00220-003-0981-7}
+
+\bibitem[VDC02]{VDC02}
+G.~Vidal, W.~D\"ur, and J.~I.~Cirac,
+\emph{Entanglement cost of bipartite mixed states},
+Phys.\ Rev.\ Lett.\ \textbf{89} (2002), no.~2, 027901; arXiv:quant-ph/0112131v4.\\
+\url{https://doi.org/10.1103/PhysRevLett.89.027901}
+
+\bibitem[Vuo26]{Vuo26}
+T.~D.~Vuong,
+\emph{Schatten norm compression for two block rows},
+Zenodo (2026).
+\url{https://doi.org/10.5281/zenodo.25179211}
+
+\bibitem[WH02]{WH02}
+R.~F.~Werner and A.~S.~Holevo,
+\emph{Counterexample to an additivity conjecture for output purity of quantum channels},
+J.\ Math.\ Phys.\ \textbf{43} (2002), no.~9, 4353--4357; arXiv:quant-ph/0203003v1.
+\url{https://doi.org/10.1063/1.1498491}
+
+\bibitem[WWY14]{WWY14}
+M.~M.~Wilde, A.~Winter, and D.~Yang,
+\emph{Strong converse for the classical capacity of entanglement-breaking and Hadamard channels via a sandwiched R\'enyi relative entropy},
+Comm.\ Math.\ Phys.\ \textbf{331} (2014), no.~2, 593--622; arXiv:1306.1586v4.\\
+\url{https://doi.org/10.1007/s00220-014-2122-x}
+
+\bibitem[Wu26]{Wu26}
+P.~Wu,
+\emph{Classical communication over quantum channels: does entanglement help in nature?},
+preprint (2026), arXiv:2610.40585v1.
+\url{https://arxiv.org/abs/2610.40585v1}
+
+\bibitem[YKHL25]{YKHL25}
+H.~Yamasaki, K.~Kuroiwa, P.~Hayden, and L.~Lami,
+\emph{Entanglement cost for infinite-dimensional physical systems},
+Comm.\ Math.\ Phys.\ \textbf{406} (2025), no.~11, Paper No.~277; arXiv:2401.09554v2.
+\url{https://doi.org/10.1007/s00220-025-05431-1}
+
+\bibitem[ZCH10]{ZCH10}
+H.~Zhu, L.~Chen, and M.~Hayashi,
+\emph{Additivity and non-additivity of multipartite entanglement measures},
+New J.\ Phys.\ \textbf{12} (2010), 083002.
+\url{https://doi.org/10.1088/1367-2630/12/8/083002}
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

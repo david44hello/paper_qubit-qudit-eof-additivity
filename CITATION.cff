@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you cite this preprint or formalization, please use the metadata below."
+type: article
+title: "One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities"
+authors:
+  - family-names: "Goel"
+    given-names: "Dave"
+    orcid: "https://orcid.org/0009-0008-7568-1943"
+date-released: "2026-12-15"
+version: "1.10"
+url: "https://github.com/david44hello/paper_qubit-qudit-eof-additivity"
+keywords:
+  - "entanglement of formation"
+  - "entanglement cost"
+  - "Holevo capacity"
+  - "Schatten norm multiplicativity"
+  - "sandwiched Rényi divergence"
+  - "quantum information theory"
+  - "Lean 4 formalization"

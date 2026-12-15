@@ -1,0 +1,13 @@
+Preprint manuscript and figures (paper/goel_qubit_additivity_v1.10_8ed7c1de.pdf,
+paper/goel_qubit_additivity_v1.10.tex, paper/fig1_qubit_additivity_landscape.pdf,
+paper/fig2_channel_phase_diagram.pdf, paper/fig3_single_letter_exponents.pdf,
+paper/fig4_werner_holevo_sharpness.pdf):
+All rights reserved.
+Copyright (c) 2026 Dave Goel.
+No permission is granted to redistribute, modify, or create derivative works
+without prior written permission of the author, except as permitted by the
+hosting platform's public preprint terms.
+
+Lean 4 formalization and Lake Comparator files (lean/, comparator/):
+Copyright (C) Dave Goel 2026–now.
+Licensed under the Apache License, Version 2.0. See lean/LICENSE for the full text.
