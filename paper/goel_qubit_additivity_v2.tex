@@ -29,22 +29,29 @@
 \allowdisplaybreaks
 \raggedbottom
 \emergencystretch=1.8em
+\dimen\footins=9.2in
+\skip\footins=6pt plus 4pt minus 2pt
 
 \title[One Local Qubit Forces Universal Additivity]{One Local Qubit Forces Universal Additivity\\and Single-Letter Classical Capacities}
 \author{Dave Goel}
-\dedicatory{\normalfont\footnotesize First version: December 14, 2026. This version: December 15, 2026.}
 \subjclass[2020]{Primary 81P45, 94A40; Secondary 15A60, 47L07, 81P40}
 \keywords{entanglement of formation, entanglement cost, Schatten norm multiplicativity, Holevo capacity, strong-converse exponent, separable fidelity, LOCC simulation, Werner--Holevo channel}
 
 \begin{document}
 
-\begin{abstract}
-High-dimensional quantum states and channels violate additivity of entanglement of formation and output Schatten norm multiplicativity, so outside two-qubit or special channel regimes we generally know asymptotic entanglement costs and classical capacities only as infinite-copy regularizations. When we restrict one local Hilbert space to dimension at most two, these regularizations collapse to exact single-letter formulas for arbitrary partner dimensions. For states, we prove strong superadditivity of entanglement of formation, equality with entanglement cost, concave-roof norm and separable-fidelity multiplicativity, dilution strong-converse exponents, and separable infinite-dimensional extensions (with finite partner marginal entropy for entanglement cost). We establish all-order Schatten $r$-norm multiplicativity ($1 \le r \le \infty$) for arbitrary (even non-trace-preserving) completely positive maps, and unconstrained, energy-constrained, and strong-converse classical capacities plus parallel simulation cost for quantum channels. At dimension three, the Werner--Holevo channel and $3 \times 3$ antisymmetric state break multiplicativity for $r \ge 5$. To the extent permitted by Lean~4 (Mathlib), these results are formalized in Lean~4.\footnotemark
-\end{abstract}
-
 \maketitle
-\setcounter{footnote}{1}
-\footnotetext{Lean~4 verifies the finite-dimensional matching engine, right-derivative and two-row monotonicity estimates, concave-roof duality, and dimension-three sharpness directly, and verifies how the main additivity, capacity, strong-converse, simulation, and separable-space theorems follow from Vuong's two-row compression inequality and explicit operational interfaces. All ten checked top-level declarations passed \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Specifically, four finite-dimensional declarations (the Section~3 Fuchs--Caves and polar-unitary engine, the Section~4 right-derivative and Section~5 monotonicity estimates, Appendix~A concave-roof duality and separable fidelity, and Theorem~1.8 sharpness for $5 \le r \le \infty$) plus the Remark~A.2 qutrit witness are proved unconditionally; concrete matrix proofs of Proposition~4.1 and Theorems~1.1(1)--(2), 1.2, 1.3(1) (via Lemma~6.1 for Stinespring channel identification and pointwise superadditivity, together with the Theorem~1.3(3) Holevo budget-splitting reduction), and 1.5(1)--(2) follow from Vuong's two-row compression hypothesis; five operational interfaces supply coding, regularization, and reduction hypotheses (including the sandwiched R\'enyi interface used for one-shot additivity and the strong-converse exponent in Theorem~1.4); and Theorem~1.7 is verified as an abstract deduction with full trace-norm continuity left outside scope (details are documented in the companion repository). Lean source (released with this preprint): \url{https://github.com/david44hello/paper_qubit-qudit-eof-additivity}}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 14, 2026.\footnotemark\quad This version: December 18, 2026.
+\end{center}
+\footnotetext{2026-12-15, 14:48~UTC --- v1 (GitHub \& Zenodo / DataCite DOI): \url{https://doi.org/10.5281/zenodo.25243260} --- latest version at \url{https://doi.org/10.5281/zenodo.25243259} and Hexagon mirror at \url{https://hexagonmath.org/2612.02400}}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+High-dimensional quantum states and channels violate additivity of entanglement of formation and output Schatten norm multiplicativity, so outside two-qubit or special channel regimes we generally know asymptotic entanglement costs and classical capacities only as infinite-copy regularizations. When we restrict one local Hilbert space to dimension at most two, these regularizations collapse to exact single-letter formulas for arbitrary partner dimensions. For states, we prove strong superadditivity of entanglement of formation, equality with entanglement cost, concave-roof norm and separable-fidelity multiplicativity, dilution strong-converse exponents, and separable infinite-dimensional extensions (with finite partner marginal entropy for entanglement cost). We establish all-order Schatten $r$-norm multiplicativity ($1 \le r \le \infty$) for arbitrary (even non-trace-preserving) completely positive maps, and unconstrained, energy-constrained, and strong-converse classical capacities plus parallel simulation cost for quantum channels. At dimension three, the Werner--Holevo channel and $3 \times 3$ antisymmetric state break multiplicativity for $r \ge 5$. To the extent permitted by Lean~4 (Mathlib), these results are formalized in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Core structural results of this paper are formalized in Lean~4 with zero custom axioms, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; Lean source: \url{https://github.com/david44hello/paper_qubit-qudit-eof-additivity/tree/v2/lean} (Details: in the Lean~4 companion we verify the finite-dimensional matching engine, right-derivative and two-row monotonicity estimates, concave-roof duality, and dimension-three sharpness directly, and verify how the main additivity, capacity, strong-converse, simulation, and separable-space theorems follow from Vuong's two-row compression inequality and explicit operational interfaces. All ten checked top-level declarations passed \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Specifically, four finite-dimensional declarations --- the Section~3 Fuchs--Caves and polar-unitary engine, the Section~4 right-derivative and Section~5 monotonicity estimates, Appendix~A concave-roof duality and separable fidelity, and Theorem~1.8 sharpness for $5 \le r \le \infty$ --- plus the Remark~A.2 qutrit witness are proved unconditionally; concrete matrix proofs of Proposition~4.1 and Theorems~1.1(1)--(2), 1.2, 1.3(1) via Lemma~6.1 for Stinespring channel identification and pointwise superadditivity, together with the Theorem~1.3(3) Holevo budget-splitting reduction, and 1.5(1)--(2) follow from Vuong's two-row compression hypothesis; five operational interfaces supply coding, regularization, and reduction hypotheses including the sandwiched R\'enyi interface used for one-shot additivity and the strong-converse exponent in Theorem~1.4; and Theorem~1.7 is verified as an abstract deduction with full trace-norm continuity left outside scope, as documented in the companion repository.)}
 
 
 \section{Introduction}
@@ -85,6 +92,10 @@ Over the past quarter century, positive additivity and strong-converse results d
 Several 2026 preprints went further in dimension two: generalized amplitude-damping channels \cite{Fan26a}, phase-covariant channels \cite{Wu26}, arbitrary two-qubit states on $\mathbb{C}^2 \otimes \mathbb{C}^2$ with qubit simulation and qubit-environment capacity \cite[Theorem~1 and (7)--(8)]{DSYAW26}, and parallel and sequential simulation of channels between qubits \cite[Theorem~1 and Corollary~2]{Fan26b}. Both \cite[p.~3]{DSYAW26} and \cite[Section~6]{Wu26} pointed to two natural next problems. First, we would like to prove strong superadditivity and $E_C = E_F$ for general qubit--qudit states without Wootters's concurrence formula, which is available in closed form only on $\mathbb{C}^2 \otimes \mathbb{C}^2$. Second, we would like to prove strong Holevo additivity for rectangular channels $\mathcal{N}: \mathcal{B}(\mathbb{C}^d) \to \mathcal{B}(\mathbb{C}^2)$ with $d > 2$, where multiple Kraus operators $K_\ell$ in $\mathcal{N}(X) = \sum_\ell K_\ell X K_\ell^*$ create coherent cross-terms that block earlier block-entropy methods.
 
 In this paper, we prove that on a four-party cut $AA':BB'$ or on a tensor product $\mathcal{N} \otimes \mathcal{M}$ of completely positive maps, once we restrict a single local Hilbert space ($\dim \mathcal{H}_A \le 2$, or $\min\{\dim \mathcal{H}_{\mathrm{out}}, \mathrm{Kraus\ rank}\} \le 2$), we need no restriction on the other three subsystems. We then obtain exact single-letter formulas for all major additivity and strong-converse quantities, as summarized in Figures~\ref{fig:landscape} and~\ref{fig:channels} and Table~\ref{tab:overview}. To prove these results, we combine Vuong's 2026 resolution \cite[Theorem~1.1]{Vuo26} of Audenaert's two-row Schatten norm compression conjecture \cite{Aud08} with a matched two-sided basis construction in Section~3, where we realize the exact same $2 \times 2$ Gram matrix $G$ on the partner subsystem and on a purifying system.
+
+Shortly after our preprint was posted, equivalent results for finite-dimensional qubit--qudit strong superadditivity of $E_F$, exact entanglement cost $E_C = E_F$, strong Holevo additivity and single-letter unassisted classical capacity, and parallel channel simulation were independently posted by Adesso and Fang~\cite{AF26} (via a Bloch-disk proof of a two-row block-matrix entropy inequality; their Theorem~3 also resolves Open Question~\ref{oq:adaptive-sim} on sequential simulation in the affirmative, alongside second-order asymptotics).\footnote{Our proofs build on Vuong's two-row Schatten norm compression theorem~\cite{Vuo26}, posted on Zenodo (10.5281/zenodo.25179211) on December~14, 2026 at 06:35~UTC. The first public version of the present paper was published on Zenodo (10.5281/zenodo.25243260; concept DOI 10.5281/zenodo.25243259) on December~15, 2026 at 14:48:34~UTC, with its companion GitHub repository and Lean~4 formalization pushed at 14:48:40--14:49:31~UTC and submitted to Hexagon (hexagon:2612.02400v1) on December~15, 2026 at 14:51:52~UTC (publicly posted after moderation on December~16, 2026 at 10:21:24~UTC). After we emailed our preprint to Prof.\ Gerardo Adesso and Prof.\ Dong Wang on December~16, 2026 at 01:39:39~UTC (December~15 at 20:39:39~EST; and to Prof.\ Kun Fang at 01:39:49~UTC), Prof.\ Adesso replied on December~16, 2026 at 08:37:25~UTC (with a name correction at 08:37:47~UTC) congratulating us and informing us that he and Prof.\ Kun Fang had already been working on the same result and had obtained similar results, which he planned to upload to arXiv that day referencing our independent work. Adesso and Fang's preprint~\cite{AF26} (arXiv:2612.26557v1) was submitted to arXiv on December~16, 2026 at 13:29:37~UTC (acknowledging our preprint in their Note added, p.~14, and Ref.~[60]); Prof.\ Adesso confirmed inclusion of the citation by email at 13:31:50~UTC. Independently, four general-dimension preprints on marginal, replica, or catalytic entanglement cost and general exponential strong converses for entanglement dilution were also submitted to arXiv shortly after our posting: Schmitt~\cite{Sch26} (December~15, 17:39:44~UTC), Mazzola, Renner, and Sutter~\cite{MRS26} (December~15, 18:48:03~UTC), Wyderka, Brinster, Kampermann, Bru\ss, and Kondra~\cite{WBKBK26} (December~16, 18:14:30~UTC), and Parentin and Ganardi~\cite{PG26} (December~16, 18:52:33~UTC).}
+Also subsequent to our posting, four independent preprints~\cite{Sch26,MRS26,WBKBK26,PG26} addressed complementary general-dimension questions on marginal, replica, and catalytic entanglement cost and general exponential strong converses for entanglement dilution, without establishing single-letter qubit--qudit collapse.
+Beyond the finite-dimensional von Neumann additivity, unconstrained classical capacity, and parallel simulation results shared with~\cite{AF26}, the present paper uniquely establishes all-order Schatten $r$-norm multiplicativity ($1 \le r \le \infty$) for arbitrary non-trace-preserving completely positive maps and all minimum output R\'enyi-$r$ entropies (Theorem~1.2), exact energy-constrained classical capacity (Theorem~1.3(3)), sandwiched R\'enyi-$\alpha$ Holevo additivity and the exact single-letter classical strong-converse exponent (Theorem~1.4), complete multiplicativity of the concave-roof functional $L_r$, maximum squared separable fidelity $F_{\mathrm{sep}}$, and logarithmic geometric measure $E_G^{\log}$ together with the exact single-letter LOCC dilution strong-converse exponent (Theorem~1.5), separable infinite-dimensional extensions of all state theorems (Theorem~1.7), uniform dimension-three sharpness for $L_r(\rho_{\mathrm{as}}^{\otimes 2})$ across $5 \le r \le \infty$ (Theorem~1.8), and machine-checked Lean~4 formalization.
 
 Throughout the paper, all Hilbert spaces are complex and, outside Appendix~B, finite dimensional; we treat a one-dimensional space as a qubit by isometric embedding into $\mathbb{C}^2$. All logarithms $\log$ are natural logarithms (nats), converting to bits upon dividing by $\log 2$, with $0 \log 0 = 0$.
 
@@ -363,7 +374,7 @@ There exists an orthonormal basis $\{|b_j\rangle\}_{j=1}^{d_B}$ of $\mathcal{H}_
 \begin{proof}
 For every orthonormal basis $\{|b_j\rangle\}$ of $\mathcal{H}_B$, the diagonal entries of $X X^*$ are $\sum_{j=1}^{d_B} X_{ij}^2 = \sum_{j=1}^{d_B} \langle b_j, P_i b_j\rangle = \operatorname{Tr}(P_i) = p_i$. Thus (3.6) reduces to constructing $\{|b_j\rangle\}$ such that $\sum_{j=1}^{d_B} X_{0j} X_{1j} = f$.
 
-If $P_0 = 0$, then $f = 0$ and $X_{0j} = 0$ for every orthonormal basis of $\mathcal{H}_B$, so (3.6) holds trivially. Assume now that $P_0 \neq 0$, let $\mathcal{S} := \operatorname{ran}(P_0) = \ker(P_0)^\perp$ with dimension $d_{\mathcal{S}} := \dim \mathcal{S}$, and let $\Pi: \mathcal{H}_B \to \mathcal{S}$ be the orthogonal projection onto $\mathcal{S}$. Write $P_0^{-1/2}$ for the inverse of $\sqrt{P_0}$ on $\mathcal{S}$ (extended by zero on $\ker(P_0)$). To saturate the Cauchy--Schwarz bound $\sum_j X_{0j} X_{1j} \le f$, we introduce the Fuchs--Caves observable (the operator geometric mean $P_0^{-1} \# (\Pi P_1 \Pi)$ on $\mathcal{S}$), defining the positive semidefinite operator $H$ on $\mathcal{S}$ by
+If $P_0 = 0$, then $f = 0$ and $X_{0j} = 0$ for every orthonormal basis of $\mathcal{H}_B$, so (3.6) holds trivially. Assume now that $P_0 \neq 0$, let $\mathcal{S} := \operatorname{ran}(P_0) = \ker(P_0)^\perp$ with dimension $d_{\mathcal{S}} := \dim \mathcal{S}$, and let $\Pi: \mathcal{H}_B \to \mathcal{S}$ be the orthogonal projection onto $\mathcal{S}$. Write $P_0^{-1/2}$ for the inverse of $\sqrt{P_0}$ on $\mathcal{S}$ (extended by zero on $\ker(P_0)$). To saturate the Cauchy--Schwarz bound $\sum_j X_{0j} X_{1j} \ge f$, we introduce the Fuchs--Caves observable (the operator geometric mean $P_0^{-1} \# (\Pi P_1 \Pi)$ on $\mathcal{S}$), defining the positive semidefinite operator $H$ on $\mathcal{S}$ by
 \begin{equation}
   H := P_0^{-1/2} \bigl(\sqrt{P_0}\, P_1 \sqrt{P_0}\bigr)^{1/2} P_0^{-1/2}.
 \end{equation}
@@ -859,7 +870,7 @@ In Theorem~1.3, we proved the exact single-letter capacity $C(\mathcal{N}; H_A, 
 \end{openquestion}
 
 \begin{openquestion}[Adaptive Sequential LOCC Simulation Beyond Two Qubits]\label{oq:adaptive-sim}
-In Theorem~1.6, we determined the exact parallel LOCC simulation cost $E_C^{\mathrm{par}}(\mathcal{N})$ whenever $\mathcal{N}$ has qubit input or qubit output, generalizing the parallel half of~\cite{Fan26b}. Does the adaptive sequential LOCC simulation cost of a rectangular qudit-to-qubit or qubit-to-qudit channel also equal its single-letter entanglement of formation maximum?
+In Theorem~1.6, we determined the exact parallel LOCC simulation cost $E_C^{\mathrm{par}}(\mathcal{N})$ whenever $\mathcal{N}$ has qubit input or qubit output, generalizing the parallel half of~\cite{Fan26b}. Does the adaptive sequential LOCC simulation cost of a rectangular qudit-to-qubit or qubit-to-qudit channel also equal its single-letter entanglement of formation maximum? (Note added in v2: subsequently answered in the affirmative by Adesso and Fang~\cite[Theorem~3]{AF26}.)
 \end{openquestion}
 
 
@@ -1316,10 +1327,18 @@ In Table~\ref{tab:deps}, we list the external theorems invoked across Sections~2
 \FloatBarrier
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness. Additionally, the main results have been verified through multi-kernel machine-checked formalization (Lean 4, Comparator, and nanoda).
+We acknowledge correspondence with Gerardo Adesso, Dong Wang, and Trung Dung Vuong, and thank Dong Wang for pointing out the reversed inequality sign before~(3.7) in the first version.
+
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness. Additionally, the main results have been verified through multi-kernel machine-checked formalization (Lean 4, Comparator, and nanoda).
 
 \begingroup\raggedright\sloppy
-\begin{thebibliography}{DSYAW26}
+\begin{thebibliography}{WBKBK26}
+
+\bibitem[AF26]{AF26}
+G.~Adesso and K.~Fang,
+\emph{Entanglement cost of all qubit--qudit states},
+preprint (2026), arXiv:2612.26557v1.
+\url{https://arxiv.org/abs/2612.26557v1}
 
 \bibitem[AB04]{AB04}
 K.~M.~R.~Audenaert and S.~L.~Braunstein,
@@ -1459,17 +1478,35 @@ K.~Matsumoto, T.~Shimono, and A.~Winter,
 Comm.\ Math.\ Phys.\ \textbf{246} (2004), no.~3, 427--442; arXiv:quant-ph/0206148v4.
 \url{https://doi.org/10.1007/s00220-003-0919-0}
 
+\bibitem[MRS26]{MRS26}
+G.~Mazzola, R.~Renner, and D.~Sutter,
+\emph{Replica entanglement equals entanglement cost},
+preprint (2026), arXiv:2612.25104v1.
+\url{https://arxiv.org/abs/2612.25104v1}
+
 \bibitem[MO17]{MO17}
 M.~Mosonyi and T.~Ogawa,
 \emph{Strong converse exponent for classical-quantum channel coding},
 Comm.\ Math.\ Phys.\ \textbf{355} (2017), no.~1, 373--426; arXiv:1409.3562v8.
 \url{https://doi.org/10.1007/s00220-017-2928-4}
 
+\bibitem[PG26]{PG26}
+M.~Parentin and R.~Ganardi,
+\emph{All about entanglement cost},
+preprint (2026), arXiv:2612.27193v1.
+\url{https://arxiv.org/abs/2612.27193v1}
+
 \bibitem[Rus07]{Rus07}
 M.~B.~Ruskai,
 \emph{Open problems in quantum information theory},
 preprint (2007), arXiv:0708.1902v1.
 \url{https://arxiv.org/abs/0708.1902v1}
+
+\bibitem[Sch26]{Sch26}
+L.~Schmitt,
+\emph{A marginal bound on entanglement cost and classical capacity},
+preprint (2026), arXiv:2612.24962v1.
+\url{https://arxiv.org/abs/2612.24962v1}
 
 \bibitem[Shi10]{Shi10}
 M.~E.~Shirokov,
@@ -1518,6 +1555,12 @@ P.~Wu,
 \emph{Classical communication over quantum channels: does entanglement help in nature?},
 preprint (2026), arXiv:2610.40585v1.
 \url{https://arxiv.org/abs/2610.40585v1}
+
+\bibitem[WBKBK26]{WBKBK26}
+N.~Wyderka, R.~Brinster, H.~Kampermann, D.~Bru\ss, and T.~V.~Kondra,
+\emph{Correlations do not decrease entanglement cost},
+preprint (2026), arXiv:2612.27106v1.
+\url{https://arxiv.org/abs/2612.27106v1}
 
 \bibitem[YKHL25]{YKHL25}
 H.~Yamasaki, K.~Kuroiwa, P.~Hayden, and L.~Lami,
