@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.90",
+  "label": "Paper 150-A/A v3",
+  "created_utc": "2026-12-20 23:01:55 UTC",
+  "elapsed_seconds": 1.639,
+  "manifest": {
+    "filename": "SHA256SUMS.txt",
+    "sha256": "2600392cc83022a069e8213503faa4221bcb99d5a3b2a71d0fa11e1f4e9c93ec",
+    "size_bytes": 283
+  },
+  "files": [
+    {
+      "display_name": "goel_qubit_additivity_v3_a88a4da8.pdf",
+      "sha256": "9df9d01078e8c809f208582e23e1fd2c484ee022f41d0c5ccce15ae901121cd6",
+      "size_bytes": 815945,
+      "is_pdf": true
+    },
+    {
+      "display_name": "150_v3_source.zip",
+      "sha256": "71b78f6da76bf4398b91e0164d23a0568b2bb63e0017607b672ed5af2b286426",
+      "size_bytes": 142153,
+      "is_pdf": false
+    },
+    {
+      "display_name": "150_v3_arxiv_quant-ph.tar.gz",
+      "sha256": "6b606fb6090800b3f8a16fa1209047bde30417ecf1393de6a8bb599489066e7c",
+      "size_bytes": 354818,
+      "is_pdf": false
+    }
+  ],
+  "rfc3161": [
+    {
+      "status": "Granted.",
+      "policy_oid": "2.16.840.1.114412.7.1",
+      "hash_algorithm": "sha256",
+      "serial_number": "0x125561BD79650C003AA46713B53E3DE5",
+      "raw_time": "Dec 20 23:01:53 2026 GMT",
+      "utc_time": "2026-12-20 23:01:53 UTC",
+      "utc_unix": 1797807713,
+      "message_digest_hex": "2600392cc83022a069e8213503faa4221bcb99d5a3b2a71d0fa11e1f4e9c93ec",
+      "tsa_field": "unspecified",
+      "verified": true,
+      "ca_file": "/etc/ssl/certs/ca-certificates.crt",
+      "tsa_name": "DigiCert",
+      "tsa_url": "http://timestamp.digicert.com",
+      "tsr_file": "SHA256SUMS.txt.tsr",
+      "target_label": "SHA256SUMS.txt",
+      "target_sha256": "2600392cc83022a069e8213503faa4221bcb99d5a3b2a71d0fa11e1f4e9c93ec"
+    },
+    {
+      "status": "Granted.",
+      "policy_oid": "2.16.840.1.114412.7.1",
+      "hash_algorithm": "sha256",
+      "serial_number": "0x5F19F1C1606E277E0264ED3A0DCFAD67",
+      "raw_time": "Dec 20 23:01:53 2026 GMT",
+      "utc_time": "2026-12-20 23:01:53 UTC",
+      "utc_unix": 1797807713,
+      "message_digest_hex": "9df9d01078e8c809f208582e23e1fd2c484ee022f41d0c5ccce15ae901121cd6",
+      "tsa_field": "unspecified",
+      "verified": true,
+      "ca_file": "/etc/ssl/certs/ca-certificates.crt",
+      "tsa_name": "DigiCert",
+      "tsa_url": "http://timestamp.digicert.com",
+      "tsr_file": "goel_qubit_additivity_v3_a88a4da8.pdf.tsr",
+      "target_label": "goel_qubit_additivity_v3_a88a4da8.pdf",
+      "target_sha256": "9df9d01078e8c809f208582e23e1fd2c484ee022f41d0c5ccce15ae901121cd6"
+    }
+  ],
+  "opentimestamps": [
+    {
+      "ots_path": "/home/dave/people/Bella1616/work/150/timestamps_v3/SHA256SUMS.txt.ots",
+      "file_digest_hex": "2600392cc83022a069e8213503faa4221bcb99d5a3b2a71d0fa11e1f4e9c93ec",
+      "digest_matches": true,
+      "pending_calendars": [
+        "https://alice.btc.calendar.opentimestamps.org",
+        "https://bob.btc.calendar.opentimestamps.org",
+        "https://btc.calendar.catallaxy.com",
+        "https://finney.calendar.eternitywall.com"
+      ],
+      "bitcoin_attestations": [],
+      "other_attestations": [],
+      "has_bitcoin_attestation": false,
+      "target_label": "SHA256SUMS.txt",
+      "ots_file": "SHA256SUMS.txt.ots",
+      "submitted_utc": "2026-12-20 23:01:55 UTC",
+      "submitted_utc_minute": "2026-12-20 23:01 UTC",
+      "status": "PENDING",
+      "bitcoin_verified": false,
+      "best_bitcoin": null
+    },
+    {
+      "ots_path": "/home/dave/people/Bella1616/work/150/timestamps_v3/goel_qubit_additivity_v3_a88a4da8.pdf.ots",
+      "file_digest_hex": "9df9d01078e8c809f208582e23e1fd2c484ee022f41d0c5ccce15ae901121cd6",
+      "digest_matches": true,
+      "pending_calendars": [
+        "https://alice.btc.calendar.opentimestamps.org",
+        "https://bob.btc.calendar.opentimestamps.org",
+        "https://btc.calendar.catallaxy.com",
+        "https://finney.calendar.eternitywall.com"
+      ],
+      "bitcoin_attestations": [],
+      "other_attestations": [],
+      "has_bitcoin_attestation": false,
+      "target_label": "goel_qubit_additivity_v3_a88a4da8.pdf",
+      "ots_file": "goel_qubit_additivity_v3_a88a4da8.pdf.ots",
+      "submitted_utc": "2026-12-20 23:01:55 UTC",
+      "submitted_utc_minute": "2026-12-20 23:01 UTC",
+      "status": "PENDING",
+      "bitcoin_verified": false,
+      "best_bitcoin": null
+    }
+  ],
+  "public_urls": {},
+  "archive_pings": [],
+  "github_publish": null
+}
