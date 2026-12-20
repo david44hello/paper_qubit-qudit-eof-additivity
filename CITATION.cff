@@ -6,9 +6,9 @@ authors:
   - family-names: "Goel"
     given-names: "Dave"
     orcid: "https://orcid.org/0009-0008-7568-1943"
-date-released: "2026-12-18"
-version: "v2"
-doi: "10.5281/zenodo.25385478"
+date-released: "2026-12-20"
+version: "v3"
+doi: "10.5281/zenodo.25465668"
 url: "https://github.com/david44hello/paper_qubit-qudit-eof-additivity"
 keywords:
   - "entanglement of formation"

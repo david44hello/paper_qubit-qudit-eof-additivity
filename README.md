@@ -1,17 +1,18 @@
 # One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities
 
-Preprint manuscript (`v2`) and companion Lean 4 (`v4.35.0`) + Mathlib (`v4.35.0`) formalization for:
+Preprint manuscript (`v3`) and companion Lean 4 (`v4.35.0`) + Mathlib (`v4.35.0`) formalization for:
 
-> **Dave Goel** (ORCID [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943)), *One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities* (First version: December 15, 2026; This version: December 18, 2026).  
-> **Preprint:** [Zenodo (`v2`): 10.5281/zenodo.25385478](https://doi.org/10.5281/zenodo.25385478) · [Zenodo (latest version): 10.5281/zenodo.25243259](https://doi.org/10.5281/zenodo.25243259) · [Hexagon: 2612.02400](https://hexagonmath.org/2612.02400)  
-> **Lean 4 formalization (`v2`):** https://github.com/david44hello/paper_qubit-qudit-eof-additivity/tree/v2/lean
+> **Dave Goel** (ORCID [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943)), *One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities* (First version: December 14, 2026; This version: December 20, 2026).  
+> **Preprint:** [Zenodo (`v3`): 10.5281/zenodo.25465668](https://doi.org/10.5281/zenodo.25465668) · [Zenodo (`v2`): 10.5281/zenodo.25385478](https://doi.org/10.5281/zenodo.25385478) · [Zenodo (latest version): 10.5281/zenodo.25243259](https://doi.org/10.5281/zenodo.25243259) · [Hexagon: 2612.02400](https://hexagonmath.org/2612.02400)  
+> **Lean 4 formalization (`v2`, unchanged):** https://github.com/david44hello/paper_qubit-qudit-eof-additivity/tree/v2/lean  
+> **Cryptographic Timestamps:** https://github.com/david44hello/paper_qubit-qudit-eof-additivity/tree/main/timestamps
 
 ---
 
 ## Preprint (`paper/`)
 
-- [`paper/goel_qubit_additivity_v2_acd1891f.pdf`](paper/goel_qubit_additivity_v2_acd1891f.pdf) — Preprint PDF (`v2`, `33` pages).
-- [`paper/goel_qubit_additivity_v2.tex`](paper/goel_qubit_additivity_v2.tex) — Clean public LaTeX source (compiles directly with the four figure PDFs in `paper/`).
+- [`paper/goel_qubit_additivity_v3_a88a4da8.pdf`](paper/goel_qubit_additivity_v3_a88a4da8.pdf) — Preprint PDF (`v3`, `33` pages).
+- [`paper/goel_qubit_additivity_v3.tex`](paper/goel_qubit_additivity_v3.tex) — Public LaTeX source (compiles directly with the four figure PDFs in `paper/`).
 - [`paper/fig1_qubit_additivity_landscape.pdf`](paper/fig1_qubit_additivity_landscape.pdf), [`paper/fig2_channel_phase_diagram.pdf`](paper/fig2_channel_phase_diagram.pdf), [`paper/fig3_single_letter_exponents.pdf`](paper/fig3_single_letter_exponents.pdf), [`paper/fig4_werner_holevo_sharpness.pdf`](paper/fig4_werner_holevo_sharpness.pdf) — Figures 1–4.
 
 ---
@@ -28,7 +29,7 @@ The library (`QubitAdditivity`, package `qubit_qudit_eof_additivity`) verifies *
   - **Combined with cited operational interfaces (five typed `structure` records, not Lean axioms):** Theorem 1.1(3) (`EntanglementCostRegularization`), operational capacities in Theorem 1.3(2)–(3) (`HolevoCodingInterface`), **both** one-shot sandwiched Rényi additivity and the strong-converse exponent in Theorem 1.4 (`VuongTwoRowCompression` + `SandwichedRenyiInterface`), Theorem 1.5(3) (`DilutionExponentInterface`), and Theorem 1.6 (`ParallelSimCostInterface`).
   - **Abstract infinite-dimensional deduction (one typed `structure` record):** Theorem 1.7 (`thm7_separable_hilbert_extension`) is an abstract deduction from `SeparableHilbertSystem` (paired with an unconditional `Nonempty SeparableHilbertSystem` consistency witness); full trace-norm continuity on concrete infinite-dimensional state spaces is outside the formalization.
 
-> **Historical numbering note (`v2` vs. preserved Lean archive):** The Lean files under `lean/` and `comparator/` are preserved byte-for-byte from `v1.10` as verified against an earlier section layout. In `v2`, **Appendix A** (Lemma A.1, Remark A.2), **Appendix B**, and **Appendix C** correspond respectively to `sec7_*` / Lemma 7.1 / Remark 7.2, Section 8, and Section 9 in the preserved Lean identifiers and docs (`lean/CLAIM_MAP.tsv`, `lean/WHAT_TO_READ.md`, `lean/AUDIT.md`).
+> **Historical numbering note (`v2` vs. preserved Lean archive):** The Lean files under `lean/` and `comparator/` are preserved byte-for-byte from `v1.10` as verified against an earlier section layout. In `v2` and `v3`, **Appendix A** (Lemma A.1, Remark A.2), **Appendix B**, and **Appendix C** correspond respectively to `sec7_*` / Lemma 7.1 / Remark 7.2, Section 8, and Section 9 in the preserved Lean identifiers and documentation under `lean/`.
 
 ---
 
@@ -46,7 +47,7 @@ sha256sum -c SHA256SUMS && sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS && (cd
 3. `lake env lean PrintAxioms.lean` prints only `[propext, Classical.choice, Quot.sound]` for all 10 declarations.
 4. `lake env leanchecker --verbose QubitAdditivity` replays all `12/12` modules (`QubitAdditivity.Core`, the 10 proof modules, and `QubitAdditivity`) and exits `0`.
 
-For a guided walkthrough of the definitions, theorems, and typed interface boundaries, read [lean/WHAT_TO_READ.md](lean/WHAT_TO_READ.md). To run the staged Lake Comparator check against `comparator/Challenge.lean` (including external `nanoda 0.4.32`), follow [comparator/README.md](comparator/README.md).
+For a guided walkthrough of the definitions, theorems, and typed interface boundaries, see the documentation inside [`lean/`](lean/). To run the staged Lake Comparator check against `comparator/Challenge.lean` (including external `nanoda 0.4.32`), follow [comparator/README.md](comparator/README.md).
 
 ---
 
@@ -54,7 +55,7 @@ For a guided walkthrough of the definitions, theorems, and typed interface bound
 
 | Path | Role |
 |---|---|
-| `paper/` | Preprint PDF (`v2`), clean LaTeX source, and Figures 1–4 |
+| `paper/` | Preprint PDF (`v3`), LaTeX source, and Figures 1–4 |
 | `lean/` | Lean 4.35.0 + Mathlib `v4.35.0` package (`QubitAdditivity`) |
 | `lean/QubitAdditivity/Core.lean` | Concrete matrix definitions and typed interfaces |
 | `lean/QubitAdditivity/*.lean` | 10 zero-`sorry` proof modules (one per top-level target) |
@@ -62,10 +63,11 @@ For a guided walkthrough of the definitions, theorems, and typed interface bound
 | `lean/PrintAxioms.lean` | Standalone `#print axioms` audit script for all 10 top-level theorems |
 | `lean/CLAIM_MAP.tsv` | 1-to-1 map from manuscript statements to Lean declarations |
 | `lean/FROZEN_STATEMENTS_SHA256SUMS` | SHA-256 manifest of the 6 checked specification files |
-| `lean/README.md`, `lean/WHAT_TO_READ.md`, `lean/AUDIT.md`, `lean/AUDIT_NOTES.md` | Build commands, guided tour, scope notes, and verification record |
+| `lean/README.md`, `lean/AUDIT.md`, `lean/AUDIT_NOTES.md` | Build commands, scope notes, and verification record |
 | `comparator/` | Lake Comparator challenge (`Challenge.lean`, `comparator.json`, `lakefile.toml`, `README.md`) |
 | `SHA256SUMS` | Root SHA-256 manifest for preprint files, metadata, and `lean/FROZEN_STATEMENTS_SHA256SUMS` |
-| `CITATION.cff` | Citation metadata (`v2`) |
+| `CITATION.cff` | Citation metadata (`v3`) |
+| `timestamps/` | RFC 3161 and OpenTimestamps cryptographic proof receipts |
 | `LICENSE` | Dual-scope license (`All rights reserved` for `paper/`; Apache License 2.0 for `lean/` and `comparator/`, full text in `lean/LICENSE`) |
 
 ---
@@ -90,4 +92,4 @@ For a guided walkthrough of the definitions, theorems, and typed interface bound
 ## License
 
 - **Preprint manuscript and figures (`paper/`):** All rights reserved. Copyright © 2026 Dave Goel.
-- **Lean 4 formalization and Lake Comparator files (`lean/`, `comparator/`):** Copyright © Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [lean/LICENSE](lean/LICENSE).
+- **Lean 4 formalization and Lake Comparator files (`lean/`, `comparator/`):** Copyright © Dave Goel 2026. Licensed under the Apache License, Version 2.0; see [lean/LICENSE](lean/LICENSE).
