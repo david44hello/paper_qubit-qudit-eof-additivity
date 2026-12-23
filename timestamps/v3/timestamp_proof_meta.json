@@ -69,7 +69,7 @@
   ],
   "opentimestamps": [
     {
-      "ots_path": "/home/dave/people/Bella1616/work/150/timestamps_v3/SHA256SUMS.txt.ots",
+      "ots_path": "SHA256SUMS.txt.ots",
       "file_digest_hex": "2600392cc83022a069e8213503faa4221bcb99d5a3b2a71d0fa11e1f4e9c93ec",
       "digest_matches": true,
       "pending_calendars": [
@@ -90,7 +90,7 @@
       "best_bitcoin": null
     },
     {
-      "ots_path": "/home/dave/people/Bella1616/work/150/timestamps_v3/goel_qubit_additivity_v3_a88a4da8.pdf.ots",
+      "ots_path": "goel_qubit_additivity_v3_a88a4da8.pdf.ots",
       "file_digest_hex": "9df9d01078e8c809f208582e23e1fd2c484ee022f41d0c5ccce15ae901121cd6",
       "digest_matches": true,
       "pending_calendars": [

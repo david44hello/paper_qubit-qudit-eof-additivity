@@ -6,8 +6,8 @@ authors:
   - family-names: "Goel"
     given-names: "Dave"
     orcid: "https://orcid.org/0009-0008-7568-1943"
-date-released: "2026-12-20"
-version: "v3"
+date-released: 2026-12-23
+version: "v4"
 doi: "10.5281/zenodo.25465668"
 url: "https://github.com/david44hello/paper_qubit-qudit-eof-additivity"
 keywords:
