@@ -1,0 +1,25 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "QubitAdditivity.proposition_3_4",
+    "QubitAdditivity.proposition_4_1",
+    "QubitAdditivity.theorem_1_1",
+    "QubitAdditivity.theorem_1_2",
+    "QubitAdditivity.theorem_1_3_superadditivity",
+    "QubitAdditivity.theorem_1_3_holevo_additivity_and_regularized_capacity",
+    "QubitAdditivity.theorem_1_3_energy_constrained",
+    "QubitAdditivity.theorem_1_4",
+    "QubitAdditivity.theorem_1_5_multiplicativity",
+    "QubitAdditivity.theorem_1_5_dilution",
+    "QubitAdditivity.theorem_1_6",
+    "QubitAdditivity.theorem_1_8"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
