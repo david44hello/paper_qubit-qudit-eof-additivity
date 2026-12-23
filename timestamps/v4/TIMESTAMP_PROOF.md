@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 05:15:38 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `791001afabaad44ed5ab0ead23fba261cae44b7762d7691e32b9403d5101a8ab`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 05:15:29 UTC** (signed by DigiCert, serial `0x1FE73B60C0390ABD602EC18333E45B1B`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 05:15 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981282 at 2026-12-23 07:00:14 UTC** (block hash `000000000000000000007816d911c6c8fb749586ef63d600fa7c667bb5ede590`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -20,8 +20,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `791001afabaad44ed5ab0ead23fba261cae44b7762d7691e32b9403d5101a8ab`) at **`2026-12-23 05:15:29 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `goel_qubit_additivity_v4.pdf.tsr` certifies `goel_qubit_additivity_v4.pdf` (SHA-256 `71991162c2d02c9bc6e40914fb3856e3c2e5ea23c5a604bbcecabba245bb3f63`) at **`2026-12-23 05:15:29 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `791001afabaad44ed5ab0ead23fba261cae44b7762d7691e32b9403d5101a8ab`) — **Pending Bitcoin confirmation — submitted 2026-12-23 05:15 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `goel_qubit_additivity_v4.pdf.ots` certifies `goel_qubit_additivity_v4.pdf` (SHA-256 `71991162c2d02c9bc6e40914fb3856e3c2e5ea23c5a604bbcecabba245bb3f63`) — **Pending Bitcoin confirmation — submitted 2026-12-23 05:15 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `791001afabaad44ed5ab0ead23fba261cae44b7762d7691e32b9403d5101a8ab`) — **Confirmed in Bitcoin block #981282 at `2026-12-23 07:00:14 UTC`** (block `000000000000000000007816d911c6c8fb749586ef63d600fa7c667bb5ede590`).
+- **OpenTimestamps (`.ots`):** `goel_qubit_additivity_v4.pdf.ots` certifies `goel_qubit_additivity_v4.pdf` (SHA-256 `71991162c2d02c9bc6e40914fb3856e3c2e5ea23c5a604bbcecabba245bb3f63`) — **Confirmed in Bitcoin block #981282 at `2026-12-23 07:00:14 UTC`** (block `000000000000000000007816d911c6c8fb749586ef63d600fa7c667bb5ede590`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25552633
