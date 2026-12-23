@@ -1,0 +1,290 @@
+version: v0.4
+project:
+  name: >-
+    One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities
+  description: >-
+    Thirteen compared statements: Theorems 1.1 to 1.8 of the paper, with Theorem 1.3 in three parts, Theorem
+    1.5 in two and Theorem 1.7 in three. States are positive semidefinite matrices of trace 1, a completely
+    positive map is given by a Stinespring operator V as X -> Tr_E(V X V*), logarithms are natural. All
+    maps and channels have an input space of dimension at least 1. (Codes
+    and protocols) Capacities are suprema of the rates of codes with an error that tends to 0, entanglement
+    costs are infima of the rates of protocols of local operations and classical communication (LOCC), and
+    exponents are rates of decay of the best success probability or squared fidelity. (Hypotheses) The results
+    on qubits are proved from Vuong's two-row Schatten norm compression inequality for exponents p >= 2, a
+    preprint of 2026, except where this text says "without a hypothesis". Five other cited theorems are hypotheses only where this text names them: for Theorem 1.4 the
+    superadditivity of the sandwiched Renyi-alpha Holevo quantity (Beigi 2013, Theorem 12), its equality
+    with a divergence radius (Mosonyi and Ogawa 2017, Proposition IV.2) and the regularized formula for the
+    strong-converse exponent (Cheng and Tomamichel 2026, Theorem 5), for Theorem 1.6 the regularized formula
+    for the simulation cost (Berta, Brandao, Christandl and Wehner 2013, Theorem 12), and for the
+    entanglement cost in Theorems 1.1 and 1.7 its regularized formula (Yamasaki, Kuroiwa, Hayden and Lami,
+    Theorem 7). All six are named hypotheses about arbitrary matrices, states or channels. (Theorem 1.1) If
+    dim A <= 2, then E_F(AA':BB') >= E_F(A:B) + E_F(A':B') for every state on AA':BB', and for all states rho
+    and sigma E_F(rho x sigma) = E_F(rho) + E_F(sigma), E_C(rho) = E_F(rho) and E_C(rho x sigma) = E_F(rho) +
+    E_C(sigma), for LOCC and for one-way LOCC in both directions. (Theorem 1.2) If a completely positive map N
+    has output dimension at most 2 or a Stinespring operator with environment dimension at most 2, then
+    nu_r(N x M) = nu_r(N) nu_r(M) for every completely positive map M and all 1 <= r <= infinity, where nu_r is
+    the largest output Schatten r-norm. The supremum over unit vectors is also the one over all input states, for
+    every map and without a hypothesis. If N and M are channels, the minimum output Renyi entropies of all orders
+    1 <= r <= infinity are additive. (Theorem 1.3) For a channel N of this kind and every channel M the convex closure
+    of the output entropy is superadditive at every joint input state, chi(N x M) = chi(N) + chi(M), C(N) =
+    chi(N) and C(N x M) = chi(N) + C(M). For every channel, without a hypothesis, the capacity C by codes is
+    the limit of chi(N^{(n)})/n. For Hermitian H, H' and budgets at least equal to their least eigenvalues,
+    the energy-constrained Holevo quantity of N x M is the best split of the budget, and chi(N; H, E) is the
+    capacity of codes in which each codeword, or the mean over the messages, has at most the energy n E.
+    (Theorem 1.4) For a channel N of this kind, every channel M and alpha > 1 the sandwiched Renyi-alpha Holevo quantity
+    satisfies chi_alpha(N x M) = chi_alpha(N) + chi_alpha(M), and for rates R >= 0 the best success
+    probability of codes decays with the exponent sup over alpha > 1 of ((alpha-1)/alpha)(R - chi_alpha(N)).
+    (Theorem 1.5) For dim A <= 2 the concave roof L_r of the Schatten r-norm of the reduced state is
+    multiplicative on rho x sigma for every state sigma and all 1 <= r <= infinity. For every state, without a
+    hypothesis, the suprema in L_r and in the squared fidelity F_sep with separable states are maxima, and L_infinity = F_sep. So F_sep is multiplicative and
+    -log F_sep is additive for dim A <= 2. For dim A <= 2 the right derivative of -log L_{1/(1-t)}(rho) at t = 0
+    is E_F(rho), also without a hypothesis, and the best squared fidelity of LOCC dilution at rate R >= 0 decays with the
+    exponent sup over 0 <= t <= 1 of -log L_{1/(1-t)}(rho) - t R, which is positive if and only if R < E_F(rho).
+    (Theorem 1.6) If a channel N has input or output dimension at most 2, the parallel simulation cost of N by
+    LOCC is the maximum of E_F((N x I)(psi)) over unit vectors psi, and it is additive on N x M for every channel
+    M. That the maximum exists holds for every channel, without a hypothesis. (Theorem 1.7) For dim A <= 2 and separable Hilbert spaces
+    A', B, B' the measure convex roof E_F^c with values in [0, infinity] is strongly superadditive and additive,
+    the entanglement cost is E_F^c(rho), and it is additive on products rho x sigma if one marginal entropy of
+    sigma is finite. For all 1 <= r <= infinity the norm roof L_r is continuous on states, without a hypothesis,
+    and multiplicative, and for rates R >= 0 the exponent of dilution has the same formula and is positive if and
+    only if R < E_F^c(rho). (Theorem 1.8, no hypothesis) The Werner-Holevo channel W_3 in dimension 3 has Kraus
+    rank 3, and for it and the normalized projection rho_as onto the antisymmetric subspace
+    nu_r(W_3 x W_3) > nu_r(W_3)^2 and L_r(rho_as x rho_as) > L_r(rho_as)^2 for all 5 <= r <= infinity.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [quant-ph, math-ph, cs.IT, math.FA]
+  msc2020: [81P45, 94A40, 15A60, 47L07, 81P40]
+sources:
+- title: "One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25243259
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25243259
+  relationship: formalizes
+  note: >-
+    Preprint, first version December 14, 2026. The formalization covers Theorems 1.1 to 1.8 and Appendix
+    D.1, with the numbers of version 4.
+- title: "Schatten norm compression for two block rows"
+  authors: [Trung Dung Vuong]
+  id: 10.5281/zenodo.25179211
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25179211
+  relationship: background
+  note: >-
+    Preprint, 2026. Theorem 1.1 for exponents at least 2 is the hypothesis VuongTwoRowCompression.
+- title: "Sandwiched Rényi divergence satisfies data processing inequality"
+  authors: [Salman Beigi]
+  id: 10.1063/1.4838855
+  type: article
+  location: https://doi.org/10.1063/1.4838855
+  relationship: background
+  note: >-
+    Journal of Mathematical Physics 54 (2013), 122202, arXiv:1306.5920. Theorem 12 is the hypothesis
+    BeigiSuperadditivity.
+- title: "Strong converse exponent for classical-quantum channel coding"
+  authors: [Milán Mosonyi, Tomohiro Ogawa]
+  id: 10.1007/s00220-017-2928-4
+  type: article
+  location: https://doi.org/10.1007/s00220-017-2928-4
+  relationship: background
+  note: >-
+    Communications in Mathematical Physics 355 (2017), 373-426, arXiv:1409.3562. Proposition IV.2 is the hypothesis
+    MosonyiOgawaRadius.
+- title: "The capacity of the quantum channel with general signal states"
+  authors: [Alexander S. Holevo]
+  id: 10.1109/18.651037
+  type: article
+  location: https://doi.org/10.1109/18.651037
+  relationship: background
+  note: >-
+    IEEE Transactions on Information Theory 44 (1998), 269-273. The coding theorem, proved here for every
+    channel in theorem_1_3_capacity.
+- title: "No information transmission through quantum channels above capacity"
+  authors: [Hao-Chung Cheng, Marco Tomamichel]
+  id: arXiv:2609.08998
+  type: article
+  location: https://arxiv.org/abs/2609.08998
+  relationship: background
+  note: >-
+    Preprint, 2026. Theorem 5 is the hypothesis StrongConverseExponentTheorem.
+- title: "Gaussian is all you need: Rényi optimizers and optical channel simulation"
+  authors: [Yuan Gao, Gerardo Adesso]
+  id: arXiv:2611.33955
+  type: article
+  location: https://arxiv.org/abs/2611.33955
+  relationship: background
+  note: >-
+    Preprint, 2026. Equation (3) is the general formula for the exponent of dilution. It is not used: the
+    exponent for a local qubit is proved here.
+- title: "Entanglement cost of quantum channels"
+  authors: [Mario Berta, Fernando G. S. L. Brandão, Matthias Christandl, Stephanie Wehner]
+  id: 10.1109/TIT.2013.2268533
+  type: article
+  location: https://doi.org/10.1109/TIT.2013.2268533
+  relationship: background
+  note: >-
+    IEEE Transactions on Information Theory 59 (2013), 6779-6795, arXiv:1108.5357. Definitions 5, 10 and 11
+    define the simulation cost, and Theorem 12 is the hypothesis ParallelCostTheorem.
+- title: "Entanglement cost for infinite-dimensional physical systems"
+  authors: [Hayata Yamasaki, Kohdai Kuroiwa, Patrick Hayden, Ludovico Lami]
+  id: 10.1007/s00220-025-05431-1
+  type: article
+  location: https://doi.org/10.1007/s00220-025-05431-1
+  relationship: background
+  note: >-
+    Communications in Mathematical Physics 406 (2025), 277, arXiv:2401.09554. Section 2.2 defines the
+    protocols and the entanglement cost, and Theorem 7 is the hypothesis DilutionCostTheorem.
+- title: "Counterexample to an additivity conjecture for output purity of quantum channels"
+  authors: [Reinhard F. Werner, Alexander S. Holevo]
+  id: 10.1063/1.1498491
+  type: article
+  location: https://doi.org/10.1063/1.1498491
+  relationship: background
+  note: >-
+    Journal of Mathematical Physics 43 (2002), 4353-4357. The inequality for the channel in Theorem 1.8.
+related_formalizations:
+- id: https://github.com/david44hello/paper_qubit-qudit-eof-additivity/tree/v2/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with version 2 of the paper, by the same author. They take the operational formulas
+    and an abstract model of the infinite-dimensional states as inputs. The present library proves the theorems
+    for codes, protocols and separable Hilbert spaces, and keeps many of the finite-dimensional proofs.
+- id: https://github.com/openai/math
+  relationship: builds-on
+  note: >-
+    Seven files in QubitAdditivity/Coding are adapted from lean/OAI/InformationTheory/AmplitudeDamping, commit
+    25d68c071b48, Apache License 2.0: typical projections, random codes with a sequential decoder and Holevo's bound.
+- id: https://github.com/google-deepmind/formal-papers
+  relationship: builds-on
+  note: >-
+    Three statements on the mean of a random vector in a convex set, in QubitAdditivity/Separable/ConvexIntegral.lean,
+    commit bad099820035, Apache License 2.0.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities
+  abstract: >-
+    Asymptotic entanglement costs and classical capacities are in general known only as limits over many
+    copies, because entanglement of formation and output norms are not additive in high dimension. The paper
+    shows that these limits reduce to one copy as soon as one local system is a qubit, for every partner
+    system. For states this gives strong superadditivity and additivity of the entanglement of formation and
+    equality with the entanglement cost, and multiplicativity of concave-roof norms and of the separable
+    fidelity. For channels with qubit output or Kraus rank at most two it gives multiplicativity of all
+    maximal output Schatten norms, and additivity of the Holevo quantity, also in its sandwiched Renyi form,
+    and its best split with an energy constraint. For channels with qubit input or output it gives a one-
+    copy formula for the parallel simulation cost. In dimension three the Werner-Holevo channel and the
+    antisymmetric state violate multiplicativity for orders at least five. This entry formalizes all eight
+    theorems for real codes and protocols, also for partner systems of infinite dimension, given one matrix
+    inequality of Vuong and, for single theorems, five other cited theorems.
+status:
+  scope: >-
+    Theorems 1.1 to 1.8 of the paper and the coding theorem of Appendix D.1, given Vuong's inequality and,
+    for single theorems, five other cited theorems. Propositions 3.4 and 4.1 and Lemmas 5.1 and A.1 are
+    proved in the library and are not among the compared statements. Not formalized are the remark after
+    Theorem 1.7 that the measure convex roof is the roof over countable ensembles (Ma, Shirokov and Zhang),
+    the remark after the proof of Theorem 1.4 that the exponent is 0 exactly for rates up to the Holevo
+    quantity, Remark A.2, the numbers in the captions of Figures 1 and 4, and two short steps: that a channel of
+    Kraus rank at most 2 has a Stinespring operator with an environment of dimension at most 2, and the concavity
+    and the continuity at t = 1 of -log L_{1/(1-t)}(rho), which only the paper's own argument uses.
+    CLAIM_MAP.tsv and WHAT_TO_READ.md give the details.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    A completely positive map is given by one Stinespring operator V, and the condition that the Kraus rank
+    is at most 2 is stated as environment dimension of V at most 2. Every map of Kraus rank at most 2 has
+    such an operator. Maxima over decompositions, input vectors and separable states are defined as suprema,
+    and Theorems 1.5 and 1.6 say that they are attained. In the sandwiched Renyi quantities the states sigma for which the divergence is infinite are left out of
+    the infimum, and ensembles have positive weights. Vuong's inequality is stated for blocks of equal size,
+    which is the case that the proofs use. A separable Hilbert space is the space l^2 of a countable index
+    type, that is with a chosen orthonormal basis, and a measure on pure states is a measure on unit
+    vectors. Protocols have any finite number of rounds. The sources also allow limits of protocols, with
+    the same cost. Continuity in Theorem 1.7 (3) is stated for convergence of all matrix entries, which
+    follows from convergence in trace norm. The proof of the coding theorem with a budget draws only
+    codewords within the budget, the paper removes the others afterwards.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: QubitAdditivity
+  statements:
+  - source: "Theorem 1.1: strong superadditivity and strong additivity of the entanglement of formation for dim A at most 2, and equality with the entanglement cost by protocols. Given Vuong's inequality, the cost also given DilutionCostTheorem."
+    lean: QubitAdditivity.theorem_1_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2: for output or environment dimension of N at most 2 and given Vuong's inequality, multiplicativity of the maximal output Schatten norms and, if both maps are channels, additivity of the minimum output Renyi entropies, orders 1 to infinity. The norms are suprema over all input states."
+    lean: QubitAdditivity.theorem_1_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 6.1 and Theorem 1.3 (1): the convex closure of the output entropy is an entanglement of formation, and it is superadditive at every input state if N has output or environment dimension at most 2, given Vuong's inequality."
+    lean: QubitAdditivity.theorem_1_3_superadditivity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3 (2): the Holevo quantity is additive, and the classical capacity by codes is the Holevo quantity. Output or environment dimension of N at most 2, given Vuong's inequality. With the coding theorem for every channel, which has no hypothesis."
+    lean: QubitAdditivity.theorem_1_3_capacity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3 (3) and Appendix D.1: energy-constrained Holevo quantity of a product, and the capacity by codes with an energy budget. Output or environment dimension of N at most 2, Hermitian H and budgets E at least the least eigenvalue of H, given Vuong's inequality."
+    lean: QubitAdditivity.theorem_1_3_energy_constrained
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.4: additivity of the sandwiched Renyi Holevo quantity for alpha > 1, and for rates R >= 0 the strong-converse exponent of codes with one-copy quantities. Output or environment dimension of N at most 2. Given Vuong's inequality, BeigiSuperadditivity and MosonyiOgawaRadius, the exponent also given StrongConverseExponentTheorem."
+    lean: QubitAdditivity.theorem_1_4
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.5 (1) and (2): the concave roof L_r and the squared fidelity F_sep with separable states are maxima, and L_infinity = F_sep. For dim A at most 2 and given Vuong's inequality both are multiplicative, 1 <= r <= infinity, and the logarithmic geometric measure is additive."
+    lean: QubitAdditivity.theorem_1_5_multiplicativity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.5 (3): for dim A at most 2 the right derivative at 0, and given Vuong's inequality the strong-converse exponent of dilution by LOCC protocols for rates R >= 0 and its threshold."
+    lean: QubitAdditivity.theorem_1_5_dilution
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.6: the parallel simulation cost by LOCC protocols is a one-copy maximum, and it is additive. Input or output dimension of N at most 2, given Vuong's inequality and ParallelCostTheorem."
+    lean: QubitAdditivity.theorem_1_6
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.7 (1): superadditivity and additivity of the measure convex roof on separable Hilbert spaces. Dim A at most 2, given Vuong's inequality."
+    lean: QubitAdditivity.theorem_1_7_superadditivity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.7 (2): the entanglement cost on separable Hilbert spaces, for LOCC and one-way LOCC, additive on products if one marginal entropy of sigma is finite. Dim A at most 2, given Vuong's inequality and DilutionCostTheorem."
+    lean: QubitAdditivity.theorem_1_7_cost
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.7 (3): for dim A at most 2 the norm roof L_r on separable Hilbert spaces is continuous, 1 <= r <= infinity. Given Vuong's inequality it is multiplicative, and for rates R >= 0 the exponent of dilution has the formula of Theorem 1.5 (3)."
+    lean: QubitAdditivity.theorem_1_7_norm_roof
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.8: in dimension 3 the Werner-Holevo channel, which has Kraus rank 3, and the normalized projection onto the antisymmetric subspace violate multiplicativity for orders 5 to infinity."
+    lean: QubitAdditivity.theorem_1_8
+    module: RegistryChallenge
+    status: proved

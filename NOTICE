@@ -1,0 +1,16 @@
+Copyright (C) Dave Goel 2026--now.
+
+This repository contains files of other authors, all licensed under the Apache License 2.0 (see LICENSE):
+
+1. lean/QubitAdditivity/Coding/Entropy.lean, HolevoBound.lean, Iid.lean, Projections.lean, Random.lean,
+   Sequential.lean and Words.lean are adapted from files in lean/OAI/InformationTheory/AmplitudeDamping of
+   https://github.com/openai/math (commit 25d68c071b4859f800ddbe07a3d51f37830104d2). The header of each file names
+   its sources. The import lines, the namespaces and the name of the predicate for density matrices were changed,
+   only the declarations that are used were kept, and the typical projections were extended from qubits to every
+   finite dimension.
+
+2. lean/QubitAdditivity/Separable/ConvexIntegral.lean is adapted from
+   PaperLib/MeasureTheory/Function/ConvexCondExp.lean of https://github.com/google-deepmind/formal-papers
+   (commit bad099820035dac0f20e8ee86ef297a3174c1c3e), Copyright (c) 2026 Google LLC and the contributors of that
+   repository. Three statements with their proofs were kept. The import lines, the namespace and two names of
+   Mathlib lemmas were changed.
