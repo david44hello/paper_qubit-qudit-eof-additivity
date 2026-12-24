@@ -17,6 +17,8 @@ Lean 4 source: https://github.com/david44hello/paper_qubit-qudit-eof-additivity/
 
 Theorem numbers as in version 5 of the paper.
 
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000042&version=1
+
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_qubit-qudit-eof-additivity/
 
 ## Contents
