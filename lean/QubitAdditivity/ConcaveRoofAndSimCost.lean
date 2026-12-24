@@ -3,6 +3,7 @@ module
 
 public import Mathlib
 public import QubitAdditivity.Core
+public import QubitAdditivity.Auxiliary
 public import QubitAdditivity.TwoRowAnalysis
 public import QubitAdditivity.Matching
 public import QubitAdditivity.EntanglementOfFormation
@@ -11,19 +12,17 @@ public import QubitAdditivity.ConcaveRoofDuality
 public import QubitAdditivity.SandwichedRenyi
 
 /-!
-# Concave-Roof Multiplicativity, Dilution Strong-Converse Exponent, Parallel Simulation Cost,
-and Qutrit Choi Boundary (Section 7)
+# Concave-Roof Multiplicativity, Dilution Strong-Converse Exponent, Parallel Simulation Cost
+(Appendix A)
 
 Proves `thm5_thm6_concave_roof_and_sim_cost`:
 - **Theorem 1.5(1)--(2):** Complete multiplicativity of `L_r` (`1 ≤ r ≤ ∞`), `F_sep`,
   additivity of `E_G^{log}`, and the geometric entanglement composition law for `dA ≤ 2`;
-- **Theorem 1.5(3):** Exact single-letter LOCC dilution strong-converse exponent `E_dil(ρ, R)`,
-  sharp threshold at `E_F(ρ)`, and zero-rate value `E_dil(ρ, 0) = E_G^{log}(ρ)` via `[GA26]`;
-- **Theorem 1.6:** Exact single-letter parallel LOCC channel simulation cost
+- **Theorem 1.5(3):** Single-letter form of the formula for the dilution exponent, its threshold at
+  `E_F(ρ)`, and its value `E_G^{log}(ρ)` at rate `0`;
+- **Theorem 1.6:** Single-letter form of the formula for the parallel simulation cost
   `E_C^{par}(V) = max_ψ E_F((V ⊗ I)(ψ))` and strong additivity `E_C^{par}(V ⊗ W) = E_C^{par}(V) + E_C^{par}(W)`
-  for `dA ≤ 2 ∨ dB ≤ 2` via `[BBCW15]`;
-- **Remark 7.2 (unconditional):** Qutrit Kraus-rank-2 channel `remark72QutritV` whose Choi state
-  has rank `2` while both marginals are maximally mixed `(1/3) I_3`.
+  for `dA ≤ 2 ∨ dB ≤ 2`.
 -/
 
 @[expose] public section
@@ -176,7 +175,7 @@ private lemma cr_concaveRoofLInfty_le_one {α β : Type*} [Fintype α] [Fintype 
           rwa [hdm.2, Complex.one_re] at hle
     _ = 1 := by simp [ht_sum]
 
-private lemma cr_concaveRoofL_pos {α β : Type*} [Fintype α] [Fintype β]
+lemma cr_concaveRoofL_pos {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β]
     {r : ℝ} (hr : 1 ≤ r) {ρ : Matrix (α × β) (α × β) ℂ} (hρ : IsDensityMatrix ρ) :
     0 < concaveRoofL r ρ := by
@@ -199,7 +198,7 @@ private lemma cr_concaveRoofL_pos {α β : Type*} [Fintype α] [Fintype β]
   exact lt_of_lt_of_le hterm_pos
     (le_csSup (cr_concaveRoofL_bddAbove hr ρ) ⟨k, t, ψ, ⟨ht_nn, ht_sum, hψ_u, hdecomp⟩, rfl⟩)
 
-private lemma cr_concaveRoofLInfty_pos {α β : Type*} [Fintype α] [Fintype β]
+lemma cr_concaveRoofLInfty_pos {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β]
     {ρ : Matrix (α × β) (α × β) ℂ} (hρ : IsDensityMatrix ρ) :
     0 < concaveRoofLInfty ρ := by
@@ -235,7 +234,7 @@ private lemma cr_concaveRoofLInfty_le_concaveRoofL {α β : Type*} [Fintype α] 
       (hdec.1 j)
   exact le_trans hle (le_csSup (cr_concaveRoofL_bddAbove hr ρ) ⟨k, t, ψ, hdec, rfl⟩)
 
-private lemma cr_concaveRoofL_reindex {α β α' β' : Type*}
+lemma cr_concaveRoofL_reindex {α β α' β' : Type*}
     [Fintype α] [Fintype β] [Fintype α'] [Fintype β']
     [DecidableEq α] [DecidableEq β] [DecidableEq α'] [DecidableEq β']
     (eA : α ≃ α') (eB : β ≃ β') {r : ℝ} (hr : 1 ≤ r)
@@ -282,7 +281,7 @@ private lemma cr_concaveRoofL_reindex {α β α' β' : Type*}
       congr 1
       rw [hpush (ψ j), schattenNorm_reindex eA eA _ (by linarith)]
 
-private lemma cr_concaveRoofLInfty_reindex {α β α' β' : Type*}
+lemma cr_concaveRoofLInfty_reindex {α β α' β' : Type*}
     [Fintype α] [Fintype β] [Fintype α'] [Fintype β']
     [DecidableEq α] [DecidableEq β] [DecidableEq α'] [DecidableEq β']
     (eA : α ≃ α') (eB : β ≃ β')
@@ -662,7 +661,7 @@ private lemma cr_one_feasible_LInfty {dA dB : ℕ} (z : Fin dA × Fin dB → ℂ
   rw [hq]
   exact hle
 
-/-- Upper bound `L_r(ρ ⊗ σ) ≤ L_r(ρ) * L_r(σ)` via Lemma 7.1 duality and Theorem 1.2. -/
+/-- Upper bound `L_r(ρ ⊗ σ) ≤ L_r(ρ) * L_r(σ)` via Lemma A.1 duality and Theorem 1.2. -/
 private lemma cr_concaveRoofL_submult (hVuong : VuongTwoRowCompression)
     {dA dB dA' dB' : ℕ} {r : ℝ} (hr : 1 ≤ r) (hdA : dA ≤ 2)
     {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
@@ -797,7 +796,7 @@ private lemma cr_concaveRoofL_submult (hVuong : VuongTwoRowCompression)
   have hfin := (div_le_iff₀ hpos_ρ).mp hdiv2
   linarith
 
-/-- Upper bound `L_∞(ρ ⊗ σ) ≤ L_∞(ρ) * L_∞(σ)` via Lemma 7.1 duality and Theorem 1.2. -/
+/-- Upper bound `L_∞(ρ ⊗ σ) ≤ L_∞(ρ) * L_∞(σ)` via Lemma A.1 duality and Theorem 1.2. -/
 private lemma cr_concaveRoofLInfty_submult (hVuong : VuongTwoRowCompression)
     {dA dB dA' dB' : ℕ} (hdA : dA ≤ 2)
     {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
@@ -995,7 +994,7 @@ end ConcaveRoofHelpers
 
 section ParallelSimCostHelpers
 
-private lemma cr_channelWithRef_isDensityMatrix {dA dB dE dR : ℕ}
+lemma cr_channelWithRef_isDensityMatrix {dA dB dE dR : ℕ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ} (hV : IsCPTP V)
     {ψ : Fin dA × Fin dR → ℂ} (hψ : isUnitVec ψ) :
     IsDensityMatrix (channelWithRef V (pureProj ψ)) := by
@@ -1079,7 +1078,7 @@ private lemma cr_swapBipartite_isDensityMatrix {dA dB : ℕ}
   rw [hsw]
   exact ⟨reindex_posSemidef e hω.1, by rw [reindex_trace, hω.2]⟩
 
-private lemma cr_ec_swap (ec : EntanglementCostRegularization) {dA dB : ℕ}
+private lemma cr_ec_swap (ec : CostLaws) {dA dB : ℕ}
     {ω : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ} (hω : IsDensityMatrix ω) :
     ec.EC (swapBipartite ω) = ec.EC ω := by
   have hlim1 := ec.hEC_reg (swapBipartite ω) (cr_swapBipartite_isDensityMatrix hω)
@@ -1093,7 +1092,7 @@ private lemma cr_ec_swap (ec : EntanglementCostRegularization) {dA dB : ℕ}
   rw [hfun] at hlim1
   exact tendsto_nhds_unique hlim1 hlim2
 
-private lemma cr_eof_le_dim {dA dB : ℕ} {ω : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
+lemma cr_eof_le_dim {dA dB : ℕ} {ω : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
     (hω : IsDensityMatrix ω) :
     entanglementOfFormation ω ≤ (dA : ℝ) := by
   obtain ⟨k, t, ψ, ht_nn, ht_sum, hψ_u, hdec⟩ := exists_pureDecomp_of_isDensityMatrix hω
@@ -1125,7 +1124,7 @@ private lemma cr_eof_le_dim {dA dB : ℕ} {ω : Matrix (Fin dA × Fin dB) (Fin d
     _ = (∑ j : Fin k, t j) * (dA : ℝ) := by rw [← Finset.sum_mul]
     _ = (dA : ℝ) := by rw [ht_sum, one_mul]
 
-private lemma cr_maxChannelEoF_bddAbove {dA dB dE : ℕ}
+lemma cr_maxChannelEoF_bddAbove {dA dB dE : ℕ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ} (hV : IsCPTP V) :
     BddAbove { u : ℝ | ∃ ψ : Fin dA × Fin dA → ℂ, isUnitVec ψ ∧
       u = entanglementOfFormation (channelWithRef V (pureProj ψ)) } := by
@@ -1133,7 +1132,7 @@ private lemma cr_maxChannelEoF_bddAbove {dA dB dE : ℕ}
   rintro u ⟨ψ, hψ, rfl⟩
   exact cr_eof_le_dim (cr_channelWithRef_isDensityMatrix hV hψ)
 
-private lemma cr_maxChannelEoF_nonempty {dA dB dE : ℕ} (hdA : 0 < dA)
+lemma cr_maxChannelEoF_nonempty {dA dB dE : ℕ} (hdA : 0 < dA)
     (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) :
     { u : ℝ | ∃ ψ : Fin dA × Fin dA → ℂ, isUnitVec ψ ∧
       u = entanglementOfFormation (channelWithRef V (pureProj ψ)) }.Nonempty := by
@@ -1146,7 +1145,7 @@ private lemma cr_maxChannelEoF_nonempty {dA dB dE : ℕ} (hdA : 0 < dA)
     · intro h; exact absurd (Finset.mem_univ _) h
   exact ⟨_, ψ0, hψ0, rfl⟩
 
-private lemma cr_maxChannelEoF_reindex {dA dB dE dA' dB' dE' : ℕ}
+lemma cr_maxChannelEoF_reindex {dA dB dE dA' dB' dE' : ℕ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ}
     {V' : Matrix (Fin dB' × Fin dE') (Fin dA') ℂ}
     (hre : IsStinespringReindex V V') :
@@ -1181,7 +1180,7 @@ private lemma cr_maxChannelEoF_reindex {dA dB dE dA' dB' dE' : ℕ}
       ((eA.prodCongr eA).symm.sum_comp (fun p : Fin dA × Fin dA => ‖ψ p‖ ^ 2)).trans hψ
     exact ⟨ψ', hψ', by rw [hpush ψ, entanglementOfFormation_reindex eB eA]⟩
 
-private def cr_prodRefVec {dA dC : ℕ}
+def cr_prodRefVec {dA dC : ℕ}
     (φ1 : Fin dA × Fin dA → ℂ) (φ2 : Fin dC × Fin dC → ℂ) :
     Fin (dA * dC) × Fin (dA * dC) → ℂ :=
   fun p =>
@@ -1264,12 +1263,12 @@ private lemma cr_channelWithRef_cpTensorFin {dA dB dE dC dD dE' : ℕ}
     simp only [hstep, ← Finset.mul_sum, ← Finset.sum_mul]
   simp only [hinner, ← Finset.mul_sum, ← Finset.sum_mul]
 
-private def cr_powRefVec {dA : ℕ} (ψ : Fin dA × Fin dA → ℂ) :
+def cr_powRefVec {dA : ℕ} (ψ : Fin dA × Fin dA → ℂ) :
     (n : ℕ) → Fin (dA ^ n) × Fin (dA ^ n) → ℂ
   | 0 => fun _ => 1
   | n + 1 => cr_prodRefVec (cr_powRefVec ψ n) ψ
 
-private lemma cr_powRefVec_isUnitVec {dA : ℕ} {ψ : Fin dA × Fin dA → ℂ} (hψ : isUnitVec ψ) (n : ℕ) :
+lemma cr_powRefVec_isUnitVec {dA : ℕ} {ψ : Fin dA × Fin dA → ℂ} (hψ : isUnitVec ψ) (n : ℕ) :
     isUnitVec (cr_powRefVec ψ n) := by
   induction n with
   | zero =>
@@ -1277,7 +1276,7 @@ private lemma cr_powRefVec_isUnitVec {dA : ℕ} {ψ : Fin dA × Fin dA → ℂ} 
         mul_one, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, pow_zero, Nat.cast_one]
   | succ n ih => exact cr_prodRefVec_isUnitVec ih hψ
 
-private lemma cr_channelWithRef_cpTensorPow {dA dB dE : ℕ}
+lemma cr_channelWithRef_cpTensorPow {dA dB dE : ℕ}
     (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) (ψ : Fin dA × Fin dA → ℂ) (n : ℕ) :
     channelWithRef (cpTensorPow V n) (pureProj (cr_powRefVec ψ n)) =
       bipartiteTensorPow (channelWithRef V (pureProj ψ)) n := by
@@ -1296,323 +1295,67 @@ private lemma cr_channelWithRef_cpTensorPow {dA dB dE : ℕ}
 
 end ParallelSimCostHelpers
 
-section Remark72Helpers
+section RoofPowers
 
-private lemma cr_remark72_unconditional :
-    IsCPTP remark72QutritV ∧
-      let φ3 : Fin 3 × Fin 3 → ℂ := fun p =>
-        if p.1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0
-      let choi := channelWithRef remark72QutritV (pureProj φ3)
-      choi.rank = 2 ∧
-      ptraceR choi = ((3 : ℂ)⁻¹) • (1 : Matrix (Fin 3) (Fin 3) ℂ) ∧
-      ptraceL choi = ((3 : ℂ)⁻¹) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-  set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
-  have hζ_star : star ζ = Complex.exp (-(2 * Real.pi * Complex.I / 3)) := by
-    dsimp only [ζ]
-    rw [Complex.star_def, ← Complex.exp_conj]
-    congr 1
-    simp [map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
-    ring
-  have hζ_unit : star ζ * ζ = 1 := by
-    rw [hζ_star, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
-  have hζ_pow_unit : ∀ n : ℕ, star (ζ ^ n) * ζ ^ n = 1 := by
-    intro n
-    rw [star_pow, ← mul_pow, hζ_unit, one_pow]
-  have hζ_cube : ζ ^ 3 = 1 := by
-    dsimp only [ζ]
-    rw [← Complex.exp_nat_mul]
-    have harg : (3 : ℕ) * (2 * Real.pi * Complex.I / 3) = 2 * Real.pi * Complex.I := by
-      push_cast; ring
-    rw [harg, Complex.exp_two_pi_mul_I]
-  have hζ_ne1 : ζ ≠ 1 := by
-    intro h1
-    have him := congrArg Complex.im h1
-    have harg : (2 * Real.pi * Complex.I / 3) = (((2 * Real.pi / 3 : ℝ) : ℂ) * Complex.I) := by
-      push_cast; ring
-    have hζ_im : ζ.im = Real.sin (2 * Real.pi / 3) := by
-      dsimp only [ζ]
-      rw [harg, Complex.exp_ofReal_mul_I_im]
-    rw [hζ_im, Complex.one_im] at him
-    have hsin : Real.sin (2 * Real.pi / 3) = Real.sqrt 3 / 2 := by
-      rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring, Real.sin_pi_sub,
-        Real.sin_pi_div_three]
-    rw [hsin] at him
-    have hpos : (0 : ℝ) < Real.sqrt 3 / 2 := by positivity
-    linarith
-  have hζ_sum : 1 + ζ + ζ ^ 2 = 0 := by
-    have hfac : (ζ - 1) * (1 + ζ + ζ ^ 2) = 0 := by
-      linear_combination hζ_cube
-    exact (mul_eq_zero.mp hfac).resolve_left (sub_ne_zero.mpr hζ_ne1)
-  have hsqrt2 : star (((Real.sqrt 2 : ℝ)⁻¹ : ℂ)) * (((Real.sqrt 2 : ℝ)⁻¹ : ℂ)) = (2 : ℂ)⁻¹ := by
-    rw [Complex.star_def, map_inv₀, Complex.conj_ofReal, ← mul_inv, ← Complex.ofReal_mul,
-      Real.mul_self_sqrt (by norm_num)]
-    push_cast; rfl
-  have hsqrt3 : (((Real.sqrt 3 : ℝ)⁻¹ : ℂ)) * star (((Real.sqrt 3 : ℝ)⁻¹ : ℂ)) = (3 : ℂ)⁻¹ := by
-    rw [Complex.star_def, map_inv₀, Complex.conj_ofReal, ← mul_inv, ← Complex.ofReal_mul,
-      Real.mul_self_sqrt (by norm_num)]
-    push_cast; rfl
-  have hCPTP : IsCPTP remark72QutritV := by
-    ext a1 a2
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply,
-      Fintype.sum_prod_type, remark72QutritV]
-    by_cases ha : a1 = a2
-    · subst ha
-      simp only [↓reduceIte]
-      rw [Finset.sum_eq_single a1]
-      · rw [Fin.sum_univ_two]
-        simp only [Fin.val_zero, Fin.val_one, ↓reduceIte, one_ne_zero, star_mul]
-        change star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) +
-            star (ζ ^ a1.val) * star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) *
-              (((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a1.val) = 1
-        calc star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) +
-              star (ζ ^ a1.val) * star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) *
-                (((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a1.val)
-            = (star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)) +
-              (star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)) *
-                (star (ζ ^ a1.val) * ζ ^ a1.val) := by ring
-          _ = (2 : ℂ)⁻¹ + (2 : ℂ)⁻¹ * 1 := by rw [hsqrt2, hζ_pow_unit]
-          _ = 1 := by norm_num
-      · intro b _ hb; simp [hb]
-      · intro h; exact absurd (Finset.mem_univ a1) h
-    · simp only [ha, ↓reduceIte]
-      refine Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun e _ => ?_
-      by_cases hb1 : b = a1
-      · subst hb1; simp [ha]
-      · simp [hb1]
-  refine ⟨hCPTP, ?_⟩
-  dsimp only
-  let φ3 : Fin 3 × Fin 3 → ℂ := fun p =>
-    if p.1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0
-  let choi := channelWithRef remark72QutritV (pureProj φ3)
-  let v0 : Fin 3 × Fin 3 → ℂ := fun p => if p.1 = p.2 then 1 else 0
-  let v1 : Fin 3 × Fin 3 → ℂ := fun p => if p.1 = p.2 then ζ ^ p.2.val else 0
-  have hchoi_eq : choi = ((6 : ℂ)⁻¹) • (pureProj v0 + pureProj v1) := by
-    ext p q
-    simp only [choi, channelWithRef, pureProj, φ3, remark72QutritV, Matrix.smul_apply,
-      Matrix.add_apply, smul_eq_mul, v0, v1]
-    rw [Fin.sum_univ_two]
-    simp only [Fin.val_zero, Fin.val_one, ↓reduceIte, one_ne_zero]
-    by_cases hp : p.1 = p.2
-    · by_cases hq : q.1 = q.2
-      · simp only [hp, hq, ↓reduceIte]
-        have hsum_e0 : ∑ a1 : Fin 3, ∑ a2 : Fin 3,
-            (if p.2 = a1 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else 0) *
-            ((if a1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0) *
-             star (if a2 = q.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0)) *
-            star (if q.2 = a2 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else 0) = (6 : ℂ)⁻¹ := by
-          rw [Finset.sum_eq_single p.2]
-          · rw [Finset.sum_eq_single q.2]
-            · simp only [↓reduceIte]
-              calc ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) *
-                    (((Real.sqrt 3 : ℝ)⁻¹ : ℂ) * star ((Real.sqrt 3 : ℝ)⁻¹ : ℂ)) *
-                    star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)
-                  = (star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)) *
-                    (((Real.sqrt 3 : ℝ)⁻¹ : ℂ) * star ((Real.sqrt 3 : ℝ)⁻¹ : ℂ)) := by ring
-                _ = (2 : ℂ)⁻¹ * (3 : ℂ)⁻¹ := by rw [hsqrt2, hsqrt3]
-                _ = (6 : ℂ)⁻¹ := by norm_num
-            · intro a2 _ ha2; simp [Ne.symm ha2]
-            · intro h; exact absurd (Finset.mem_univ q.2) h
-          · intro a1 _ ha1; simp [Ne.symm ha1]
-          · intro h; exact absurd (Finset.mem_univ p.2) h
-        have hsum_e1 : ∑ a1 : Fin 3, ∑ a2 : Fin 3,
-            (if p.2 = a1 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a1.val else 0) *
-            ((if a1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0) *
-             star (if a2 = q.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0)) *
-            star (if q.2 = a2 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a2.val else 0) =
-            (6 : ℂ)⁻¹ * (ζ ^ p.2.val * star (ζ ^ q.2.val)) := by
-          rw [Finset.sum_eq_single p.2]
-          · rw [Finset.sum_eq_single q.2]
-            · simp only [↓reduceIte, star_mul]
-              calc ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ p.2.val *
-                    (((Real.sqrt 3 : ℝ)⁻¹ : ℂ) * star ((Real.sqrt 3 : ℝ)⁻¹ : ℂ)) *
-                    (star (ζ ^ q.2.val) * star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ))
-                  = (star ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)) *
-                    (((Real.sqrt 3 : ℝ)⁻¹ : ℂ) * star ((Real.sqrt 3 : ℝ)⁻¹ : ℂ)) *
-                    (ζ ^ p.2.val * star (ζ ^ q.2.val)) := by ring
-                _ = (2 : ℂ)⁻¹ * (3 : ℂ)⁻¹ * (ζ ^ p.2.val * star (ζ ^ q.2.val)) := by
-                    rw [hsqrt2, hsqrt3]
-                _ = (6 : ℂ)⁻¹ * (ζ ^ p.2.val * star (ζ ^ q.2.val)) := by norm_num
-            · intro a2 _ ha2; simp [Ne.symm ha2]
-            · intro h; exact absurd (Finset.mem_univ q.2) h
-          · intro a1 _ ha1; simp [Ne.symm ha1]
-          · intro h; exact absurd (Finset.mem_univ p.2) h
-        change (∑ a1 : Fin 3, ∑ a2 : Fin 3,
-            (if p.2 = a1 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else 0) *
-            ((if a1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0) *
-             star (if a2 = q.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0)) *
-            star (if q.2 = a2 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else 0)) +
-          (∑ a1 : Fin 3, ∑ a2 : Fin 3,
-            (if p.2 = a1 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a1.val else 0) *
-            ((if a1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0) *
-             star (if a2 = q.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0)) *
-            star (if q.2 = a2 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a2.val else 0)) = _
-        rw [hsum_e0, hsum_e1]
-        simp only [mul_one, star_one]
-        ring
-      · simp only [hp, hq, ↓reduceIte]
-        have hzero : ∀ (f : Fin 3 → ℂ),
-            ∑ a1 : Fin 3, ∑ a2 : Fin 3,
-              (if p.2 = a1 then f a1 else 0) *
-              ((if a1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0) *
-               star (if a2 = q.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0)) *
-              star (if q.1 = a2 then f a2 else 0) = 0 := by
-          intro f
-          refine Finset.sum_eq_zero fun a1 _ => Finset.sum_eq_zero fun a2 _ => ?_
-          by_cases h1 : a2 = q.2
-          · subst h1; simp [hq]
-          · simp [h1]
-        rw [hzero (fun _ => ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)),
-            hzero (fun a => ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a.val)]
-        simp
-    · simp only [hp, ↓reduceIte]
-      have hzero : ∀ (f : Fin 3 → ℂ),
-          ∑ a1 : Fin 3, ∑ a2 : Fin 3,
-            (if p.1 = a1 then f a1 else 0) *
-            ((if a1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0) *
-             star (if a2 = q.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0)) *
-            star (if q.1 = a2 then f a2 else 0) = 0 := by
-        intro f
-        refine Finset.sum_eq_zero fun a1 _ => Finset.sum_eq_zero fun a2 _ => ?_
-        by_cases h1 : a1 = p.2
-        · subst h1; simp [hp]
-        · simp [h1]
-      rw [hzero (fun _ => ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)),
-          hzero (fun a => ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a.val)]
-      simp
-  -- Marginals
-  have hptrR : ptraceR choi = ((3 : ℂ)⁻¹) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-    ext b1 b2
-    rw [hchoi_eq]
-    simp only [ptraceR, Matrix.smul_apply, Matrix.add_apply, pureProj, v0, v1, smul_eq_mul,
-      Matrix.one_apply]
-    by_cases hb : b1 = b2
-    · subst hb
-      simp only [↓reduceIte]
-      rw [Finset.sum_eq_single b1]
-      · simp only [↓reduceIte, mul_one, star_one]
-        rw [mul_comm (ζ ^ b1.val), hζ_pow_unit]
-        norm_num
-      · intro a _ ha; simp [Ne.symm ha]
-      · intro h; exact absurd (Finset.mem_univ b1) h
-    · simp only [hb, ↓reduceIte, mul_zero]
-      refine Finset.sum_eq_zero fun a _ => ?_
-      by_cases h1 : b1 = a
-      · subst h1; simp [Ne.symm hb]
-      · simp [h1]
-  have hptrL : ptraceL choi = ((3 : ℂ)⁻¹) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-    ext a1 a2
-    rw [hchoi_eq]
-    simp only [ptraceL, Matrix.smul_apply, Matrix.add_apply, pureProj, v0, v1, smul_eq_mul,
-      Matrix.one_apply]
-    by_cases ha : a1 = a2
-    · subst ha
-      simp only [↓reduceIte]
-      rw [Finset.sum_eq_single a1]
-      · simp only [↓reduceIte, mul_one, star_one]
-        rw [mul_comm (ζ ^ a1.val), hζ_pow_unit]
-        norm_num
-      · intro b _ hb; simp [hb]
-      · intro h; exact absurd (Finset.mem_univ a1) h
-    · simp only [ha, ↓reduceIte, mul_zero]
-      refine Finset.sum_eq_zero fun b _ => ?_
-      by_cases h1 : b = a1
-      · subst h1; simp [ha]
-      · simp [h1]
-  -- Rank = 2
-  have hdot00 : star v0 ⬝ᵥ v0 = 3 := by
-    simp only [dotProduct, Pi.star_apply, v0, Fintype.sum_prod_type]
-    have hrow : ∀ i : Fin 3, ∑ j : Fin 3, star (if i = j then (1 : ℂ) else 0) *
-        (if i = j then 1 else 0) = 1 := by
-      intro i
-      rw [Finset.sum_eq_single i]
-      · simp
-      · intro j _ hj; simp [Ne.symm hj]
-      · intro h; exact absurd (Finset.mem_univ i) h
-    simp only [hrow, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
-    norm_num
-  have hdot11 : star v1 ⬝ᵥ v1 = 3 := by
-    simp only [dotProduct, Pi.star_apply, v1, Fintype.sum_prod_type]
-    have hrow : ∀ i : Fin 3, ∑ j : Fin 3, star (if i = j then ζ ^ j.val else 0) *
-        (if i = j then ζ ^ j.val else 0) = 1 := by
-      intro i
-      rw [Finset.sum_eq_single i]
-      · simp only [↓reduceIte]; exact hζ_pow_unit i.val
-      · intro j _ hj; simp [Ne.symm hj]
-      · intro h; exact absurd (Finset.mem_univ i) h
-    simp only [hrow, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
-    norm_num
-  have hdot01 : star v0 ⬝ᵥ v1 = 0 := by
-    simp only [dotProduct, Pi.star_apply, v0, v1, Fintype.sum_prod_type]
-    have hrow : ∀ i : Fin 3, ∑ j : Fin 3, star (if i = j then (1 : ℂ) else 0) *
-        (if i = j then ζ ^ j.val else 0) = ζ ^ i.val := by
-      intro i
-      rw [Finset.sum_eq_single i]
-      · simp
-      · intro j _ hj; simp [Ne.symm hj]
-      · intro h; exact absurd (Finset.mem_univ i) h
-    simp only [hrow, Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one]
-    exact hζ_sum
-  have hdot10 : star v1 ⬝ᵥ v0 = 0 := by
-    have h : star (star v0 ⬝ᵥ v1) = star v1 ⬝ᵥ v0 := by
-      simp only [dotProduct, Pi.star_apply, star_sum, star_mul', star_star]
-      refine Finset.sum_congr rfl fun p _ => mul_comm _ _
-    rw [← h, hdot01, star_zero]
-  have hmulVec : ∀ x : Fin 3 × Fin 3 → ℂ,
-      choi *ᵥ x = (((6 : ℂ)⁻¹ * (star v0 ⬝ᵥ x)) • v0) + (((6 : ℂ)⁻¹ * (star v1 ⬝ᵥ x)) • v1) := by
-    intro x
-    ext p
-    rw [hchoi_eq]
-    simp only [Matrix.mulVec, dotProduct, Matrix.smul_apply, Matrix.add_apply, pureProj,
-      Pi.add_apply, Pi.smul_apply, Pi.star_apply, smul_eq_mul, Finset.mul_sum, Finset.sum_mul]
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun q _ => by ring
-  have hrange : LinearMap.range choi.mulVecLin = Submodule.span ℂ (Set.range ![v0, v1]) := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      change choi *ᵥ x ∈ _
-      rw [hmulVec x]
-      refine Submodule.add_mem _ (Submodule.smul_mem _ _ ?_) (Submodule.smul_mem _ _ ?_)
-      · exact Submodule.subset_span ⟨0, rfl⟩
-      · exact Submodule.subset_span ⟨1, rfl⟩
-    · rw [Submodule.span_le]
-      rintro _ ⟨i, rfl⟩
-      fin_cases i
-      · refine ⟨(2 : ℂ) • v0, ?_⟩
-        change choi *ᵥ ((2 : ℂ) • v0) = v0
-        rw [hmulVec, dotProduct_smul, dotProduct_smul, hdot00, hdot10]
-        simp only [smul_eq_mul, mul_zero, zero_smul, add_zero]
-        ext p; simp; ring
-      · refine ⟨(2 : ℂ) • v1, ?_⟩
-        change choi *ᵥ ((2 : ℂ) • v1) = v1
-        rw [hmulVec, dotProduct_smul, dotProduct_smul, hdot01, hdot11]
-        simp only [smul_eq_mul, mul_zero, zero_smul, zero_add]
-        ext p; simp; ring
-  have hli : LinearIndependent ℂ (![v0, v1] : Fin 2 → Fin 3 × Fin 3 → ℂ) := by
-    rw [Fintype.linearIndependent_iff]
-    intro g hg i
-    have hsum : g 0 • v0 + g 1 • v1 = 0 := by
-      simpa [Fin.sum_univ_two] using hg
-    fin_cases i
-    · have h0 := congrArg (fun w => star v0 ⬝ᵥ w) hsum
-      simp only [dotProduct_add, dotProduct_smul, dotProduct_zero, hdot00, hdot01,
-        smul_eq_mul, mul_zero, add_zero] at h0
-      exact (mul_eq_zero.mp h0).resolve_right (by norm_num)
-    · have h1 := congrArg (fun w => star v1 ⬝ᵥ w) hsum
-      simp only [dotProduct_add, dotProduct_smul, dotProduct_zero, hdot10, hdot11,
-        smul_eq_mul, mul_zero, zero_add] at h1
-      exact (mul_eq_zero.mp h1).resolve_right (by norm_num)
-  have hrank : choi.rank = 2 := by
-    unfold Matrix.rank
-    rw [hrange, finrank_span_eq_card hli, Fintype.card_fin]
-  exact ⟨hrank, hptrR, hptrL⟩
+/-- `L_r(ρ^{⊗(n+1)}) = L_r(ρ)^{n+1}` for a qubit `A`. -/
+lemma cr_concaveRoofL_pow (hVuong : VuongTwoRowCompression) {dA dB : ℕ}
+    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ} (hdA : dA ≤ 2) (hρ : IsDensityMatrix ρ) :
+    ∀ (r : ℝ), 1 ≤ r → ∀ n : ℕ,
+        concaveRoofL r (bipartiteTensorPow ρ (n + 1)) = (concaveRoofL r ρ) ^ (n + 1) := by
+  intro r hr n
+  induction n with
+  | zero =>
+      change concaveRoofL r (bipartiteTensorPow ρ 1) = concaveRoofL r ρ ^ 1
+      rw [pow_one (concaveRoofL r ρ), cr_bipartiteTensorPow_one_eq_reindex,
+        cr_concaveRoofL_reindex _ _ hr]
+  | succ n ih =>
+      have hcomm : concaveRoofL r (bipartiteTensorPow ρ (n + 2)) =
+          concaveRoofL r (bipartiteTensorFin ρ (bipartiteTensorPow ρ (n + 1))) :=
+        cr_concaveRoofL_bipartiteTensorFin_comm hr ρ (bipartiteTensorPow ρ (n + 1))
+      have hre := cr_concaveRoofL_reindex finProdFinEquiv finProdFinEquiv hr
+        (bipartiteTensor ρ (bipartiteTensorPow ρ (n + 1)))
+      rw [← bipartiteTensorFin_eq_reindex] at hre
+      have hmult : concaveRoofL r (bipartiteTensorFin ρ (bipartiteTensorPow ρ (n + 1))) =
+          concaveRoofL r ρ * concaveRoofL r (bipartiteTensorPow ρ (n + 1)) :=
+        le_antisymm
+          (cr_concaveRoofL_submult hVuong hr hdA hρ (bipartiteTensorPow_isDensityMatrix hρ (n + 1)))
+          (by rw [hre]; exact cr_concaveRoofL_supermult hr hρ (bipartiteTensorPow_isDensityMatrix hρ (n + 1)))
+      rw [hcomm, hmult, ih]
+      ring
 
-end Remark72Helpers
+/-- `L_∞(ρ^{⊗(n+1)}) = L_∞(ρ)^{n+1}` for a qubit `A`. -/
+lemma cr_concaveRoofLInfty_pow (hVuong : VuongTwoRowCompression) {dA dB : ℕ}
+    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ} (hdA : dA ≤ 2) (hρ : IsDensityMatrix ρ) :
+    ∀ n : ℕ,
+        concaveRoofLInfty (bipartiteTensorPow ρ (n + 1)) = (concaveRoofLInfty ρ) ^ (n + 1) := by
+  intro n
+  induction n with
+  | zero =>
+      change concaveRoofLInfty (bipartiteTensorPow ρ 1) = concaveRoofLInfty ρ ^ 1
+      rw [pow_one (concaveRoofLInfty ρ), cr_bipartiteTensorPow_one_eq_reindex,
+        cr_concaveRoofLInfty_reindex]
+  | succ n ih =>
+      have hcomm : concaveRoofLInfty (bipartiteTensorPow ρ (n + 2)) =
+          concaveRoofLInfty (bipartiteTensorFin ρ (bipartiteTensorPow ρ (n + 1))) :=
+        cr_concaveRoofLInfty_bipartiteTensorFin_comm ρ (bipartiteTensorPow ρ (n + 1))
+      have hre := cr_concaveRoofLInfty_reindex finProdFinEquiv finProdFinEquiv
+        (bipartiteTensor ρ (bipartiteTensorPow ρ (n + 1)))
+      rw [← bipartiteTensorFin_eq_reindex] at hre
+      have hmult : concaveRoofLInfty (bipartiteTensorFin ρ (bipartiteTensorPow ρ (n + 1))) =
+          concaveRoofLInfty ρ * concaveRoofLInfty (bipartiteTensorPow ρ (n + 1)) :=
+        le_antisymm
+          (cr_concaveRoofLInfty_submult hVuong hdA hρ (bipartiteTensorPow_isDensityMatrix hρ (n + 1)))
+          (by rw [hre]; exact cr_concaveRoofLInfty_supermult hρ (bipartiteTensorPow_isDensityMatrix hρ (n + 1)))
+      rw [hcomm, hmult, ih]
+      ring
+
+end RoofPowers
 
 /-- **9. Theorems 1.5 and 1.6 (Concave-Roof Multiplicativity, Logarithmic Geometric Measure,
-LOCC Dilution Strong-Converse Exponent, Parallel LOCC Channel Simulation Cost, and Remark 7.2
-Qutrit Boundary, Section 7).** -/
+LOCC Dilution Strong-Converse Exponent, Parallel LOCC Channel Simulation Cost, and Remark A.2
+Qutrit Boundary, Appendix A).** -/
 theorem thm5_thm6_concave_roof_and_sim_cost :
-    (VuongTwoRowCompression →
+    VuongTwoRowCompression →
       -- Theorem 1.5(1)--(2): complete multiplicativity of L_r, F_sep, E_G^{log}, E_G
       (∀ (dA dB dA' dB' : ℕ)
         (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
@@ -1628,35 +1371,26 @@ theorem thm5_thm6_concave_roof_and_sim_cost :
           logGeomEntanglement ρ + logGeomEntanglement σ ∧
         geomEntanglement (bipartiteTensor ρ σ) =
           geomEntanglement ρ + geomEntanglement σ - geomEntanglement ρ * geomEntanglement σ) ∧
-      -- Theorem 1.5(3): exact single-letter LOCC dilution strong-converse exponent via [GA26]
-      (∀ (dil : DilutionExponentInterface) (dA dB : ℕ)
-        (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (R : ℝ),
+      -- Theorem 1.5(3): single-letter form of the formula for the dilution exponent
+      (∀ (dA dB : ℕ) (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
+        (dil : DilutionLaws ρ) (R : ℝ),
         dA ≤ 2 → IsDensityMatrix ρ → 0 ≤ R →
-        dil.Edil ρ R =
+        dil.Edil R =
           sSup { u : ℝ | ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧
             u = (if t = 0 then 0
                  else if t = 1 then - Real.log (concaveRoofLInfty ρ)
                  else - Real.log (concaveRoofL (1 / (1 - t)) ρ)) - t * R } ∧
-        (R < entanglementOfFormation ρ → 0 < dil.Edil ρ R) ∧
-        (entanglementOfFormation ρ ≤ R → dil.Edil ρ R = 0) ∧
-        dil.Edil ρ 0 = logGeomEntanglement ρ) ∧
-      -- Theorem 1.6: exact parallel LOCC channel simulation cost & strong additivity via [BBCW15]
-      (∀ (ps : ParallelSimCostInterface) (dA dB dE dC dD dE' : ℕ)
+        (R < entanglementOfFormation ρ → 0 < dil.Edil R) ∧
+        (entanglementOfFormation ρ ≤ R → dil.Edil R = 0) ∧
+        dil.Edil 0 = logGeomEntanglement ρ) ∧
+      -- Theorem 1.6: exact parallel LOCC channel simulation cost & strong additivity via [BBCW13]
+      (∀ (ps : SimulationLaws) (dA dB dE dC dD dE' : ℕ)
         (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ)
         (W : Matrix (Fin dD × Fin dE') (Fin dC) ℂ),
         IsCPTP V → IsCPTP W → (dA ≤ 2 ∨ dB ≤ 2) → 0 < dA → 0 < dC →
         ps.ECpar V = maxChannelEoF V ∧
-        ps.ECpar (cpTensorFin V W) = ps.ECpar V + ps.ECpar W)) ∧
-    -- Remark 7.2 (unconditional): qutrit Kraus-rank-2 channel whose Choi state has rank 2
-    -- while both marginals are maximally mixed (rank 3)
-    (IsCPTP remark72QutritV ∧
-      let φ3 : Fin 3 × Fin 3 → ℂ := fun p =>
-        if p.1 = p.2 then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) else 0
-      let choi := channelWithRef remark72QutritV (pureProj φ3)
-      choi.rank = 2 ∧
-      ptraceR choi = ((3 : ℂ)⁻¹) • (1 : Matrix (Fin 3) (Fin 3) ℂ) ∧
-      ptraceL choi = ((3 : ℂ)⁻¹) • (1 : Matrix (Fin 3) (Fin 3) ℂ)) := by
-  refine ⟨fun hVuong => ⟨?_, ?_, ?_⟩, cr_remark72_unconditional⟩
+        ps.ECpar (cpTensorFin V W) = ps.ECpar V + ps.ECpar W) := by
+  refine fun hVuong => ⟨?_, ?_, ?_⟩
   · -- Theorem 1.5(1)--(2)
     intro dA dB dA' dB' ρ σ hdA hρ hσ
     have hLr : ∀ r : ℝ, 1 ≤ r →
@@ -1710,57 +1444,15 @@ theorem thm5_thm6_concave_roof_and_sim_cost :
       ring
     exact ⟨hLr, hLinf, hLinf_fin, hFsep, hlogG, hG⟩
   · -- Theorem 1.5(3): LOCC dilution strong-converse exponent
-    intro dil dA dB ρ R hdA hρ hR
-    have hpow_Lr : ∀ (r : ℝ), 1 ≤ r → ∀ n : ℕ,
-        concaveRoofL r (bipartiteTensorPow ρ (n + 1)) = (concaveRoofL r ρ) ^ (n + 1) := by
-      intro r hr n
-      induction n with
-      | zero =>
-          change concaveRoofL r (bipartiteTensorPow ρ 1) = concaveRoofL r ρ ^ 1
-          rw [pow_one (concaveRoofL r ρ), cr_bipartiteTensorPow_one_eq_reindex,
-            cr_concaveRoofL_reindex _ _ hr]
-      | succ n ih =>
-          have hcomm : concaveRoofL r (bipartiteTensorPow ρ (n + 2)) =
-              concaveRoofL r (bipartiteTensorFin ρ (bipartiteTensorPow ρ (n + 1))) :=
-            cr_concaveRoofL_bipartiteTensorFin_comm hr ρ (bipartiteTensorPow ρ (n + 1))
-          have hre := cr_concaveRoofL_reindex finProdFinEquiv finProdFinEquiv hr
-            (bipartiteTensor ρ (bipartiteTensorPow ρ (n + 1)))
-          rw [← bipartiteTensorFin_eq_reindex] at hre
-          have hmult : concaveRoofL r (bipartiteTensorFin ρ (bipartiteTensorPow ρ (n + 1))) =
-              concaveRoofL r ρ * concaveRoofL r (bipartiteTensorPow ρ (n + 1)) :=
-            le_antisymm
-              (cr_concaveRoofL_submult hVuong hr hdA hρ (bipartiteTensorPow_isDensityMatrix hρ (n + 1)))
-              (by rw [hre]; exact cr_concaveRoofL_supermult hr hρ (bipartiteTensorPow_isDensityMatrix hρ (n + 1)))
-          rw [hcomm, hmult, ih]
-          ring
-    have hpow_Linf : ∀ n : ℕ,
-        concaveRoofLInfty (bipartiteTensorPow ρ (n + 1)) = (concaveRoofLInfty ρ) ^ (n + 1) := by
-      intro n
-      induction n with
-      | zero =>
-          change concaveRoofLInfty (bipartiteTensorPow ρ 1) = concaveRoofLInfty ρ ^ 1
-          rw [pow_one (concaveRoofLInfty ρ), cr_bipartiteTensorPow_one_eq_reindex,
-            cr_concaveRoofLInfty_reindex]
-      | succ n ih =>
-          have hcomm : concaveRoofLInfty (bipartiteTensorPow ρ (n + 2)) =
-              concaveRoofLInfty (bipartiteTensorFin ρ (bipartiteTensorPow ρ (n + 1))) :=
-            cr_concaveRoofLInfty_bipartiteTensorFin_comm ρ (bipartiteTensorPow ρ (n + 1))
-          have hre := cr_concaveRoofLInfty_reindex finProdFinEquiv finProdFinEquiv
-            (bipartiteTensor ρ (bipartiteTensorPow ρ (n + 1)))
-          rw [← bipartiteTensorFin_eq_reindex] at hre
-          have hmult : concaveRoofLInfty (bipartiteTensorFin ρ (bipartiteTensorPow ρ (n + 1))) =
-              concaveRoofLInfty ρ * concaveRoofLInfty (bipartiteTensorPow ρ (n + 1)) :=
-            le_antisymm
-              (cr_concaveRoofLInfty_submult hVuong hdA hρ (bipartiteTensorPow_isDensityMatrix hρ (n + 1)))
-              (by rw [hre]; exact cr_concaveRoofLInfty_supermult hρ (bipartiteTensorPow_isDensityMatrix hρ (n + 1)))
-          rw [hcomm, hmult, ih]
-          ring
+    intro dA dB ρ dil R hdA hρ hR
+    have hpow_Lr := cr_concaveRoofL_pow hVuong hdA hρ
+    have hpow_Linf := cr_concaveRoofLInfty_pow hVuong hdA hρ
     have haReg_fin : ∀ t : ℝ, 0 < t → t < 1 →
-        dil.aReg ρ t = - Real.log (concaveRoofL (1 / (1 - t)) ρ) := by
+        dil.aReg t = - Real.log (concaveRoofL (1 / (1 - t)) ρ) := by
       intro t ht0 ht1
       have hr : 1 ≤ 1 / (1 - t) := by
         rw [one_le_div (by linarith)]; linarith
-      have hlim := dil.haReg_finite ρ t hρ ht0 ht1
+      have hlim := dil.haReg_finite t ht0 ht1
       have hconst : (fun n : ℕ =>
           - ((n + 1 : ℝ)⁻¹) * Real.log (concaveRoofL (1 / (1 - t)) (bipartiteTensorPow ρ (n + 1)))) =
           fun _ : ℕ => - Real.log (concaveRoofL (1 / (1 - t)) ρ) := by
@@ -1771,8 +1463,8 @@ theorem thm5_thm6_concave_roof_and_sim_cost :
         field_simp
       rw [hconst] at hlim
       exact tendsto_nhds_unique hlim tendsto_const_nhds
-    have haReg_one : dil.aReg ρ 1 = - Real.log (concaveRoofLInfty ρ) := by
-      have hlim := dil.haReg_one ρ hρ
+    have haReg_one : dil.aReg 1 = - Real.log (concaveRoofLInfty ρ) := by
+      have hlim := dil.haReg_one
       have hconst : (fun n : ℕ =>
           - ((n + 1 : ℝ)⁻¹) * Real.log (concaveRoofLInfty (bipartiteTensorPow ρ (n + 1)))) =
           fun _ : ℕ => - Real.log (concaveRoofLInfty ρ) := by
@@ -1787,20 +1479,20 @@ theorem thm5_thm6_concave_roof_and_sim_cost :
       if t = 0 then 0
       else if t = 1 then - Real.log (concaveRoofLInfty ρ)
       else - Real.log (concaveRoofL (1 / (1 - t)) ρ)
-    have haReg_eq : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → dil.aReg ρ t = f t := by
+    have haReg_eq : ∀ t : ℝ, 0 ≤ t → t ≤ 1 → dil.aReg t = f t := by
       intro t ht0 ht1
       dsimp only [f]
       by_cases h0 : t = 0
-      · subst h0; simp [dil.haReg_zero ρ hρ]
+      · subst h0; simp [dil.haReg_zero]
       · simp only [h0, ↓reduceIte]
         by_cases h1 : t = 1
         · subst h1; simp [haReg_one]
         · simp only [h1, ↓reduceIte]
           exact haReg_fin t (lt_of_le_of_ne ht0 (Ne.symm h0)) (lt_of_le_of_ne ht1 h1)
     have hEdil_eq : ∀ R' : ℝ, 0 ≤ R' →
-        dil.Edil ρ R' = sSup { u : ℝ | ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ u = f t - t * R' } := by
+        dil.Edil R' = sSup { u : ℝ | ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ u = f t - t * R' } := by
       intro R' hR'
-      rw [dil.hEdil_formula ρ R' hρ hR']
+      rw [dil.hEdil_formula R' hR']
       congr 1; ext u
       constructor
       · rintro ⟨t, ht0, ht1, rfl⟩; exact ⟨t, ht0, ht1, by rw [haReg_eq t ht0 ht1]⟩

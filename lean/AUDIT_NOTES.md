@@ -1,55 +1,47 @@
-# Audit Notes & Scope Boundaries
+# Notes on scope
 
-## 1. Statement-Lock Manifest (`lean/FROZEN_STATEMENTS_SHA256SUMS`)
+## Assumptions
 
-Before proof development, the six files defining all concrete objects, typed interfaces, theorem statements, build pins, and comparator configuration were frozen under a single SHA-256 manifest (`lean/FROZEN_STATEMENTS_SHA256SUMS`, manifest SHA-256 `317f1edcd432e25ba400cc23b3137d00ecc23bdb0bfbfa8b59cd6d590df2ee8e`):
+No file declares an axiom. Six results of others are hypotheses of the theorems that use them. They are definitions of type `Prop` in `Core.lean`:
 
-| File | Frozen SHA-256 |
-|---|---|
-| `lean/QubitAdditivity/Core.lean` | `b7723cfffda2d7048f5bcfe08a227ac5da0752dec8111dcbee3f00f8428b119c` |
-| `comparator/Challenge.lean` | `44f05b98baa82c790edbd25ff7c59baa7b62e5d8150cfeafeb84ef0b0b81fd51` |
-| `comparator/comparator.json` | `2fb56cdd4e2ceed71e77c4092177ab95213e6de6f4f04dcdff0e80877ae1e098` |
-| `lean/CLAIM_MAP.tsv` | `b0d91b2500e52550b97ba524706315a26c23c94f10d57bd9d0c1e8068c6c2766` |
-| `lean/lakefile.toml` | `6d88647bc0cfb71b6007a57a2fd8aa9282c339722c36e0ca7b9c9c58703fb818` |
-| `comparator/lakefile.toml` | `1b64e6d3195a6188fa947beb82f64dcb503f463366ab6008a6eb6ac51e4b2390` |
+- `VuongTwoRowCompression` in all compared theorems but `theorem_1_8`. Seven of these theorems have parts without it, which stand before `VuongTwoRowCompression →`: `theorem_1_2`, `theorem_1_3_superadditivity`, `theorem_1_3_capacity`, `theorem_1_5_multiplicativity`, `theorem_1_5_dilution`, `theorem_1_6` and `theorem_1_7_norm_roof`.
+- `BeigiSuperadditivity`, `MosonyiOgawaRadius` and, for the exponent, `StrongConverseExponentTheorem` in `theorem_1_4` only.
+- `DilutionCostTheorem` in the third part of `theorem_1_1` and in `theorem_1_7_cost`.
+- `ParallelCostTheorem` in `theorem_1_6` only.
 
-Verify integrity from the repository root with:
+**Is a step of the paper hidden in a hypothesis?** No. Vuong's inequality is about matrices with two block rows and compares one norm with another. The other five statements are about arbitrary states or channels and are stated as in their sources. The steps from there to a qubit system are proved here, also the reduction to full-rank states σ, formula (6.16), in `FullRank.lean`.
 
-```bash
-sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
-```
+**Results that the paper cites and that are proved here:** the coding theorem of Holevo, Schumacher and Westmoreland for every channel, the semicontinuity of the measure convex roof and the continuity of the norm roof (Shirokov), and the exponent of dilution for a state with a local qubit without the general theorem of Gao and Adesso.
 
-None of these six files were altered during proof development.
+## Codes and protocols
 
----
+- **Codes.** For each message a state of all n inputs, which may be entangled, and one measurement of all n outputs. The error is the mean over equiprobable messages.
+- **Protocols for states.** The classes follow Section 2.2 of arXiv:2401.09554: one-way in both directions, and any finite number of rounds. The source also allows limits of such protocols and says in Lemma 6 that the cost is the same.
+- **Simulations of channels.** They follow Definitions 5, 10 and 11 of arXiv:1108.5357. The number of rounds is any finite one. The source says that its Theorem 12 also holds for one-way protocols.
 
-## 2. Verification Stack
+## Conventions
 
-Every headline declaration is checked through four independent layers:
+- **Dimensions.** In Theorems 1.1 to 1.6 and 1.8 all systems are finite, `Fin d` with its standard basis. States and unit vectors exist only in dimension at least 1. For maps the input dimension is assumed to be positive where a supremum over inputs occurs.
+- **Units.** All logarithms are natural. Sources that count in bits are rescaled.
+- **Entanglement of formation of a channel output.** In `maxChannelEoF` the reference system has the dimension of the input. A larger reference gives the same maximum.
+- **The cases t = 0 and t = 1.** $L_1(\rho)=1$, so the exponent at t = 0 is 0. For t = 1 the order $1/(1-t)$ is ∞, in `roofExponent` and in `dilutionOrder`.
+- **Continuity in Theorem 1.7 (3).** It is stated for sequences of states whose matrix entries converge. Convergence in trace norm implies this.
+- **Measures on pure states.** The paper takes measures on projectors, and `Represents` takes measures on unit vectors ψ. A projector P has the unit vector $Pe_i/\sqrt{P_{ii}}$, where i is the first index with $P_{ii}\ne0$. This is a Borel function of P, so the infima and suprema agree.
 
-1. **Full Lean 4.35.0 compilation:** `lake build QubitAdditivity` with `autoImplicit = false`, `relaxedAutoImplicit = false`, zero errors, zero warnings, and zero `sorry`s in `QubitAdditivity`.
-2. **Axiom audit (`lean/PrintAxioms.lean`):** `lake env lean PrintAxioms.lean` confirms that all 10 headline declarations depend solely on `[propext, Classical.choice, Quot.sound]` (no `sorryAx`, no `Lean.ofReduceBool`, no custom axioms).
-3. **External kernel replay (`leanchecker`):** `lake env leanchecker --verbose QubitAdditivity` independently replays every `.olean` module in `QubitAdditivity` through Lean's standalone kernel verifier (`12/12` modules).
-4. **Lake Comparator (`comparator/comparator.json`):** Stages `Challenge.lean` alongside the compiled `QubitAdditivity` library and verifies that all 10 declarations in `QubitAdditivity` have types **definitionally equal** to the frozen statements in `Challenge.lean`, contain zero `sorry`, and use only permitted standard axioms. See `comparator/README.md` for exact commands.
+## Printed remarks
 
-Exact recorded outputs of all four layers are kept in `lean/AUDIT.md`.
+- **Theorem 1.2.** The norms $\nu_r$ are defined with pure inputs. The first part of the theorem says that the supremum over all input states is the same.
+- **Theorem 1.8.** Kraus rank 3 is stated as: every Stinespring operator of the channel has an environment of dimension at least 3. The operator `wernerHolevoV` has dimension 3. The number $r_0\approx4.78$ and the exact two-copy norm in the captions of Figures 1 and 4 are not stated.
+- **Maxima.** $L_r$, $F_{\mathrm{sep}}$ and $\max_\psi E_F$ are defined as suprema. Theorems 1.5 and 1.6 say that they are attained.
+## Default values
 
----
+Lean gives a value to every expression, for example 0 to $x/0$ and to the supremum of the empty set. The statements avoid these cases:
 
-## 3. Explicit Scope Boundaries (Paper Remark 1.9)
+- **Limits.** Every limit in a compared theorem is stated with `Tendsto`, so it exists.
+- **Suprema and infima of real numbers.** The sets are not empty and bounded: decompositions of a state exist, inputs exist in positive dimension, and the budgets E and E' are at least the least eigenvalues. For the achievable rates this is part of the theorems (`IsLUB`).
+- **Values in [0, ∞].** The costs, the roofs on separable spaces and the diamond norm have values in $[0,\infty]$, so an infimum over the empty set is ∞.
+- **Logarithms.** They are taken of positive numbers: norms of states, fidelities, success probabilities, and norms of filtered outputs.
+- **Quotients.** $1/(1-t)$ occurs for t < 1 only, $(\alpha-1)/\alpha$ and $1/(1-r)$ for α > 1 and r > 1. The first terms of sequences that are divided by n do not change a limit.
+- **Eigenvalues.** `hermEigenvalues` is 0 for a matrix that is not Hermitian. It is applied to Hermitian matrices only.
 
-Consistent with Remark 1.9 of *One Qubit Breaks the Infinite-Copy Bottleneck in Quantum Information*, the formalization makes the following scope boundaries explicit:
-
-1. **Attribution to Vuong `[Vuo26]` and two-qubit precedents (`[DSYAW26]`, `[Fan26b]`, `[Wu26]`, `[Fan26a]`):**
-   `VuongTwoRowCompression` captures the upper branch (`p = 2r ≥ 2`, `1 ≤ r ≤ ∞`) of Vuong's two-row Schatten norm compression theorem (`[Vuo26, Thm. 1.1, (1.2), §9.8]`). The formalization verifies the full deduction from `VuongTwoRowCompression` via the singular-marginal Fuchs–Caves basis (Lemma 3.2), matched polar-unitary purifier ensemble (Lemma 3.3), weighted branch-entropy derivative at `p = 2` (Section 4), and all-order non-TP CP bounds (Section 5).
-2. **No Wootters-type formula, unassisted classical capacity only, and parallel vs. adaptive simulation:**
-   - Theorem 1.1 establishes `E_C = E_F` for `dim A ≤ 2` without asserting a closed-form analytic concurrence formula in dimension `2 × d` (`d ≥ 3`).
-   - Theorems 1.3–1.4 address **unassisted** classical capacity (no claim for entanglement-assisted, quantum, or feedback-assisted capacities).
-   - Theorem 1.6 addresses **parallel** LOCC channel simulation cost (`[BBCW13]`) strictly for channels with qubit input (`dA ≤ 2`) or qubit output (`dB ≤ 2`), not adaptive sequential simulation. As unconditionally witnessed by `remark72QutritV` (Remark 7.2), Kraus rank `≤ 2` alone does not constrain either local dimension in the reference-versus-output cut (`choi.rank = 2` with both marginals `(1/3) I_3` of rank `3`).
-3. **No energy-constrained strong converse, conditional Rényi roof `L_r` vs. convex roof of Rényi entropy, and no `r = 1` implication in Theorem 1.8:**
-   - Theorem 1.3(3) proves the energy-constrained classical capacity formula `C(N; H, E) = χ(N; H, E)` without claiming an energy-constrained strong converse.
-   - Theorem 1.5 proves multiplicativity of the concave-roof Schatten functional `L_r` (`[GA26]`) and additivity of `E_G^{log} = -log L_∞`, not strong superadditivity of the ordinary convex roof of Rényi entropy for `r > 1` or of the convex roof of `-log ‖ψ_A‖_∞`.
-   - Theorem 1.8 (`thm8_werner_holevo_sharpness`) proves strict non-multiplicativity in dimension `3` for all `5 ≤ r ≤ ∞` (certifying sharpness of dimension `2` for uniform all-order `1 ≤ r ≤ ∞` multiplicativity); it makes no claim at the von Neumann order `r = 1`.
-4. **Operational interfaces and separable Hilbert-space abstraction:**
-   - As detailed in `lean/WHAT_TO_READ.md` §4, the five finite-dimensional operational structures (`EntanglementCostRegularization`, `HolevoCodingInterface`, `SandwichedRenyiInterface`, `DilutionExponentInterface`, `ParallelSimCostInterface`) represent cited external coding/regularization theorems (`[HHT01]`, `[Hol98]`, `[Bei13]`, `[MO17]`, `[CT26]`, `[GA26]`, `[BBCW13]`) rather than proofs from scratch.
-   - `SeparableHilbertSystem` (Theorem 1.7) is one abstract record packaging the finite-rank truncation inequalities, truncation-sequence convergence/semicontinuity, binary-simplex Jensen/derivative bounds, and `[Shi10]`/`[YKHL25]`/`[GA26]` inputs, paired with an explicit `Nonempty SeparableHilbertSystem` consistency witness; full trace-norm continuity and concrete infinite-dimensional trace-class operator spaces are explicitly outside this result.
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.

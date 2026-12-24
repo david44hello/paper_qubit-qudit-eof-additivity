@@ -1,12 +1,12 @@
 /- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
 module
 
-public import QubitAdditivity.Core
+public import QubitAdditivity.LimitFormulas
 
 /-!
-# Dimension-Three Sharpness via Werner--Holevo Channel and Antisymmetric State (Theorem 1.8, Section 9)
+# Dimension-Three Sharpness via Werner--Holevo Channel and Antisymmetric State (Theorem 1.8, Appendix C)
 
-Unconditional finite-dimensional matrix proof of `thm8_werner_holevo_sharpness`:
+Finite-dimensional matrix proof of `thm8_werner_holevo_sharpness`:
 - `wernerHolevoV` is CPTP and realizes `wernerHolevoChannel X = (1/2) ((Tr X) I_3 - X^T)`;
 - `antisymmetricState = (1/3) V V*` is a density matrix;
 - Every pure input to `W_3` and every pure branch in the support of `ρ_as` has output spectrum
@@ -815,7 +815,7 @@ private lemma zeta3_sum_zero : 1 + zeta3 + zeta3 ^ 2 = 0 := by
     linarith
   exact (mul_eq_zero.1 h1).resolve_left (sub_ne_zero.2 hne)
 
-/-- Weyl-shifted maximally entangled basis `φ_{ab}` on `Fin 9` (Section 9.2, Eq. (9.6)). -/
+/-- Weyl-shifted maximally entangled basis `φ_{ab}` on `Fin 9` (Appendix C.2, Eq. (C.6)). -/
 private noncomputable def weylBell (a b : Fin 3) : Fin 9 → ℂ := fun k =>
   let p := e33.symm k
   if p.2 = p.1 + a then ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) * zeta3 ^ (b.val * p.1.val) else 0
@@ -1560,8 +1560,8 @@ private lemma rpow_sharp_comparison (r : ℝ) (hr : 5 ≤ r) :
     norm_num
   exact (pow_lt_pow_iff_left₀ (Real.rpow_nonneg (by norm_num) _) (by norm_num) (by norm_num : 5 ≠ 0)).1 hpow5
 
-/-- **4. Unconditional Theorem 1.8 (Sharpness of Dimension 2 via 3×3 Werner--Holevo Channel `W_3`
-and Antisymmetric State `ρ_as`, Section 9).** -/
+/-- **4. Theorem 1.8 (Sharpness of Dimension 2 via 3×3 Werner--Holevo Channel `W_3`
+and Antisymmetric State `ρ_as`, Appendix C).** -/
 theorem thm8_werner_holevo_sharpness :
     IsCPTP wernerHolevoV ∧
     (∀ X : Matrix (Fin 3) (Fin 3) ℂ, cpApply wernerHolevoV X = wernerHolevoChannel X) ∧

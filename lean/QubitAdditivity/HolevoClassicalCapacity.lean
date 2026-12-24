@@ -3,6 +3,7 @@ module
 
 public import Mathlib
 public import QubitAdditivity.Core
+public import QubitAdditivity.Auxiliary
 public import QubitAdditivity.TwoRowAnalysis
 public import QubitAdditivity.Matching
 public import QubitAdditivity.EntanglementOfFormation
@@ -16,10 +17,10 @@ Proves:
 - Concavity and boundedness of fixed-barycenter Holevo information `χ(V, ρ)`;
 - Lemma 6.1 & Theorem 1.3(1): Stinespring identification `Shat_V(ρ) = E_F(V ρ V*)`, pointwise
   superadditivity of `Shat`, and fixed-barycenter Holevo subadditivity;
-- Theorem 1.3(2): unconstrained Holevo strong additivity `χ(V ⊗ W) = χ(V) + χ(W)` and single-letter
-  operational classical capacity `C(V) = χ(V)`, `C(V ⊗ W) = χ(V) + C(W)` via `HolevoCodingInterface`;
-- Theorem 1.3(3): energy-constrained Holevo budget splitting (Eq. (1.8)) and single-letter
-  operational constrained classical capacity `C(V; H, E) = χ(V; H, E)` (Eq. (1.9)).
+- Theorem 1.3(2): unconstrained Holevo strong additivity `χ(V ⊗ W) = χ(V) + χ(W)` and
+  `C(V) = χ(V)`, `C(V ⊗ W) = χ(V) + C(W)` for the regularized formula `C`, from its laws;
+- Theorem 1.3(3): energy-constrained Holevo budget splitting (Eq. (1.8)). The tensor powers
+  are in `EnergyConstrained.lean`.
 -/
 
 @[expose] public section
@@ -667,7 +668,7 @@ private lemma outputEntropyRoof_cpTensor_eq_eof {dA dB dE dA' dB' dE' : ℕ}
   rw [hL, hR, entanglementOfFormation_reindex eOut eEnv] at h1
   exact h1
 
-private lemma holevoAt_subadd (hVuong : VuongTwoRowCompression)
+lemma holevoAt_subadd (hVuong : VuongTwoRowCompression)
     {dA dB dE dA' dB' dE' : ℕ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ}
     {W : Matrix (Fin dB' × Fin dE') (Fin dA') ℂ}
@@ -711,7 +712,7 @@ private lemma holevoAt_subadd (hVuong : VuongTwoRowCompression)
   unfold holevoAt
   linarith
 
-private lemma holevoAt_kronecker {dA dB dE dA' dB' dE' : ℕ}
+lemma holevoAt_kronecker {dA dB dE dA' dB' dE' : ℕ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ}
     {W : Matrix (Fin dB' × Fin dE') (Fin dA') ℂ}
     (hV : IsCPTP V) (hW : IsCPTP W)
@@ -744,7 +745,7 @@ private lemma holevoAt_kronecker {dA dB dE dA' dB' dE' : ℕ}
   unfold holevoAt
   linarith
 
-private lemma holevoAt_reindex {α β γ α' β' γ' : Type*}
+lemma holevoAt_reindex {α β γ α' β' γ' : Type*}
     [Fintype α] [Fintype β] [Fintype γ] [Fintype α'] [Fintype β'] [Fintype γ']
     [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     [DecidableEq α'] [DecidableEq β'] [DecidableEq γ']
@@ -813,7 +814,7 @@ private lemma holevoAt_reindex {α β γ α' β' γ' : Type*}
   unfold holevoAt
   rw [hvn, hroof]
 
-private lemma holevoCap_reindex {α β γ α' β' γ' : Type*}
+lemma holevoCap_reindex {α β γ α' β' γ' : Type*}
     [Fintype α] [Fintype β] [Fintype γ] [Fintype α'] [Fintype β'] [Fintype γ']
     [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     [DecidableEq α'] [DecidableEq β'] [DecidableEq γ']
@@ -833,7 +834,7 @@ private lemma holevoCap_reindex {α β γ α' β' γ' : Type*}
     refine ⟨Matrix.reindex eIn eIn ρ, reindex_isDensityMatrix eIn hρ, ?_⟩
     exact (holevoAt_reindex eIn eOut eEnv V ρ hρ.1).symm
 
-private lemma holevoCap_cpTensorFin_eq {dA dB dE dA' dB' dE' : ℕ}
+lemma holevoCap_cpTensorFin_eq {dA dB dE dA' dB' dE' : ℕ}
     (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ)
     (W : Matrix (Fin dB' × Fin dE') (Fin dA') ℂ) :
     holevoCap (cpTensorFin V W) = holevoCap (cpTensor V W) := by
@@ -844,7 +845,7 @@ private lemma holevoCap_cpTensorFin_eq {dA dB dE dA' dB' dE' : ℕ}
   rw [heq]
   exact holevoCap_reindex finProdFinEquiv finProdFinEquiv finProdFinEquiv (cpTensor V W)
 
-private lemma exists_densityMatrix_fin {d : ℕ} (hd : 0 < d) :
+lemma exists_densityMatrix_fin {d : ℕ} (hd : 0 < d) :
     ∃ ρ : Matrix (Fin d) (Fin d) ℂ, IsDensityMatrix ρ := by
   let ψ : Fin d → ℂ := Pi.single ⟨0, hd⟩ 1
   have hψ : isUnitVec ψ := by
@@ -855,7 +856,7 @@ private lemma exists_densityMatrix_fin {d : ℕ} (hd : 0 < d) :
     · intro h; exact absurd (Finset.mem_univ _) h
   exact ⟨pureProj ψ, pureProj_isDensityMatrix hψ⟩
 
-private lemma holevoCap_cpTensor_eq (hVuong : VuongTwoRowCompression)
+lemma holevoCap_cpTensor_eq (hVuong : VuongTwoRowCompression)
     {dA dB dE dA' dB' dE' : ℕ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ}
     {W : Matrix (Fin dB' × Fin dE') (Fin dA') ℂ}
@@ -1089,7 +1090,7 @@ private lemma holevoCap_pow_peel (hVuong : VuongTwoRowCompression)
     push_cast
     ring
 
-private lemma minEig_attained {dA : ℕ} {H : Matrix (Fin dA) (Fin dA) ℂ}
+lemma minEig_attained {dA : ℕ} {H : Matrix (Fin dA) (Fin dA) ℂ}
     (hH : H.IsHermitian) (hdA : 0 < dA) :
     ∃ ρ0 : Matrix (Fin dA) (Fin dA) ℂ, IsDensityMatrix ρ0 ∧ (H * ρ0).trace.re = minEig H := by
   have hne : (Set.range (hermEigenvalues H)).Nonempty :=
@@ -1172,7 +1173,7 @@ private lemma minEig_le_trace_re {dA : ℕ} {H : Matrix (Fin dA) (Fin dA) ℂ}
           simpa [RCLike.re_to_complex] using hρ.1.re_dotProduct_nonneg _
         exact mul_le_mul_of_nonneg_right (csInf_le hbdd ⟨i, rfl⟩) hqnn
 
-private lemma trace_re_additiveHam {dA dA' : ℕ}
+lemma trace_re_additiveHam {dA dA' : ℕ}
     (H : Matrix (Fin dA) (Fin dA) ℂ) (H' : Matrix (Fin dA') (Fin dA') ℂ)
     (ρ : Matrix (Fin dA × Fin dA') (Fin dA × Fin dA') ℂ) :
     (additiveHam H H' * ρ).trace.re = (H * ptraceR ρ).trace.re + (H' * ptraceL ρ).trace.re := by
@@ -1206,7 +1207,7 @@ private lemma trace_re_additiveHam {dA dA' : ℕ}
       · intro h; exact absurd (Finset.mem_univ _) h
   rw [hC, Complex.add_re]
 
-private lemma trace_re_additiveHam_kronecker {dA dA' : ℕ}
+lemma trace_re_additiveHam_kronecker {dA dA' : ℕ}
     (H : Matrix (Fin dA) (Fin dA) ℂ) (H' : Matrix (Fin dA') (Fin dA') ℂ)
     {ρ1 : Matrix (Fin dA) (Fin dA) ℂ} {ρ2 : Matrix (Fin dA') (Fin dA') ℂ}
     (hρ1tr : ρ1.trace = 1) (hρ2tr : ρ2.trace = 1) :
@@ -1225,7 +1226,7 @@ private lemma trace_re_additiveHam_kronecker {dA dA' : ℕ}
     rw [hρ1tr, one_mul]
   rw [hpR, hpL]
 
-private lemma holevoAt_pow_avg_exists (hVuong : VuongTwoRowCompression)
+lemma holevoAt_pow_avg_exists (hVuong : VuongTwoRowCompression)
     {dA dB dE : ℕ} {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ}
     (hV : IsCPTP V) (hdim : dB ≤ 2 ∨ dE ≤ 2)
     (H : Matrix (Fin dA) (Fin dA) ℂ) :
@@ -1383,7 +1384,7 @@ private lemma holevoAt_pow_avg_exists (hVuong : VuongTwoRowCompression)
 /-- **7. Theorem 1.3 (Pointwise Output-Entropy Superadditivity, Strong Holevo Additivity, and
 Unconstrained / Energy-Constrained Classical Capacity, Section 6.1).**
 Lemma 6.1 and Holevo additivity/budget-splitting depend solely on `VuongTwoRowCompression`;
-operational capacities combine them with `[Hol98]` (`HolevoCodingInterface`). -/
+the last part uses the laws of the regularized capacity. -/
 theorem thm3_holevo_and_classical_capacity :
     VuongTwoRowCompression →
       -- Lemma 6.1 + Theorem 1.3(1): Stinespring identification and pointwise superadditivity
@@ -1412,13 +1413,10 @@ theorem thm3_holevo_and_classical_capacity :
             sSup { u : ℝ | ∃ E1 E2 : ℝ,
               minEig H ≤ E1 ∧ minEig H' ≤ E2 ∧ E1 + E2 ≤ E + E' ∧
               u = holevoCapConstrained V H E1 + holevoCapConstrained W H' E2 }) ∧
-        -- Operational unconstrained & energy-constrained capacities via [Hol98]
-        (∀ (hc : HolevoCodingInterface),
+        -- Regularized capacity
+        (∀ (hc : CapacityLaws),
           hc.C V = holevoCap V ∧
-          hc.C (cpTensorFin V W) = holevoCap V + hc.C W ∧
-          (∀ (H : Matrix (Fin dA) (Fin dA) ℂ) (E : ℝ),
-            H.IsHermitian → minEig H ≤ E →
-            hc.CE V H E = holevoCapConstrained V H E))) := by
+          hc.C (cpTensorFin V W) = holevoCap V + hc.C W)) := by
   intro hVuong
   refine ⟨fun _ _ _ V ρ hV hρ => outputEntropyRoof_eq_eof_stinespring V ρ hV hρ, ?_⟩
   intro dA dB dE dA' dB' dE' V W hV hW hdim hdA hdA'
@@ -1517,9 +1515,9 @@ theorem thm3_holevo_and_classical_capacity :
       have hge := holevoAt_kronecker hV hW hρ1 hρ2
       dsimp only [ε] at hv1 hv2
       linarith
-  · -- Operational unconstrained & energy-constrained capacities via [Hol98]
+  · -- Regularized capacity
     intro hc
-    refine ⟨?_, ?_, ?_⟩
+    refine ⟨?_, ?_⟩
     · have hpow_eq : ∀ n : ℕ,
           holevoCap (cpTensorPow V (n + 1)) = ((n + 1 : ℕ) : ℝ) * holevoCap V := by
         intro n
@@ -1564,82 +1562,6 @@ theorem thm3_holevo_and_classical_capacity :
         push_cast; field_simp [hne]
       exact tendsto_nhds_unique
         (hc.hC_reg (cpTensorFin V W) (cpTensorFin_isCPTP hV hW) (Nat.mul_pos hdA hdA')) hlim_sum
-    · intro H E hH hE
-      apply le_antisymm
-      · -- Weak converse via holevoAt_pow_avg_exists
-        refine hc.hCE_converse V H E (holevoCapConstrained V H E) hV hdA hH hE ?_
-        intro n ρ hρ hEρ
-        obtain ⟨ρbar, hρbar_dm, hEbar, hHbar⟩ := holevoAt_pow_avg_exists hVuong hV hdim H n ρ hρ
-        have hEbar_le : (H * ρbar).trace.re ≤ E := by
-          rw [hEbar]
-          have hpos : (0 : ℝ) < (n + 1 : ℝ) := by positivity
-          calc ((n + 1 : ℝ)⁻¹) * (additiveHamPow H (n + 1) * ρ).trace.re
-              ≤ ((n + 1 : ℝ)⁻¹) * ((n + 1 : ℝ) * E) :=
-                mul_le_mul_of_nonneg_left hEρ (by positivity)
-            _ = E := by field_simp [ne_of_gt hpos]
-        have hcap_ge : holevoAt V ρbar ≤ holevoCapConstrained V H E :=
-          le_csSup (holevoCapConstrained_bddAbove hV H E) ⟨ρbar, hρbar_dm, hEbar_le, rfl⟩
-        calc holevoAt (cpTensorPow V (n + 1)) ρ
-            ≤ (n + 1 : ℝ) * holevoAt V ρbar := hHbar
-          _ ≤ (n + 1 : ℝ) * holevoCapConstrained V H E :=
-              mul_le_mul_of_nonneg_left hcap_ge (by positivity)
-      · -- Achievability: boundary E = minEig H vs interior minEig H < E via ρ_t = (1-t)ρ + t ρ0
-        rcases eq_or_lt_of_le hE with hEq | hLt
-        · rw [← hEq]
-          exact hc.hCE_achiev_min V H hV hdA hH
-        · obtain ⟨ρ0, hρ0_dm, hρ0_E⟩ := minEig_attained hH hdA
-          have hne : { u : ℝ | ∃ ρ : Matrix (Fin dA) (Fin dA) ℂ,
-              IsDensityMatrix ρ ∧ (H * ρ).trace.re ≤ E ∧ u = holevoAt V ρ }.Nonempty :=
-            ⟨_, ρ0, hρ0_dm, by linarith, rfl⟩
-          refine csSup_le hne ?_
-          rintro u ⟨ρ, hρ, hEρ, rfl⟩
-          have hline : ∀ t : ℝ, 0 < t → t < 1 →
-              (1 - t) * holevoAt V ρ + t * holevoAt V ρ0 ≤ hc.CE V H E := by
-            intro t ht0 ht1
-            let ρt : Matrix (Fin dA) (Fin dA) ℂ := ((1 - t : ℝ) : ℂ) • ρ + (t : ℂ) • ρ0
-            have hρt_dm : IsDensityMatrix ρt := by
-              refine ⟨(hρ.1.smul (Complex.le_def.mpr ⟨by simpa using sub_nonneg.mpr (le_of_lt ht1), by simp⟩)).add
-                  (hρ0_dm.1.smul (Complex.le_def.mpr ⟨by simpa using le_of_lt ht0, by simp⟩)), ?_⟩
-              rw [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, hρ.2, hρ0_dm.2]
-              simp only [smul_eq_mul, mul_one, ← Complex.ofReal_add]
-              norm_num
-            set δ := t * (E - minEig H)
-            have hδ_pos : 0 < δ := mul_pos ht0 (sub_pos.mpr hLt)
-            have hδ_le : minEig H ≤ E - δ := by
-              dsimp only [δ]
-              nlinarith
-            have hEρt : (H * ρt).trace.re ≤ E - δ := by
-              have htr : (H * ρt).trace.re = (1 - t) * (H * ρ).trace.re + t * (H * ρ0).trace.re := by
-                simp only [ρt, Matrix.mul_add, Matrix.mul_smul, Matrix.trace_add, Matrix.trace_smul,
-                  smul_eq_mul, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-                  zero_mul, sub_zero]
-              rw [htr, hρ0_E]
-              dsimp only [δ]
-              nlinarith
-            have hconc := holevoAt_concave_two hV hρ hρ0_dm (w := 1 - t) (by linarith) (by linarith)
-            have h1m : 1 - (1 - t) = t := by ring
-            rw [h1m] at hconc
-            have hcap_le : holevoAt V ρt ≤ holevoCapConstrained V H (E - δ) :=
-              le_csSup (holevoCapConstrained_bddAbove hV H (E - δ)) ⟨ρt, hρt_dm, hEρt, rfl⟩
-            have hslack := hc.hCE_achiev_slack V H E δ hV hdA hH hδ_pos hδ_le
-            exact le_trans hconc (le_trans hcap_le hslack)
-          by_contra hgt
-          push Not at hgt
-          have hlim : Tendsto (fun t : ℝ => (1 - t) * holevoAt V ρ + t * holevoAt V ρ0)
-              (nhdsWithin 0 (Set.Ioi 0)) (nhds (holevoAt V ρ)) := by
-            have h : Tendsto (fun t : ℝ => (1 - t) * holevoAt V ρ + t * holevoAt V ρ0)
-                (nhdsWithin 0 (Set.Ioi 0))
-                (nhds ((1 - 0) * holevoAt V ρ + 0 * holevoAt V ρ0)) :=
-              ((tendsto_nhdsWithin_of_tendsto_nhds
-                (tendsto_const_nhds.sub tendsto_id)).mul_const _).add
-                ((tendsto_nhdsWithin_of_tendsto_nhds tendsto_id).mul_const _)
-            simpa using h
-          have hle : holevoAt V ρ ≤ hc.CE V H E := by
-            refine le_of_tendsto hlim ?_
-            filter_upwards [self_mem_nhdsWithin,
-              nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))] with t ht0 ht1
-            exact hline t ht0 ht1
-          linarith
 
 end Theorem13Proof
 

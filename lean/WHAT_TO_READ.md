@@ -1,92 +1,105 @@
-# What to Read — Guide to `QubitAdditivity`
+# What to read
 
-This document is a concise reader's guide to the Lean 4 formalization of the 10 statement-locked headline declarations from Dave Goel, *One Qubit Breaks the Infinite-Copy Bottleneck in Quantum Information* (December 14, 2026).
+This guide explains what the Lean files prove about *One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities* and where to look.
 
----
+## The short version
 
-## 1. Where to Start
+1. All definitions of the compared theorems and all cited results that they assume are in `QubitAdditivity/Core.lean`.
+2. `RegistryChallenge.lean` has the same definitions and the thirteen compared theorems with open proofs.
+3. `QubitAdditivity/MainTheorems.lean` has these theorems with their proofs. The other files of the library have the steps.
 
-1. **`lean/QubitAdditivity/Core.lean`** — Read this first. Every finite-dimensional mathematical object used in the 10 headline theorem statements is defined concretely here over complex matrices (`Matrix (Fin d) (Fin d) ℂ`), together with the single external matrix-analytic hypothesis `VuongTwoRowCompression`, **five operational records** (`EntanglementCostRegularization`, `HolevoCodingInterface`, `SandwichedRenyiInterface`, `DilutionExponentInterface`, `ParallelSimCostInterface`), and **one abstract record** (`SeparableHilbertSystem`).
-2. **`comparator/Challenge.lean`** — Contains the exact, self-contained statements of all 10 headline declarations in one file (with 10 intentional `sorry` bodies, verified definitionally equal to the zero-`sorry` proofs in `QubitAdditivity` by Lake Comparator).
-3. **`lean/CLAIM_MAP.tsv`** — Maps each targeted section, lemma, proposition, remark, and theorem of the paper to its Lean declaration and module.
+To trust the result, read `RegistryChallenge.lean`. Lean checks the rest.
 
----
+## The definitions
 
-## 2. Concrete Finite-Dimensional Definitions (`Core.lean`)
+**Finite dimension**
 
-All finite-dimensional theorems are stated directly over concrete matrices without abstracting away the linear algebra:
+- **States.** `IsDensityMatrix ρ` says that ρ is positive semidefinite with trace 1. `ptraceR` and `ptraceL` are the partial traces over the right and the left factor. `marginalAB` and `marginalA'B'` are the two marginals of a state on $AA':BB'$, and `bipartiteTensor ρ σ` is $\rho\otimes\sigma$ across this cut.
+- **Norms and entropies.** `schattenNorm r` and `schattenInftyNorm` are the Schatten norms, `vnEntropy` is the von Neumann entropy, and `renyiEntropy r` and `minRenyiEntropy` are the Rényi entropies.
+- **Maps.** A completely positive map is given by a matrix `V` from A to $B\otimes E$ as $X\mapsto\mathrm{Tr}_E(VXV^*)$, `cpApply V X`. It is a channel if `IsCPTP V`, that is $V^*V=1$. `complementary V` exchanges output and environment. `cpTensor` is the product of two maps, `cpTensorFin` the same with numbered indices, and `cpTensorPow V n` the product of n copies.
+- **Roofs.** `entanglementOfFormation` is $E_F$, the infimum over pure-state decompositions. `concaveRoofL r` and `concaveRoofLInfty` are $L_r$ and $L_\infty$. `sepFidelity` is $F_{\mathrm{sep}}$. `outputEntropyRoof V` is $\widehat S_{\mathcal N}$, and `holevoAt`, `holevoCap` and `holevoCapConstrained` are $\chi(\mathcal N,\rho)$, $\chi(\mathcal N)$ and $\chi(\mathcal N;H,E)$.
+- **Output norms.** `nuR r` and `nuInfty` are $\nu_r$ and $\nu_\infty$, the suprema over pure inputs. Theorem 1.2 says that the suprema over all input states are the same.
+- **Sandwiched quantities.** `sandwichedHolevo α` is $\chi^*_\alpha$, formula (6.13) of the paper: a supremum over finite ensembles of input states with positive weights, of an infimum over states σ. `sandwichedRadius α` is the radius in (6.15). A divergence is ∞ if the support of the first state is not in the support of σ (`SupportLe`), so these σ are left out of the infimum.
 
-- **States & tensor operations:** `pureProj`, `isUnitVec`, `IsDensityMatrix` (`ρ.PosSemidef ∧ ρ.trace = 1`), `ptraceR`, `ptraceL`, `swapBipartite`, `marginalAB`, `marginalA'B'`, `bipartiteTensor`, `bipartiteTensorFin`, `bipartiteTensorPow`.
-- **Spectral calculus & Schatten norms:** `hermEigenvalues` (via Mathlib's `Matrix.IsHermitian.eigenvalues`), functional-calculus powers `psdPower s A` (supported strictly on `supp(A)` so `0^s = 0` for `s ≤ 0`), `schattenNorm p X` (`1 ≤ p < ∞`, defined via singular values `√λ_i(Xᴴ X)`), `schattenInftyNorm X` (`sup_i √λ_i(Xᴴ X)`).
-- **Entropies & entanglement measures:** `vnEntropy` (`S(ρ) = -∑ λ_i log λ_i`, in nats), `renyiEntropy r ρ`, `minRenyiEntropy ρ` (`S_∞(ρ) = -log ‖ρ‖_∞`), `entanglementOfFormation` (`E_F(ρ)`, infimum over finite pure-state decompositions `IsPureDecomp`), `concaveRoofL r ρ` and `concaveRoofLInfty ρ` (`L_r(ρ)` for `1 ≤ r ≤ ∞`), `IsSeparable`, `uhlmannSqFidelity` (`‖√ρ √τ‖_1²`), `sepFidelity` (`F_sep(ρ)`), `logGeomEntanglement` (`E_G^{log}(ρ) = -log F_sep(ρ)`), `geomEntanglement` (`E_G(ρ) = 1 - F_sep(ρ)`).
-- **Quantum channels (Stinespring form):** A completely positive (CP) map `N : M_{dIn} → M_{dOut}` is represented by its Stinespring operator `V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ`, with `cpApply V X = Tr_E(V X Vᴴ)`, complementary map `cpComp V X = Tr_Out(V X Vᴴ)`, and trace preservation `IsCPTP V ↔ Vᴴ * V = 1`. To interpret the Kraus-rank-at-most-2 branch (`dE ≤ 2`), choose a minimal Stinespring dilation where `dE = Kraus rank(N)`.
-- **Channel quantities:** `nuR r V` (`ν_r(N)`), `nuInfty V` (`ν_∞(N)`), `minOutputEntropy V` (`S_{1,min}(N)`), `minOutputRenyi r V` (`S_{r,min}(N)` for `1 < r < ∞`), `minOutputRenyiInfty V` (`S_{∞,min}(N)`), `outputEntropyRoof V ρ` (`Ŝ_N(ρ)`), `holevoAt V ρ`, `holevoCap V` (`χ(N)`), `minEig H`, `additiveHam H H'` (`H ⊗ I + I ⊗ H'`), `additiveHamFin`, `additiveHamPow`, `holevoCapConstrained V H E` (`χ(N; H, E)`), `channelWithRef V ρ`, `maxChannelEoF V` (`E_F(N)`), `dualFilterStinespring H`, and `sandwichedRenyiDivFullRank α ρ σ` (`D̃_α(ρ ‖ σ)` for full-rank `σ > 0`).
-- **Explicit sharpness & boundary objects:** `gramMatrixG`, `reducedRhoAB`, `eps3`, `wernerHolevoV`, `wernerHolevoChannel` (`W_3`), `antisymmetricState` (`ρ_as`), and `remark72QutritV` (qutrit channel `N(X) = ½ X + ½ U X U*` with Choi rank `2` and maximally mixed marginals `I_3 / 3`).
+**Codes**
 
----
+- `Code V n` is a code for n uses of the channel: a state of all n inputs for each message, and one measurement of all n outputs. The inputs may be entangled. `errorProb` is the mean error over equiprobable messages.
+- `MeetsBudget H E` says that every codeword has at most the energy $nE$, and `MeetsMeanBudget H E` says this for the mean over the messages.
+- `IsAchievableRate V P R` says that codes with the property `P` reach the rate R with an error that tends to 0. `operationalCapacity V` is the supremum of the achievable rates of all codes.
+- `bestSuccess V n R` is the best mean success probability of codes with at least $\lceil e^{nR}\rceil$ messages.
 
-## 3. Theorem-by-Theorem Walkthrough
+**Protocols**
 
-### Unconditional Building Blocks & Sharpness (Targets 1–4)
+- For k ≥ 1, `Prepares k ω c` says that a protocol of the class `c` makes the state ω from the maximally entangled state $\Phi_k$. The classes are one-way communication from Alice to Bob, one-way from Bob to Alice, and finitely many rounds in both directions. `dilutionCost c ρ` is the entanglement cost of ρ for the class `c`, with an error in trace norm.
+- `dilutionFidelity ρ n k` is the best squared fidelity to $\rho^{\otimes n}$ of the protocols that start with $\Phi_k$.
+- For k ≥ 1, `IsLoccSimulation k W` says that the channel `W` is a simulation by local operations and classical communication with the state $\Phi_k$. `parallelSimulationCost V` is the least rate of entanglement for simulations of $\mathcal N^{\otimes n}$ with an error in the diamond norm that tends to 0.
+- On infinite spaces the sums in these definitions converge, for every protocol that starts with $\Phi_k$, k ≥ 1. The squared norms of the vectors of all outcomes sum to at most 1 (`Reachable.mass_le`). So the sums of a local measurement converge (`summable_apply`), the sum over the outcomes in `meanState` converges for each matrix entry (`summable_entry`), and the overlap of two purifications in `squaredFidelity` converges by Cauchy and Schwarz (`summable_mul_star`).
 
-1. **`sec3_fuchs_caves_and_polar_matching` (`Matching.lean`) — Unconditional.**
-   Proves Lemmas 3.1–3.3 and Proposition 3.4 for arbitrary `dB, dC : ℕ` and arbitrary `U0, U1 : Matrix (Fin dB) (Fin dC) ℂ` (including zero matrices and singular marginals):
-   - Trace-norm identity `‖U₀ᴴ U₁‖₁ = ‖√P₀ √P₁‖₁`, `G ≥ 0`, `Tr(G) = Tr(P₀) + Tr(P₁)`;
-   - Existence of a Fuchs–Caves unitary `U_B` whose nonnegative `2 × dB` matrix `X_{ij} = √⟨b_j, P_i b_j⟩` satisfies `X Xᴴ = G`;
-   - Existence of a polar-unitary purifier basis `U_C` and phases `φ_k` giving unrotated vectors `z_k` with `∑ |z_k⟩⟨z_k| = ρ_{AB}` and `∑ D_k (Tr_B |z_k⟩⟨z_k|) D_kᴴ = G`;
-   - Proposition 3.4: if `Tr(G) = 1`, `E_F(ρ_{AB}) ≤ S(G)`; and for all `1 ≤ r ≤ ∞`, `‖G‖_r ≤ ∑_k ‖Tr_B |z_k⟩⟨z_k|‖_r = ∑_k ‖Tr_A |z_k⟩⟨z_k|‖_r`.
+**Separable Hilbert spaces (Theorem 1.7)**
 
-2. **`sec4_sec5_two_row_monotonicity_and_derivative` (`TwoRowAnalysis.lean`) — Unconditional.**
-   Proves entrywise monotonicity of `‖X‖_{2r}` and `‖X‖_∞` for nonnegative `2 × N` matrices (Lemma 5.1 / Section 4), the uniform Taylor remainder bound `|(x^r - x)/(r - 1) - x log x| ≤ (2/e^2)(r - 1)` for `x ∈ [0, 1]` and `r > 1` (Eq. (4.7)), and the eigenvalue-free right-derivative limits at `r → 1⁺` for `2 × 2` PSD matrices and single-branch Rényi entropies (Eqs. (4.8)–(4.9)).
+- A separable Hilbert space with a chosen orthonormal basis is $\ell^2$ of a countable index type, and operators are given by their matrices. `IsState ρ` says that ρ is positive semidefinite and that its diagonal sums to 1. `traceRight`, `marginalFirst` and the others are partial traces with convergent sums.
+- `entropy` sums $-x\log x$ over the eigenvalues with their multiplicities, with values in $[0,\infty]$.
+- `Represents μ ρ` says that μ is a Borel probability measure on unit vectors with barycenter ρ. `formationRoof` is $E_F^c$, and `normRoof r` is $L_r$ for $1\le r\le\infty$. For finite index types both agree with $E_F$ and $L_r$ above (`formationRoof_eq_ofReal`, `normRoof_eq_ofReal`).
 
-3. **`sec7_concave_roof_duality_and_fidelity` (`ConcaveRoofDuality.lean`) — Unconditional.**
-   Proves Lemma 7.1 (Hahn–Banach dual witness representation of `L_r(ρ)` for `1 ≤ r ≤ ∞` via `PosDef` Hermitian `H` with `ν_r(Φ_H) ≤ 1`), exact equality `F_sep(ρ) = L_∞(ρ)` for all finite-dimensional bipartite states (Eq. (7.7)), the binary-simplex upper bound `-log L_{1/(1-t)}(ρ) ≤ t E_F(ρ)`, and the exact right-derivative limit `lim_{t → 0⁺} (-log L_{1/(1-t)}(ρ))/t = E_F(ρ)` for `dim A ≤ 2` (Eq. (7.11) / finite-dimensional Eq. (8.11)).
+## The hypotheses
 
-4. **`thm8_werner_holevo_sharpness` (`WernerHolevoSharpness.lean`) — Unconditional.**
-   Proves Theorem 1.8 (Section 9) unconditionally for the explicit `3 × 3` Werner–Holevo channel `W_3` and normalized antisymmetric state `ρ_as`: `IsCPTP wernerHolevoV`, closed form `W_3(X) = ½((Tr X) I_3 - X^T)`, `IsDensityMatrix antisymmetricState`, and strict violation of multiplicativity `ν_r(W_3 ⊗ W_3) ≥ 1/3 > ν_r(W_3)^2` and `L_r(ρ_as ⊗ ρ_as) ≥ 1/3 > L_r(ρ_as)^2` for all `5 ≤ r ≤ ∞` (via the explicit 9-element Weyl decomposition in the proof).
+Each is a definition of type `Prop` in `Core.lean`, and a theorem that uses it has it as a hypothesis.
 
-### Deductions from `VuongTwoRowCompression` & Typed Interface Records (Targets 5–10)
+| Lean | Statement | Source | Used in |
+| --- | --- | --- | --- |
+| `VuongTwoRowCompression` | $\lVert T\rVert_p\le\lVert C_p(T)\rVert_p$ for $2\le p\le\infty$, where T has two block rows and $C_p(T)$ is the matrix of the norms of its blocks | T. D. Vuong, *Schatten norm compression for two block rows*, 2026, Theorem 1.1, a preprint | Theorems 1.1 to 1.7, except for the parts that the next table names as free of hypotheses |
+| `BeigiSuperadditivity` | $\chi^*_\alpha(\mathcal N)+\chi^*_\alpha(\mathcal M)\le\chi^*_\alpha(\mathcal N\otimes\mathcal M)$ for $\alpha>1$ | S. Beigi, J. Math. Phys. 54 (2013) 122202, Theorem 12 | Theorem 1.4 |
+| `MosonyiOgawaRadius` | $\chi^*_\alpha(\mathcal N)$ is the infimum over σ of the supremum over ρ of the divergence of $\mathcal N(\rho)$ from σ, for $\alpha>1$ | M. Mosonyi and T. Ogawa, Comm. Math. Phys. 355 (2017) 373–426, Proposition IV.2 | Theorem 1.4 |
+| `DilutionCostTheorem` | the entanglement cost of a state with a finite marginal entropy is the limit of $n^{-1}E_F^c(\rho^{\otimes n})$, for each class of protocols | H. Yamasaki, K. Kuroiwa, P. Hayden and L. Lami, Comm. Math. Phys. 406 (2025) 277, Theorem 7 | Theorems 1.1 (3) and 1.7 (2) |
+| `StrongConverseExponentTheorem` | the strong-converse exponent of a channel is $\sup_{\alpha>1}\frac{\alpha-1}{\alpha}(R-C_\alpha)$ with the limits $C_\alpha$ of $n^{-1}\chi^*_\alpha(\mathcal N^{\otimes n})$ | H.-C. Cheng and M. Tomamichel, arXiv:2609.08998, Theorem 5, a preprint | the exponent in Theorem 1.4 |
+| `ParallelCostTheorem` | the parallel simulation cost is the limit of $n^{-1}\max_\psi E_F((\mathcal N^{\otimes n}\otimes I)(\psi))$ | M. Berta, F. Brandão, M. Christandl and S. Wehner, IEEE Trans. Inform. Theory 59 (2013) 6779–6795, Theorem 12 | Theorem 1.6 |
 
-5. **`thm1_strong_superadditivity_and_cost` (`EntanglementOfFormation.lean`).**
-   - *From `VuongTwoRowCompression` alone (`dA ≤ 2`):* Proposition 4.1 (pure-state strong superadditivity), Theorem 1.1(1) (mixed-state strong superadditivity `E_F(ρ_{AA'BB'}) ≥ E_F(ρ_{AB}) + E_F(ρ_{A'B'})`), and Theorem 1.1(2) (strong additivity `E_F(ρ ⊗ σ) = E_F(ρ) + E_F(σ)`).
-   - *With `EntanglementCostRegularization` (`[HHT01, Thm. 1]`):* Theorem 1.1(3) (`E_C(ρ) = E_F(ρ)` and `E_C(ρ ⊗ σ) = E_F(ρ) + E_C(σ)`).
+None of them mentions a qubit system or additivity for a qubit. The numbers of Berta and others and of Yamasaki and others are those of arXiv:1108.5357v3 and arXiv:2401.09554v2.
 
-6. **`thm2_all_order_schatten_multiplicativity` (`SchattenMultiplicativity.lean`) — `VuongTwoRowCompression` alone.**
-   - Theorem 1.2(1): For any (possibly non-trace-preserving, including zero) CP map `V` with `dOut ≤ 2 ∨ dE ≤ 2` and any CP map `W`, `nuR r (cpTensor V W) = nuR r V * nuR r W` (`1 ≤ r < ∞`) and `nuInfty (cpTensor V W) = nuInfty V * nuInfty W` (and likewise for `cpTensorFin`).
-   - Theorem 1.2(2): For CPTP channels with `0 < dIn, dIn'`, strong additivity of `minOutputRenyi r` (`1 < r < ∞`), `minOutputEntropy` (`r = 1`), and `minOutputRenyiInfty` (`r = ∞`).
+## The theorems and their conditions
 
-7. **`thm3_holevo_and_classical_capacity` (`HolevoClassicalCapacity.lean`).**
-   - *From `VuongTwoRowCompression` alone:* Lemma 6.1 for the channel identity `outputEntropyRoof V ρ = entanglementOfFormation (V * ρ * Vᴴ)` (without a separate equality for the complementary channel); and for CPTP channels `V, W` with `dB ≤ 2 ∨ dE ≤ 2` (output or environment dimension at most `2`) and `0 < dA, dA'`: pointwise output-entropy superadditivity `outputEntropyRoof V (ptraceR ρ) + outputEntropyRoof W (ptraceL ρ) ≤ outputEntropyRoof (cpTensor V W) ρ`, fixed-barycenter Holevo subadditivity `holevoAt (cpTensor V W) ρ ≤ holevoAt V (ptraceR ρ) + holevoAt W (ptraceL ρ)`, unconstrained Holevo additivity `holevoCap (cpTensor V W) = holevoCap V + holevoCap W` (and `cpTensorFin`), and energy-constrained budget splitting for Hermitian observables `H, H'` with `minEig H ≤ E` and `minEig H' ≤ E'` under the tensor-sum Hamiltonian `additiveHam H H'` (`H ⊗ I + I ⊗ H'`):
-     `holevoCapConstrained (cpTensor V W) (additiveHam H H') (E + E') = sSup { u | ∃ E1 E2, minEig H ≤ E1 ∧ minEig H' ≤ E2 ∧ E1 + E2 ≤ E + E' ∧ u = holevoCapConstrained V H E1 + holevoCapConstrained W H' E2 }` (Eq. (1.8)).
-   - *With `HolevoCodingInterface` (`[Hol98]` + §6.1 operational bridge):* Theorem 1.3(2)–(3) (`hc.C V = holevoCap V`, `hc.C (cpTensorFin V W) = holevoCap V + hc.C W`, and `hc.CE V H E = holevoCapConstrained V H E` for Hermitian `H` with `minEig H ≤ E`).
+"V" means that the row is proved given `VuongTwoRowCompression`. N and M are channels, only in Theorem 1.2 any completely positive maps. The condition on a dimension is for N, and M is arbitrary. Input spaces have dimension at least 1.
 
-8. **`thm4_sandwiched_renyi_and_strong_converse` (`SandwichedRenyi.lean`).**
-   For CPTP channels `V, W` with `dB ≤ 2 ∨ dE ≤ 2` (output or environment dimension at most `2`) and `0 < dA, dA'`, combines concrete Theorem 1.2 applied to output-filtered non-TP CP maps `Φ_{σ_1}` with `SandwichedRenyiInterface` (`[MO17, Prop. IV.2 & Lem. III.26(1)]`, `[Bei13, Thms. 11–12]`, `[CT26, Thm. 5]`) to prove Theorem 1.4: one-shot strong additivity `sr.chiStar α (cpTensorFin V W) = sr.chiStar α V + sr.chiStar α W` for all `α > 1`, single-letter regularized capacity `sr.CAlpha α V = sr.chiStar α V` and `sr.CAlpha α (cpTensorFin V W) = sr.chiStar α V + sr.CAlpha α W`, and for all `R ≥ 0` the single-letter strong-converse exponent `sr.Esc R V = sSup { ((β - 1)/β)(R - sr.chiStar β V) | 1 < β }` with vanishing `sr.Esc R V = 0` for `R ≤ holevoCap V`.
+| Paper | Lean | Conditions to know |
+| --- | --- | --- |
+| Theorem 1.1 | `theorem_1_1` | V, dim A ≤ 2. Part (3) also has `DilutionCostTheorem` and holds for each of the three classes of protocols |
+| Theorem 1.2 | `theorem_1_2` | V, output dimension ≤ 2 or environment dimension ≤ 2. The maps need not preserve the trace. The part on entropies is for two channels. Without hypothesis and for every map: $\nu_r$ is also the supremum over all input states |
+| Lemma 6.1, Theorem 1.3 (1) | `theorem_1_3_superadditivity` | V, output or environment dimension ≤ 2. Without hypothesis and for every channel: $\widehat S_{\mathcal N}(\rho)=E_F(V\rho V^*)=\widehat S_{\mathcal N^c}(\rho)$ |
+| Theorem 1.3 (2) | `theorem_1_3_capacity` | V, output or environment dimension ≤ 2. Without hypothesis and for every channel: the coding theorem $C(\mathcal M)=\lim_n n^{-1}\chi(\mathcal M^{\otimes n})$ |
+| Theorem 1.3 (3), Appendix D.1 | `theorem_1_3_energy_constrained` | V, output or environment dimension ≤ 2, H and H' Hermitian, E and E' at least their least eigenvalues. Equality is allowed |
+| Theorem 1.4 | `theorem_1_4` | V, `BeigiSuperadditivity` and `MosonyiOgawaRadius`, output or environment dimension ≤ 2, α > 1. The exponent also has `StrongConverseExponentTheorem`, for rates R ≥ 0 |
+| Theorem 1.5 (1), (2) | `theorem_1_5_multiplicativity` | V, dim A ≤ 2, 1 ≤ r ≤ ∞. Without hypothesis and for every state: the suprema $L_r$ and $F_{\mathrm{sep}}$ are maxima, and $L_\infty=F_{\mathrm{sep}}$ |
+| Theorem 1.5 (3) | `theorem_1_5_dilution` | dim A ≤ 2. The right derivative at 0 has no hypothesis, the exponent has V and rates R ≥ 0. The general formula of Gao and Adesso is not used |
+| Theorem 1.6 | `theorem_1_6` | V and `ParallelCostTheorem`, input or output dimension ≤ 2. Without hypothesis and for every channel: the supremum of $E_F((\mathcal N\otimes I)(\psi))$ is a maximum |
+| Theorem 1.7 (1) | `theorem_1_7_superadditivity` | V, dim A ≤ 2, the other spaces are separable |
+| Theorem 1.7 (2) | `theorem_1_7_cost` | V and `DilutionCostTheorem`, dim A ≤ 2, the other spaces are separable. For the product one marginal entropy of σ is finite |
+| Theorem 1.7 (3) | `theorem_1_7_norm_roof` | dim A ≤ 2, the other spaces are separable, 1 ≤ r ≤ ∞. The continuity has no hypothesis, the product formula and the exponent for rates R ≥ 0 have V |
+| Theorem 1.8 | `theorem_1_8` | no hypothesis. The inequalities hold for 5 ≤ r ≤ ∞, the values of the norms for 1 ≤ r ≤ ∞ |
 
-9. **`thm5_thm6_concave_roof_and_sim_cost` (`ConcaveRoofAndSimCost.lean`).**
-   - *From `VuongTwoRowCompression` alone (`dA ≤ 2`):* Theorem 1.5(1)–(2) (the two roofs `concaveRoofL r` and `concaveRoofLInfty` on both tensor indexings `bipartiteTensor ρ σ` and `bipartiteTensorFin ρ σ`, plus `sepFidelity`, `logGeomEntanglement`, and `geomEntanglement` on `bipartiteTensor ρ σ`) via Lemma 7.1 and Theorem 1.2.
-   - *With `DilutionExponentInterface` (`[GA26]`, `dA ≤ 2`):* Theorem 1.5(3) (for all `R ≥ 0`, the single-letter LOCC dilution strong-converse exponent with sharp threshold at `entanglementOfFormation ρ` and `dil.Edil ρ 0 = logGeomEntanglement ρ`).
-   - *With `ParallelSimCostInterface` (`[BBCW13, Thm. 12 & Cor. 17]` + `[HHT01]`):* Theorem 1.6 (for CPTP channels with `dA ≤ 2 ∨ dB ≤ 2` — input or output dimension at most `2` — and `0 < dA, dC`: `ps.ECpar V = maxChannelEoF V` and `ps.ECpar (cpTensorFin V W) = ps.ECpar V + ps.ECpar W`).
-   - *Unconditional:* Remark 7.2 witness `remark72QutritV` (`IsCPTP`, Choi matrix has `rank = 2`, both Choi marginals equal `(1/3) I_3` of rank `3`).
+**Kraus rank.** The Kraus rank of a map is the least environment dimension of a Stinespring operator. All quantities in the theorems depend on the map only. So "Kraus rank at most 2" in the paper is "environment dimension of V at most 2" here, for a suitable V. This step is not formalized.
 
-10. **`thm7_separable_hilbert_extension` (`InfiniteDimExtension.lean`).**
-    - *Abstract deduction from `SeparableHilbertSystem` (`[Shi10]`, `[YKHL25]`, `[GA26]`, finite-rank truncations):* Theorem 1.7(1) (strong superadditivity and strong additivity of `E_F^c` in `[0, +∞]`), Theorem 1.7(2) (`E_C = E_{C,→} = E_{C,←} = E_F^c` and product cost `E_C(ρ ⊗ σ) = E_F^c(ρ) + E_C(σ)` under `hasFiniteMarginalEntropy σ`), and Theorem 1.7(3) (`L_r` multiplicativity along the supplied truncation convergence hypotheses, single-letter dilution exponent Eq. (8.10), and sharp threshold at `E_F^c(ρ)`). Full trace-norm continuity on concrete infinite-dimensional state spaces is outside this theorem.
-    - *Consistency:* Includes an explicit unconditional proof of `Nonempty SeparableHilbertSystem` witnessing that the interface fields are mutually consistent.
+**Maxima.** Where the paper writes a maximum over decompositions, input vectors or separable states, the definition in Lean is a supremum. Theorems 1.5 and 1.6 say that it is attained (`IsGreatest`). The proofs are in `Maxima.lean`, also that the infimum $E_F$ is attained.
 
----
+## How the proofs go
 
-## 4. Explicit Disclosure of Typed Interface Boundaries
+1. **Two bases that fit together (`Matching.lean`).** For a qubit A the state on $AB$ is given by two matrices $U_0,U_1$. A basis of B due to Fuchs and Caves and a unitary from a polar decomposition give a 2 × 2 matrix G that controls entropies and norms from both sides. This is `proposition_3_4`.
+2. **From norms to entropies (`TwoRowAnalysis.lean`, `EntanglementOfFormation.lean`).** Vuong's inequality for exponents near 2 has a right derivative, and this derivative is `proposition_4_1`. Decompositions into pure states give Theorem 1.1.
+3. **All orders (`SchattenMultiplicativity.lean`).** The same two bases and Vuong's inequality for every order give Theorem 1.2, also for maps that do not preserve the trace.
+4. **Channels (`HolevoClassicalCapacity.lean`, `SandwichedRenyi.lean`, `FullRank.lean`).** The convex closure of the output entropy is the entanglement of formation of $V\rho V^*$, which gives Theorem 1.3. The sandwiched quantities are output norms of filtered maps, which gives Theorem 1.4. `FullRank.lean` shows that full-rank states σ are enough, formula (6.16).
+5. **Roofs (`ConcaveRoofDuality.lean`, `ConcaveRoofAndSimCost.lean`).** A dual description of $L_r$ by witnesses H turns multiplicativity of $L_r$ into Theorem 1.2 for maps that belong to H.
+6. **Codes (folder `Coding`).** Achievability: random codes of product states, typical projections and a sequential decoder. The words are drawn only from those that keep the budget. So no codeword is removed afterwards, which is simpler than the paper's proof. Converse: Holevo's bound. A code for blocks of k uses gives the regularized formula for every channel.
+7. **Separable spaces (folder `Separable`).** Lower semicontinuity of $E_F^c$ and continuity of $L_r$ by limits of finite ensembles, then Theorems 1.1 and 1.5 for finite blocks. The converse of the dilution exponent bounds the overlap of a protocol's output with vectors, and the achievability prepares mixtures of vectors of small Schmidt rank.
+8. **Dimension three (`WernerHolevoSharpness.lean`).** Explicit matrices.
 
-To keep the formalization transparent and faithful to the paper's external dependencies, we summarize what is proved from scratch in Lean vs. supplied via the `VuongTwoRowCompression` hypothesis, the **five operational records**, and the **one abstract record** in `Core.lean`:
+Eight files are adapted from two public libraries under the Apache License 2.0. Their headers and `../NOTICE` name the source.
 
-| Hypothesis / Record | Role in Paper | What Is Supplied vs. Proved in Lean |
-|---|---|---|
-| `VuongTwoRowCompression` | `[Vuo26, Thm. 1.1, (1.2), §9.8]` | Single external matrix-analytic input: upper branch `p = 2r ≥ 2` (`1 ≤ r ≤ ∞`) of Vuong's two-row Schatten norm compression inequality. Every concrete finite-dimensional matrix proof in Theorems 1.1(1)–(2), 1.2, 1.3(1) + Holevo additivity/budget splitting, and 1.5(1)–(2) is proved from this single `Prop`. |
-| `EntanglementCostRegularization` | `[HHT01, Thm. 1]` | Operational record supplying asymptotic regularization `E_C(ω) = lim n⁻¹ E_F(ω^{⊗ n})`. Lean deduces `E_C(ρ) = E_F(ρ)` and `E_C(ρ ⊗ σ) = E_F(ρ) + E_C(σ)` from concrete Theorem 1.1(2). |
-| `HolevoCodingInterface` | `[Hol98]` + §6.1 operational bridge | Operational record supplying unconstrained HSW regularization `C(V) = lim n⁻¹ χ(V^{⊗ n})`, energy-constrained weak converse with additive block-length Hamiltonian `additiveHamPow H (n + 1)`, ground-subspace achievability (`E = minEig H`), and strict-slack achievability (`E - δ`). Lean deduces `C(V) = holevoCap V`, additivity of `C`, and `CE V H E = holevoCapConstrained V H E` via ground-state mixing and a limit of affine bounds. |
-| `SandwichedRenyiInterface` | `[MO17]`, `[Bei13]`, `[CT26]` | Operational record supplying the full-rank radius representation `χ_α^*(V) = inf_{σ > 0} sup_ρ D̃_α(V(ρ) ‖ σ)` (incorporating the paper's full-rank reduction Eq. (6.16)), tensor superadditivity of `χ_α^*`, monotonicity `χ ≤ χ_α^*`, regularized capacity limit `C_α`, and Cheng–Tomamichel strong-converse formula. Lean proves subadditivity `χ_α^*(V ⊗ W) ≤ χ_α^*(V) + χ_α^*(W)` concretely via Theorem 1.2 on `Φ_{σ_1}`, combines it with the supplied superadditivity for one-shot additivity, and collapses `C_α` and `E_{sc,c}` to single-letter form. |
-| `DilutionExponentInterface` | `[GA26]` | Operational record supplying the regularized intercept `a(t)` (`0 ≤ t ≤ 1`, separate `t = 1` endpoint for `concaveRoofLInfty`) and `Edil ρ R = sup_{t ∈ [0,1]} (a(t) - t R)`. Lean proves `a(t) = -log L_{1/(1-t)}(ρ)` from concrete Theorem 1.5(1) and derives the sharp threshold at `entanglementOfFormation ρ` from concrete `sec7_concave_roof_duality_and_fidelity`. |
-| `ParallelSimCostInterface` | `[BBCW13]` + `[HHT01]` | Operational record supplying regularized `ECpar`, single-copy sandwich `EC((N ⊗ id)(ψ)) ≤ ECpar(N) ≤ maxChannelEoF(N)`, and parallel subadditivity. Lean proves `ECpar(N) = maxChannelEoF(N)` and strong additivity from concrete Theorem 1.1 for channels with `dA ≤ 2 ∨ dB ≤ 2`. |
-| `SeparableHilbertSystem` | `[Shi10]`, `[YKHL25]`, `[GA26]` | Abstract record packaging finite-rank local truncation inequalities, lower semicontinuity of `E_F^c`, `[YKHL25]` regularization, two-sided finite multiplicativity of `L_r`, convergence along truncation sequences, binary-simplex Jensen bound and right derivative at `0`, and `[GA26]` regularized dilution intercept. Lean derives the abstract Theorem 1.7 conclusions (including the one-sided truncation trick for misaligned finite-entropy partner marginals) and proves `Nonempty SeparableHilbertSystem`. **Full trace-norm continuity and concrete infinite-dimensional state/operator spaces are explicitly outside this result.** |
+## What is not covered
 
-The five operational records (`EntanglementCostRegularization`, `HolevoCodingInterface`, `SandwichedRenyiInterface`, `DilutionExponentInterface`, `ParallelSimCostInterface`) quantify universally over concrete finite-dimensional matrix functions in all dimensions and represent cited external operational coding/regularization theorems; they are carried as explicit theorem hypotheses rather than Lean axioms and are not claimed to be proved from scratch inside this repository.
+- **The remark after Theorem 1.7**, that $E_F^c$ is the roof over countable ensembles, a cited theorem of Ma, Shirokov and Zhang.
+- **The remark after the proof of Theorem 1.4**, that the exponent is 0 exactly for rates up to $\chi(\mathcal N)$.
+- **Remark A.2**, an example with a qutrit.
+- **The numbers in the captions of Figures 1 and 4**, $r_0\approx4.78$ and the exact two-copy norm.
+- **Steps that only the paper's own argument needs**, for example that $t\mapsto-\log L_{1/(1-t)}(\rho)$ is concave.
+- **Proved in the library, not among the compared statements:** Propositions 3.4 and 4.1, Lemma 5.1, the derivatives of Section 4, Lemma A.1, formula (6.16), and the separable fidelity on separable Hilbert spaces (Appendix B.3).
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.

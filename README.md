@@ -1,9 +1,9 @@
 # One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v4` (2026-12-23)  
+**Version:** `v5` (2026-12-24)  
 **Permanent record:** https://mathpreprints.org/ANECV.DWSAJ  
-**Preprint (Zenodo, v4):** https://doi.org/10.5281/zenodo.25552633  
+**Preprint (Zenodo, v5):** https://doi.org/10.5281/zenodo.25567388  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25243259  
 **Hexagon Math:** https://hexagonmath.org/2612.02400
 
@@ -13,14 +13,18 @@ High-dimensional quantum states and channels violate additivity of entanglement 
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_qubit-qudit-eof-additivity/tree/v2/lean (checked with lake comparator using nanoda 0.4.32). 4 of 10 checked statements are proved unconditionally (the matching results of Section 3, the two-row estimates of Lemma 5.1, Lemma A.1, and Theorem 1.8), and 6 (Theorems 1.1–1.7) are proved from Vuong's two-row compression inequality, cited formulas for the operational costs, capacities, and exponents, the coding steps of Appendix D.1, the full-rank formula of Section 6.2, the subadditivity of the parallel simulation cost in Appendix A.2, and, for Theorem 1.7, only an abstract model of the infinite-dimensional states that assumes the finite-rank cases, the convergence under truncation, and bounds of Appendix B, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem 1.7 is not formalized as stated.
+Lean 4 source: https://github.com/david44hello/paper_qubit-qudit-eof-additivity/tree/main/lean (the main theorems are checked with lake comparator using nanoda 0.4.32). 1 of 13 checked statements (Theorem 1.8) is proved unconditionally, and 12 (Theorems 1.1–1.7, with Lemma 6.1 and the coding theorem of Appendix D.1) are proved from theorems of other authors passed as theorem inputs (not formalized in Lean, and not custom Lean axioms): all 12 from Vuong's two-row compression inequality (T. D. Vuong, 2026, a preprint), Theorems 1.1(3) and 1.7(2) also from the formula for the entanglement cost (Yamasaki, Kuroiwa, Hayden and Lami, 2025), Theorem 1.4 also from the superadditivity of χ*_α (Beigi, 2013), its formula as a divergence radius (Mosonyi and Ogawa, 2017) and, for the exponent, the regularized formula of Cheng and Tomamichel (2026, a preprint), and Theorem 1.6 also from the formula for the parallel simulation cost (Berta, Brandão, Christandl and Wehner, 2013). In Lean, "Kraus rank at most two" means that the environment of a Stinespring operator has dimension at most two. Not formalized, besides smaller remarks: the remark after Theorem 1.7 on countable ensembles, the remark in Section 6.2 on the rates with exponent zero, Remark A.2, and the numbers in the captions of Figures 1 and 4.
+
+Theorem numbers as in version 5 of the paper.
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_qubit-qudit-eof-additivity/
 
 ## Contents
 
-- `paper/goel_qubit_additivity_v4.pdf`: the paper (v4, 33 pages).
-- `paper/goel_qubit_additivity_v4.tex`: its LaTeX source.
+- `paper/goel_qubit_additivity_v5.pdf`: the paper (v5, 33 pages).
+- `paper/goel_qubit_additivity_v5.tex`: its LaTeX source.
 - `paper/fig1_qubit_additivity_landscape.pdf, paper/fig2_channel_phase_diagram.pdf, paper/fig3_single_letter_exponents.pdf, paper/fig4_werner_holevo_sharpness.pdf`: the figures.
-- `lean/` and `comparator/`: the Lean 4 formalization.
+- `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 
 Earlier versions remain available at their tags.
@@ -28,14 +32,14 @@ Earlier versions remain available at their tags.
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now, Apache License, Version 2.0.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now, and for the files of other public libraries in `lean/` their authors, see `NOTICE`. Apache License, Version 2.0.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
 
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
-- **`v4`** — [`timestamps/v4/TIMESTAMP_PROOF.md`](timestamps/v4/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v4/SHA256SUMS.txt`](timestamps/v4/SHA256SUMS.txt) (2 files: PDF, source archive) | RFC 3161 (DigiCert): `2026-12-23 05:15:29 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981282** (`2026-12-23 07:00:14 UTC`)
+- **`v4`** — [`timestamps/v4/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_qubit-qudit-eof-additivity/blob/main/timestamps/v4/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v4/SHA256SUMS.txt`](https://github.com/david44hello/paper_qubit-qudit-eof-additivity/blob/main/timestamps/v4/SHA256SUMS.txt) (2 files: PDF, source archive) | RFC 3161 (DigiCert): `2026-12-23 05:15:29 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981282** (`2026-12-23 07:00:14 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 

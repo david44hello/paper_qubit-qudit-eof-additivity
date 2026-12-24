@@ -1,19 +1,20 @@
 /- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
 module
 
-public import QubitAdditivity.Core
+public import QubitAdditivity.LimitFormulas
+public import QubitAdditivity.Auxiliary
 
 /-!
-# Concave-Roof Duality, Separable Fidelity `F_sep = L_∞`, and Binary-Simplex Threshold (Section 7)
+# Concave-Roof Duality, Separable Fidelity `F_sep = L_∞`, and Binary-Simplex Threshold (Appendix A)
 
-Unconditional finite-dimensional proof of `sec7_concave_roof_duality_and_fidelity`:
-1. Lemma 7.1 (finite `1 ≤ r < ∞` and `r = ∞`): Hahn--Banach hypograph separation gives
+Finite-dimensional proof of `sec7_concave_roof_duality_and_fidelity`:
+1. Lemma A.1 (finite `1 ≤ r < ∞` and `r = ∞`): Hahn--Banach hypograph separation gives
    `L_r(ρ) = inf { Tr(H ρ) : H Hermitian, ⟨z | H | z⟩ ≥ ‖Tr_B |z⟩⟨z|‖_r ∀ z }`,
    every feasible `H` is strictly positive definite, and feasibility is equivalent to
    `ν_r(Φ_H) ≤ 1` for `Φ_H(X) = Tr_B(H^{-1/2} X H^{-1/2})`;
-2. Eq. (7.7): `F_sep(ρ) = L_∞(ρ)` for every finite-dimensional bipartite density matrix `ρ`
+2. Eq. (A.7): `F_sep(ρ) = L_∞(ρ)` for every finite-dimensional bipartite density matrix `ρ`
    via direct finite-dimensional SVD and Cauchy--Schwarz;
-3. Eqs. (7.11), (8.11): for `dA ≤ 2`, Jensen upper bound `-log L_{1/(1-t)}(ρ) ≤ t E_F(ρ)`
+3. Eq. (A.11): for `dA ≤ 2`, Jensen upper bound `-log L_{1/(1-t)}(ρ) ≤ t E_F(ρ)`
    (`0 < t < 1`), `-log L_∞(ρ) ≤ E_F(ρ)`, and right derivative `(-log L_{1/(1-t)}(ρ)) / t → E_F(ρ)`
    as `t ↓ 0`.
 -/
@@ -125,7 +126,7 @@ private lemma fold_max_le_iff {α : Type*} [DecidableEq α] {s : Finset α} {f :
       exact max_le (h a (Finset.mem_insert_self _ _))
         (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-private lemma schattenNorm_psd_eq {α : Type*} [Fintype α] [DecidableEq α]
+lemma schattenNorm_psd_eq {α : Type*} [Fintype α] [DecidableEq α]
     (A : Matrix α α ℂ) (hA : A.PosSemidef) (r : ℝ) :
     schattenNorm r A = (∑ i : α, (hA.isHermitian.eigenvalues i) ^ r) ^ (1 / r) := by
   have hAherm := hA.isHermitian
@@ -243,7 +244,7 @@ private lemma schattenInftyNorm_psd_eq {α : Type*} [Fintype α] [DecidableEq α
     rw [← Real.sqrt_sq (hd j)]
     exact Real.sqrt_le_sqrt hle
 
-private lemma herm_trace_re_eq_sum_eigs {α : Type*} [Fintype α] [DecidableEq α]
+lemma herm_trace_re_eq_sum_eigs {α : Type*} [Fintype α] [DecidableEq α]
     {A : Matrix α α ℂ} (hA : A.IsHermitian) :
     A.trace.re = ∑ i : α, hA.eigenvalues i := by
   have hU : (hA.eigenvectorUnitary : Matrix α α ℂ)ᴴ * (hA.eigenvectorUnitary : Matrix α α ℂ) = 1 :=
@@ -428,10 +429,10 @@ end SpectralTools
 section WeylContinuity
 
 /-- Frobenius norm `‖M‖_F = √(∑_{i,j} ‖M_{ij}‖²)`. -/
-private noncomputable def frobNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
+noncomputable def frobNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   Real.sqrt (∑ i : Fin d, ∑ j : Fin d, ‖M i j‖ ^ 2)
 
-private lemma frobNorm_nonneg {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : 0 ≤ frobNorm M :=
+lemma frobNorm_nonneg {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : 0 ≤ frobNorm M :=
   Real.sqrt_nonneg _
 
 private lemma rayleigh_abs_le_frobNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ)
@@ -472,7 +473,7 @@ private lemma rayleigh_abs_le_frobNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ
 
 /-- Weyl's eigenvalue stability inequality: sorted eigenvalues of Hermitian matrices are 1-Lipschitz
 in the Frobenius norm. -/
-private lemma weyl_sorted_eig_le {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ)
+lemma weyl_sorted_eig_le {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ)
     (hA : A.IsHermitian) (hB : B.IsHermitian)
     (σA σB : Equiv.Perm (Fin d))
     (hσA : Antitone (hA.eigenvalues ∘ σA))
@@ -661,7 +662,7 @@ private lemma weyl_sorted_eig_le {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ)
     exact le_trans (le_abs_self _) (rayleigh_abs_le_frobNorm (A - B) u hu_unit)
   linarith
 
-private lemma exists_antitone_perm {d : ℕ} (f : Fin d → ℝ) :
+lemma exists_antitone_perm {d : ℕ} (f : Fin d → ℝ) :
     ∃ σ : Equiv.Perm (Fin d), Antitone (f ∘ σ) := by
   let τ := Tuple.sort f
   refine ⟨(Equiv.ofBijective Fin.rev Fin.rev_bijective).trans τ, ?_⟩
@@ -920,7 +921,7 @@ private lemma densityMatrix_spectral_decomp {α : Type*} [Fintype α] [Decidable
 
 /-- Carathéodory compactness: in a finite-dimensional real normed space, the convex hull of a
 compact set is compact. -/
-private lemma isCompact_convexHull_finDim {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma isCompact_convexHull_finDim {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {K : Set E} (hK : IsCompact K) :
     IsCompact (convexHull ℝ K) := by
   rcases K.eq_empty_or_nonempty with rfl | ⟨k0, hk0⟩
@@ -1018,7 +1019,7 @@ private lemma isClosed_add_of_isCompact_isClosed {E : Type*} [NormedAddCommGroup
   have hy0R : z - x0 ∈ R := hR.mem_of_tendsto hy_lim (Filter.Eventually.of_forall fun n => hy (φ n))
   exact Set.mem_add.2 ⟨x0, hx0C, z - x0, hy0R, by abel⟩
 
-/-- Unified Hahn--Banach dual witness theorem (Lemma 7.1) parameterized by any continuous
+/-- Unified Hahn--Banach dual witness theorem (Lemma A.1) parameterized by any continuous
 degree-2 homogeneous functional `g` on bipartite vectors `Fin dA × Fin dB → ℂ`. -/
 private lemma hahn_banach_concave_roof_duality {dA dB : ℕ}
     (g : (Fin dA × Fin dB → ℂ) → ℝ)
@@ -1952,7 +1953,7 @@ private lemma psdPower_half_props {α : Type*} [Fintype α] [DecidableEq α]
    `A = ∑_{λ_j > 0} √λ_j |u_j⟩⟨v_j|` and `‖A‖_1 = Tr(V_isoᴴ * A)` where `V_iso * V_isoᴴ = ∑_{λ_j > 0} |u_j⟩⟨u_j|`;
 3. For any `W : Matrix α β ℂ` with `Wᴴ * W ≤ 1` (i.e. `∀ v, ‖W v‖² ≤ ‖v‖²`), `‖(Wᴴ * A).trace‖ ≤ ‖A‖_1`;
 4. `‖A‖_1 = ‖Aᴴ‖_1`, so `X * Xᴴ = Y * Yᴴ → ‖X‖_1 = ‖Y‖_1`. -/
-private lemma svd_trace_norm_repr {α β : Type*} [Fintype α] [Fintype β]
+lemma svd_trace_norm_repr {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] (A : Matrix α β ℂ) :
     let hAA := (Matrix.posSemidef_conjTranspose_mul_self A)
     let U : Matrix β β ℂ := (hAA.isHermitian.eigenvectorUnitary : Matrix β β ℂ)
@@ -2423,7 +2424,7 @@ private lemma separable_posSemidef {dA dB : ℕ}
   rw [h1]
   exact (pureProj_posSemidef _).smul (hq0 j)
 
-private lemma sepFidelity_le_concaveRoofLInfty {dA dB : ℕ}
+lemma sepFidelity_le_concaveRoofLInfty {dA dB : ℕ}
     (ρ τ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
     (hρ : IsDensityMatrix ρ) (hτ : IsSeparable τ) :
     uhlmannSqFidelity ρ τ ≤ concaveRoofLInfty ρ := by
@@ -3000,22 +3001,18 @@ private lemma leading_schmidt_product {dA dB : ℕ} (hdA : 0 < dA)
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt hs_pos.le]
   rw [← hsq]; field_simp [hs_ne]
 
-private lemma concaveRoofLInfty_le_sepFidelity {dA dB : ℕ}
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (hρ : IsDensityMatrix ρ) :
-    concaveRoofLInfty ρ ≤ sepFidelity ρ := by
+/-- Every pure-state decomposition of `ρ` gives a separable state whose fidelity with `ρ` is at least
+the mean of the largest squared Schmidt coefficients. -/
+lemma exists_isSeparable_le_fidelity {dA dB : ℕ}
+    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (hρ : IsDensityMatrix ρ) {k : ℕ}
+    {t : Fin k → ℝ} {ψ : Fin k → Fin dA × Fin dB → ℂ} (hdec : IsPureDecomp ρ k t ψ) :
+    ∃ τ, IsSeparable τ ∧
+      ∑ j, t j * schattenInftyNorm (ptraceR (pureProj (ψ j))) ≤ uhlmannSqFidelity ρ τ := by
   let ι := Fin dA × Fin dB
   have hdA : 0 < dA := by
     by_contra h0; have hd0 : dA = 0 := Nat.eq_zero_of_not_pos h0; subst hd0
     have htr0 : ρ.trace = 0 := by simp [Matrix.trace]
     rw [hρ.2] at htr0; exact one_ne_zero htr0
-  have hF_bdd : BddAbove { u : ℝ | ∃ τ : Matrix ι ι ℂ, IsSeparable τ ∧ u = uhlmannSqFidelity ρ τ } :=
-    ⟨concaveRoofLInfty ρ, by rintro u ⟨τ, hτ, rfl⟩; exact sepFidelity_le_concaveRoofLInfty ρ τ hρ hτ⟩
-  have hL_ne : { v : ℝ | ∃ (k : ℕ) (t : Fin k → ℝ) (ψ : Fin k → ι → ℂ),
-      IsPureDecomp ρ k t ψ ∧ v = ∑ j, t j * schattenInftyNorm (ptraceR (pureProj (ψ j))) }.Nonempty := by
-    rcases densityMatrix_spectral_decomp ρ hρ with ⟨k, t, ψ, hdec⟩
-    exact ⟨_, k, t, ψ, hdec, rfl⟩
-  refine csSup_le hL_ne ?_
-  rintro v ⟨k, t, ψ, hdec, rfl⟩
   have hschmidt : ∀ j : Fin k, ∃ (a : Fin dA → ℂ) (b : Fin dB → ℂ),
       isUnitVec a ∧ isUnitVec b ∧
       star (ψ j) ⬝ᵥ (fun p => a p.1 * b p.2) =
@@ -3094,9 +3091,24 @@ private lemma concaveRoofLInfty_le_sepFidelity {dA dB : ℕ}
     unfold uhlmannSqFidelity
     rw [hnorm_eq, ← Real.sq_sqrt hZ_pos.le]
     exact pow_le_pow_left₀ (Real.sqrt_nonneg Z) hbound 2
-  exact le_trans hZ_le_F (le_csSup hF_bdd ⟨τ, hτ_sep, rfl⟩)
+  exact ⟨τ, hτ_sep, hZ_le_F⟩
 
-/-- Eq. (7.7): `F_sep(ρ) = L_∞(ρ)` for every finite-dimensional bipartite state `ρ`. -/
+private lemma concaveRoofLInfty_le_sepFidelity {dA dB : ℕ}
+    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (hρ : IsDensityMatrix ρ) :
+    concaveRoofLInfty ρ ≤ sepFidelity ρ := by
+  let ι := Fin dA × Fin dB
+  have hF_bdd : BddAbove { u : ℝ | ∃ τ : Matrix ι ι ℂ, IsSeparable τ ∧ u = uhlmannSqFidelity ρ τ } :=
+    ⟨concaveRoofLInfty ρ, by rintro u ⟨τ, hτ, rfl⟩; exact sepFidelity_le_concaveRoofLInfty ρ τ hρ hτ⟩
+  have hL_ne : { v : ℝ | ∃ (k : ℕ) (t : Fin k → ℝ) (ψ : Fin k → ι → ℂ),
+      IsPureDecomp ρ k t ψ ∧ v = ∑ j, t j * schattenInftyNorm (ptraceR (pureProj (ψ j))) }.Nonempty := by
+    rcases densityMatrix_spectral_decomp ρ hρ with ⟨k, t, ψ, hdec⟩
+    exact ⟨_, k, t, ψ, hdec, rfl⟩
+  refine csSup_le hL_ne ?_
+  rintro v ⟨k, t, ψ, hdec, rfl⟩
+  obtain ⟨τ, hτ_sep, hle⟩ := exists_isSeparable_le_fidelity ρ hρ hdec
+  exact le_trans hle (le_csSup hF_bdd ⟨τ, hτ_sep, rfl⟩)
+
+/-- Eq. (A.7): `F_sep(ρ) = L_∞(ρ)` for every finite-dimensional bipartite state `ρ`. -/
 private lemma sepFidelity_eq_concaveRoofLInfty {dA dB : ℕ}
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (hρ : IsDensityMatrix ρ) :
     sepFidelity ρ = concaveRoofLInfty ρ := by
@@ -3242,7 +3254,7 @@ private lemma exp_le_quad_of_nonpos {y : ℝ} (hy : y ≤ 0) :
   dsimp [h] at hle
   linarith
 
-private lemma pure_qubit_schatten_jensen {dA dB : ℕ} (hdA : dA ≤ 2)
+lemma pure_qubit_schatten_jensen {dA dB : ℕ} (hdA : dA ≤ 2)
     (ψ : Fin dA × Fin dB → ℂ) (hψ : isUnitVec ψ) :
     (∀ t : ℝ, 0 < t → t < 1 →
       Real.exp (- t * vnEntropy (ptraceR (pureProj ψ))) ≤
@@ -3331,7 +3343,7 @@ private lemma pure_qubit_schatten_jensen {dA dB : ℕ} (hdA : dA ≤ 2)
             simp [h0, xLogx]
       _ = Real.log (schattenInftyNorm ω) := by rw [← Finset.sum_mul, hsum1, one_mul]
 
-private lemma pure_qubit_schatten_upper {dA dB : ℕ} (hdA : dA ≤ 2)
+lemma pure_qubit_schatten_upper {dA dB : ℕ} (hdA : dA ≤ 2)
     (ψ : Fin dA × Fin dB → ℂ) (hψ : isUnitVec ψ) (t : ℝ) (ht0 : 0 < t) (ht1 : t ≤ 1 / 4) :
     schattenNorm (1 / (1 - t)) (ptraceR (pureProj ψ)) ≤
       1 - t * vnEntropy (ptraceR (pureProj ψ)) + 30 * t ^ 2 := by
@@ -3645,10 +3657,10 @@ private lemma binary_simplex_threshold {dA dB : ℕ}
 
 end BinarySimplexThreshold
 
-/-- **3. Unconditional Concave-Roof Duality (Lemma 7.1), Separable Fidelity `F_sep = L_∞`
-(Eq. (7.7)), and Binary-Simplex Dilution Threshold (Eqs. (7.11), (8.11)).** -/
+/-- **3. Concave-Roof Duality (Lemma A.1), Separable Fidelity `F_sep = L_∞`
+(Eq. (A.7)), and Binary-Simplex Dilution Threshold (Eq. (A.11)).** -/
 theorem sec7_concave_roof_duality_and_fidelity :
-    -- (1) Lemma 7.1 (finite r ≥ 1)
+    -- (1) Lemma A.1 (finite r ≥ 1)
     (∀ (dA dB : ℕ) (r : ℝ) (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ),
       1 ≤ r → IsDensityMatrix ρ →
       concaveRoofL r ρ =
@@ -3666,7 +3678,7 @@ theorem sec7_concave_roof_duality_and_fidelity :
         H.PosDef → nuR r (dualFilterStinespring H) ≤ 1 →
         ∀ z : Fin dA × Fin dB → ℂ,
           schattenNorm r (ptraceR (pureProj z)) ≤ (star z ⬝ᵥ (H *ᵥ z)).re)) ∧
-    -- (2) Lemma 7.1 (r = ∞)
+    -- (2) Lemma A.1 (r = ∞)
     (∀ (dA dB : ℕ) (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ),
       IsDensityMatrix ρ →
       concaveRoofLInfty ρ =
@@ -3684,10 +3696,10 @@ theorem sec7_concave_roof_duality_and_fidelity :
         H.PosDef → nuInfty (dualFilterStinespring H) ≤ 1 →
         ∀ z : Fin dA × Fin dB → ℂ,
           schattenInftyNorm (ptraceR (pureProj z)) ≤ (star z ⬝ᵥ (H *ᵥ z)).re)) ∧
-    -- (3) Eq. (7.7): F_sep(ρ) = L_∞(ρ) for every finite-dimensional bipartite state
+    -- (3) Eq. (A.7): F_sep(ρ) = L_∞(ρ) for every finite-dimensional bipartite state
     (∀ (dA dB : ℕ) (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ),
       IsDensityMatrix ρ → sepFidelity ρ = concaveRoofLInfty ρ) ∧
-    -- (4) Eqs. (7.11), (8.11): binary-simplex right derivative and sharp threshold at E_F(ρ)
+    -- (4) Eq. (A.11): binary-simplex right derivative and sharp threshold at E_F(ρ)
     (∀ (dA dB : ℕ) (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ),
       dA ≤ 2 → IsDensityMatrix ρ →
       (∀ t : ℝ, 0 < t → t < 1 →

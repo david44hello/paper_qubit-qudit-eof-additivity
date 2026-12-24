@@ -2,12 +2,12 @@
 module
 
 public import Mathlib
-public import QubitAdditivity.Core
+public import QubitAdditivity.LimitFormulas
 
 /-!
 # Entrywise Monotonicity for Nonnegative Two-Row Matrices & Section 4 Derivative Engine
 
-Unconditional proofs of:
+Proofs of:
 - Shared finite-dimensional spectral and Schmidt-eigenvalue identities (`Matrix.charpoly_mul_comm'`
   nonzero eigenvalue bijection for `A * B` vs `B * A`, explicit `2 × 2` PSD eigenvalue formulas);
 - Lemma 5.1: entrywise monotonicity `0 ≤ A ≤ B → ‖A‖_{2r} ≤ ‖B‖_{2r}` for nonnegative `2 × N`
@@ -819,8 +819,8 @@ theorem eq49_branch_renyi_right_deriv (d : ℕ) (τ : Matrix (Fin d) (Fin d) ℂ
 
 end Section4Derivatives
 
-/-- **Headline Theorem 2:** Unconditional Two-Row Monotonicity (Lemma 5.1) and Section 4
-Derivative Engine (Eqs. (4.7)--(4.9)). -/
+/-- Two-row monotonicity (Lemma 5.1) and the right derivatives of Section 4
+(Eqs. (4.7)--(4.9)). -/
 theorem sec4_sec5_two_row_monotonicity_and_derivative :
     (∀ (N : ℕ) (A B : Matrix (Fin 2) (Fin N) ℝ),
       (∀ i j, 0 ≤ A i j ∧ A i j ≤ B i j) →

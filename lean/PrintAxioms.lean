@@ -1,15 +1,31 @@
-/- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
 public import QubitAdditivity
 
-#print axioms QubitAdditivity.sec3_fuchs_caves_and_polar_matching
-#print axioms QubitAdditivity.sec4_sec5_two_row_monotonicity_and_derivative
-#print axioms QubitAdditivity.sec7_concave_roof_duality_and_fidelity
-#print axioms QubitAdditivity.thm8_werner_holevo_sharpness
-#print axioms QubitAdditivity.thm1_strong_superadditivity_and_cost
-#print axioms QubitAdditivity.thm2_all_order_schatten_multiplicativity
-#print axioms QubitAdditivity.thm3_holevo_and_classical_capacity
-#print axioms QubitAdditivity.thm4_sandwiched_renyi_and_strong_converse
-#print axioms QubitAdditivity.thm5_thm6_concave_roof_and_sim_cost
-#print axioms QubitAdditivity.thm7_separable_hilbert_extension
+#check @QubitAdditivity.theorem_1_1
+#print axioms QubitAdditivity.theorem_1_1
+#check @QubitAdditivity.theorem_1_2
+#print axioms QubitAdditivity.theorem_1_2
+#check @QubitAdditivity.theorem_1_3_superadditivity
+#print axioms QubitAdditivity.theorem_1_3_superadditivity
+#check @QubitAdditivity.theorem_1_3_capacity
+#print axioms QubitAdditivity.theorem_1_3_capacity
+#check @QubitAdditivity.theorem_1_3_energy_constrained
+#print axioms QubitAdditivity.theorem_1_3_energy_constrained
+#check @QubitAdditivity.theorem_1_4
+#print axioms QubitAdditivity.theorem_1_4
+#check @QubitAdditivity.theorem_1_5_multiplicativity
+#print axioms QubitAdditivity.theorem_1_5_multiplicativity
+#check @QubitAdditivity.theorem_1_5_dilution
+#print axioms QubitAdditivity.theorem_1_5_dilution
+#check @QubitAdditivity.theorem_1_6
+#print axioms QubitAdditivity.theorem_1_6
+#check @QubitAdditivity.theorem_1_7_superadditivity
+#print axioms QubitAdditivity.theorem_1_7_superadditivity
+#check @QubitAdditivity.theorem_1_7_cost
+#print axioms QubitAdditivity.theorem_1_7_cost
+#check @QubitAdditivity.theorem_1_7_norm_roof
+#print axioms QubitAdditivity.theorem_1_7_norm_roof
+#check @QubitAdditivity.theorem_1_8
+#print axioms QubitAdditivity.theorem_1_8

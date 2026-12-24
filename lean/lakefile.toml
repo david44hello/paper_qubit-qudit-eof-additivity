@@ -1,6 +1,11 @@
 name = "qubit_qudit_eof_additivity"
 version = "0.1.0"
-defaultTargets = ["QubitAdditivity"]
+defaultTargets = ["QubitAdditivity", "RegistrySolution"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
 
 [[require]]
 name = "mathlib"
@@ -10,7 +15,8 @@ rev = "v4.35.0"
 [[lean_lib]]
 name = "QubitAdditivity"
 
-[leanOptions]
-autoImplicit = false
-relaxedAutoImplicit = false
-linter.missingDocs = false
+[[lean_lib]]
+name = "RegistryChallenge"
+
+[[lean_lib]]
+name = "RegistrySolution"

@@ -3,6 +3,7 @@ module
 
 public import Mathlib
 public import QubitAdditivity.Core
+public import QubitAdditivity.Auxiliary
 public import QubitAdditivity.TwoRowAnalysis
 public import QubitAdditivity.Matching
 public import QubitAdditivity.EntanglementOfFormation
@@ -19,8 +20,7 @@ Proves Theorem 1.4 (`thm4_sandwiched_renyi_and_strong_converse`) from
   and pure-state sufficiency `sup_ρ D̃_α(Φ_V(ρ) ‖ σ) = (α / (α - 1)) log ν_α(V_σ)`;
 - Strong additivity `χ_α^*(V ⊗ W) = χ_α^*(V) + χ_α^*(W)`, single-letter regularized capacity
   `C_α(V) = χ_α^*(V)`, `C_α(V ⊗ W) = χ_α^*(V) + C_α(W)` for `dB ≤ 2 ∨ dE ≤ 2`;
-- Exact single-letter classical strong-converse exponent `E_{sc,c}(R, V)` and vanishing for
-  `R ≤ χ(V)`.
+- The single-letter form of the formula for the strong-converse exponent.
 -/
 
 @[expose] public section
@@ -412,7 +412,7 @@ private lemma sr_outputFilter_cpTensorFin {dA dB dE dA' dB' dE' : ℕ}
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun b1' _ => Finset.sum_congr rfl fun b2' _ => by ring
 
-private lemma sr_pos_dOut_of_isCPTP {dA dB dE : ℕ}
+lemma sr_pos_dOut_of_isCPTP {dA dB dE : ℕ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ} (hV : IsCPTP V) (hdA : 0 < dA) :
     0 < dB := by
   by_contra h0
@@ -474,7 +474,7 @@ private lemma sr_schattenNorm_filtered_pos {dB : ℕ} {α : ℝ} (hα : 1 < α)
   exact Finset.single_le_sum (fun i _ => Real.rpow_nonneg (hermEigenvalues_nonneg hA_psd i) α)
     (Finset.mem_univ i0)
 
-private lemma sr_schattenNorm_filtered_lower {dB : ℕ} (hdB : 0 < dB) {α : ℝ} (hα : 1 < α)
+lemma sr_schattenNorm_filtered_lower {dB : ℕ} (hdB : 0 < dB) {α : ℝ} (hα : 1 < α)
     {τ σ : Matrix (Fin dB) (Fin dB) ℂ} (hτ : IsDensityMatrix τ)
     (hσ_dm : IsDensityMatrix σ) (hσ : σ.PosDef) :
     let s := (1 - α) / (2 * α)
@@ -606,17 +606,17 @@ private lemma sr_sSup_sandwichedRenyi_eq_log_nuR {dA dB dE : ℕ} {α : ℝ} (h�
     {σ : Matrix (Fin dB) (Fin dB) ℂ} (hσ : σ.PosDef) :
     let s := (1 - α) / (2 * α)
     sSup { v : ℝ | ∃ ρ : Matrix (Fin dA) (Fin dA) ℂ,
-      IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank α (cpApply V ρ) σ } =
+      IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv α (cpApply V ρ) σ } =
       (α / (α - 1)) * Real.log (nuR α (sr_outputFilter (psdPower s σ) V)) := by
   intro s
   set Vσ := sr_outputFilter (psdPower s σ) V
   set S := { v : ℝ | ∃ ρ : Matrix (Fin dA) (Fin dA) ℂ,
-    IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank α (cpApply V ρ) σ }
+    IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv α (cpApply V ρ) σ }
   have hnu_pos : 0 < nuR α Vσ := sr_nuR_outputFilter_pos hα hV hdA hσ
   have hc_pos : 0 < α / (α - 1) := div_pos (by linarith) (by linarith)
   have hS_ne : S.Nonempty := by
     let ψ0 : Fin dA → ℂ := Pi.single ⟨0, hdA⟩ 1
-    exact ⟨sandwichedRenyiDivFullRank α (cpApply V (pureProj ψ0)) σ,
+    exact ⟨sandwichedRenyiDiv α (cpApply V (pureProj ψ0)) σ,
       pureProj ψ0, pureProj_isDensityMatrix (sr_unitVec_basis hdA), rfl⟩
   have hupper : ∀ v ∈ S, v ≤ (α / (α - 1)) * Real.log (nuR α Vσ) := by
     rintro v ⟨ρ, hρ, rfl⟩
@@ -659,7 +659,7 @@ private lemma sr_sSup_sandwichedRenyi_eq_log_nuR {dA dB dE : ℕ} {α : ℝ} (h�
         _ = nuR α Vσ := by rw [ht_sum, one_mul]
     have hnorm_pos : 0 < schattenNorm α (psdPower s σ * cpApply V ρ * psdPower s σ) :=
       sr_schattenNorm_filtered_pos hα (cpApply_isDensityMatrix hV hρ) hσ
-    unfold sandwichedRenyiDivFullRank
+    unfold sandwichedRenyiDiv
     dsimp only
     exact mul_le_mul_of_nonneg_left (Real.log_le_log hnorm_pos hnorm_le) (le_of_lt hc_pos)
   have hS_bdd : BddAbove S := ⟨(α / (α - 1)) * Real.log (nuR α Vσ), hupper⟩
@@ -681,10 +681,10 @@ private lemma sr_sSup_sandwichedRenyi_eq_log_nuR {dA dB dE : ℕ} {α : ℝ} (h�
     exact ⟨schattenNorm α (cpApply Vσ (pureProj ψ0)), ψ0, sr_unitVec_basis hdA, rfl⟩
   obtain ⟨u, ⟨ψ, hψ, rfl⟩, hu⟩ :=
     (lt_csSup_iff (nuR_bddAbove α (le_of_lt hα) Vσ) hnu_ne).mp hexp_lt
-  have hmem : sandwichedRenyiDivFullRank α (cpApply V (pureProj ψ)) σ ∈ S :=
+  have hmem : sandwichedRenyiDiv α (cpApply V (pureProj ψ)) σ ∈ S :=
     ⟨pureProj ψ, pureProj_isDensityMatrix hψ, rfl⟩
-  have hlt_v : c < sandwichedRenyiDivFullRank α (cpApply V (pureProj ψ)) σ := by
-    unfold sandwichedRenyiDivFullRank
+  have hlt_v : c < sandwichedRenyiDiv α (cpApply V (pureProj ψ)) σ := by
+    unfold sandwichedRenyiDiv
     dsimp only
     have hfilt : psdPower s σ * cpApply V (pureProj ψ) * psdPower s σ = cpApply Vσ (pureProj ψ) := by
       rw [sr_cpApply_outputFilter, (psdPower_isHermitian s σ).eq]
@@ -697,12 +697,12 @@ private lemma sr_sSup_sandwichedRenyi_eq_log_nuR {dA dB dE : ℕ} {α : ℝ} (h�
     rwa [← mul_assoc, hcancel, one_mul] at hmul
   exact lt_of_lt_of_le hlt_v (le_csSup hS_bdd hmem)
 
-private lemma sr_chiStar_radius_bddBelow {dA dB dE : ℕ} {α : ℝ} (hα : 1 < α)
+lemma sr_chiStar_radius_bddBelow {dA dB dE : ℕ} {α : ℝ} (hα : 1 < α)
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ} (hV : IsCPTP V) (hdA : 0 < dA) :
     BddBelow { u : ℝ | ∃ σ : Matrix (Fin dB) (Fin dB) ℂ,
       IsDensityMatrix σ ∧ σ.PosDef ∧
       u = sSup { v : ℝ | ∃ ρ : Matrix (Fin dA) (Fin dA) ℂ,
-        IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank α (cpApply V ρ) σ } } := by
+        IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv α (cpApply V ρ) σ } } := by
   have hdB : 0 < dB := sr_pos_dOut_of_isCPTP hV hdA
   refine ⟨(α / (α - 1)) * Real.log ((1 : ℝ) / dB), ?_⟩
   rintro u ⟨σ, hσ_dm, hσ_pd, rfl⟩
@@ -722,12 +722,12 @@ private lemma sr_chiStar_radius_bddBelow {dA dB dE : ℕ} {α : ℝ} (hα : 1 < 
     le_csSup (nuR_bddAbove α (le_of_lt hα) _) ⟨ψ0, hψ0, rfl⟩
   exact Real.log_le_log (by positivity) (le_trans h1 h2)
 
-private lemma sr_chiStar_radius_nonempty {dA dB dE : ℕ} {α : ℝ}
+lemma sr_chiStar_radius_nonempty {dA dB dE : ℕ} {α : ℝ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ} (hV : IsCPTP V) (hdA : 0 < dA) :
     { u : ℝ | ∃ σ : Matrix (Fin dB) (Fin dB) ℂ,
       IsDensityMatrix σ ∧ σ.PosDef ∧
       u = sSup { v : ℝ | ∃ ρ : Matrix (Fin dA) (Fin dA) ℂ,
-        IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank α (cpApply V ρ) σ } }.Nonempty := by
+        IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv α (cpApply V ρ) σ } }.Nonempty := by
   have hdB : 0 < dB := sr_pos_dOut_of_isCPTP hV hdA
   have hdB_pos : (0 : ℝ) < dB := Nat.cast_pos.mpr hdB
   let σ : Matrix (Fin dB) (Fin dB) ℂ := (((1 : ℝ) / dB : ℝ) : ℂ) • (1 : Matrix (Fin dB) (Fin dB) ℂ)
@@ -854,16 +854,16 @@ lemma sr_isStinespringReindex_cpTensorPow_prod {dA dB dE dA' dB' dE' : ℕ}
         (sr_isStinespringReindex_cpTensorFin ih (sr_isStinespringReindex_refl (cpTensorFin V W)))
         (sr_isStinespringReindex_cpTensorFin_interchange (cpTensorPow V n) (cpTensorPow W n) V W)
 
-/-- `sr.chiStar` is invariant under Stinespring input/output/environment reindexing. -/
-private lemma sr_chiStar_reindex (sr : SandwichedRenyiInterface) {α : ℝ} (hα : 1 < α)
+/-- `fullRankRadius` is invariant under Stinespring input/output/environment reindexing. -/
+lemma fullRankRadius_reindex {α : ℝ} (hα : 1 < α)
     {dA dB dE dA' dB' dE' : ℕ}
     {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ}
     {V' : Matrix (Fin dB' × Fin dE') (Fin dA') ℂ}
     (hV : IsCPTP V) (hV' : IsCPTP V') (hdA : 0 < dA) (hdA' : 0 < dA')
     (hre : IsStinespringReindex V V') :
-    sr.chiStar α V' = sr.chiStar α V := by
+    fullRankRadius α V' = fullRankRadius α V := by
   obtain ⟨eA, eB, eE, hVeq⟩ := hre
-  rw [sr.hChiStar_radius α hα V' hV' hdA', sr.hChiStar_radius α hα V hV hdA]
+  unfold fullRankRadius
   have hcp : ∀ (ρ : Matrix (Fin dA) (Fin dA) ℂ),
       cpApply V' (Matrix.reindex eA eA ρ) = Matrix.reindex eB eB (cpApply V ρ) := by
     intro ρ
@@ -877,10 +877,10 @@ private lemma sr_chiStar_reindex (sr : SandwichedRenyiInterface) {α : ℝ} (hα
     rw [← eA.sum_comp]
     simp
   have hdiv : ∀ (τ σ : Matrix (Fin dB) (Fin dB) ℂ), σ.IsHermitian →
-      sandwichedRenyiDivFullRank α (Matrix.reindex eB eB τ) (Matrix.reindex eB eB σ) =
-        sandwichedRenyiDivFullRank α τ σ := by
+      sandwichedRenyiDiv α (Matrix.reindex eB eB τ) (Matrix.reindex eB eB σ) =
+        sandwichedRenyiDiv α τ σ := by
     intro τ σ hσ
-    unfold sandwichedRenyiDivFullRank
+    unfold sandwichedRenyiDiv
     dsimp only
     rw [sr_psdPower_reindex eB hσ, ← sr_reindex_mul, ← sr_reindex_mul,
       schattenNorm_reindex eB eB _ (by linarith)]
@@ -934,11 +934,21 @@ private lemma sr_chiStar_reindex (sr : SandwichedRenyiInterface) {α : ℝ} (hα
       refine ⟨ρ, hρ_dm, ?_⟩
       rw [← hρ_eq, hcp ρ, hdiv (cpApply V ρ) σ hσ_pd.isHermitian]
 
+lemma sr_chiStar_reindex (sr : SandwichedLaws) {α : ℝ} (hα : 1 < α)
+    {dA dB dE dA' dB' dE' : ℕ}
+    {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ}
+    {V' : Matrix (Fin dB' × Fin dE') (Fin dA') ℂ}
+    (hV : IsCPTP V) (hV' : IsCPTP V') (hdA : 0 < dA) (hdA' : 0 < dA')
+    (hre : IsStinespringReindex V V') :
+    sr.chiStar α V' = sr.chiStar α V := by
+  rw [sr.hChiStar_radius α hα V' hV' hdA', sr.hChiStar_radius α hα V hV hdA]
+  exact fullRankRadius_reindex hα hV hV' hdA hdA' hre
+
 /-- Uniform-state upper bound `χ_α^*(V) ≤ log dB` for all `α > 1`. -/
-private lemma sr_chiStar_le_log_dim (sr : SandwichedRenyiInterface) {α : ℝ} (hα : 1 < α)
+lemma fullRankRadius_le_log_dim {α : ℝ} (hα : 1 < α)
     {dA dB dE : ℕ} {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ}
     (hV : IsCPTP V) (hdA : 0 < dA) :
-    sr.chiStar α V ≤ Real.log (dB : ℝ) := by
+    fullRankRadius α V ≤ Real.log (dB : ℝ) := by
   have hdB : 0 < dB := sr_pos_dOut_of_isCPTP hV hdA
   have hdB_pos : (0 : ℝ) < dB := Nat.cast_pos.mpr hdB
   let σ : Matrix (Fin dB) (Fin dB) ℂ := (((1 : ℝ) / dB : ℝ) : ℂ) • (1 : Matrix (Fin dB) (Fin dB) ℂ)
@@ -948,7 +958,7 @@ private lemma sr_chiStar_le_log_dim (sr : SandwichedRenyiInterface) {α : ℝ} (
     simp only [σ, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
     have hne : ((dB : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hdB_pos)
     push_cast; field_simp
-  rw [sr.hChiStar_radius α hα V hV hdA]
+  unfold fullRankRadius
   refine le_trans (csInf_le (sr_chiStar_radius_bddBelow hα hV hdA) ⟨σ, hσ_dm, hσ_pd, rfl⟩) ?_
   rw [sr_sSup_sandwichedRenyi_eq_log_nuR hα hV hdA hσ_pd]
   set s := (1 - α) / (2 * α)
@@ -1003,7 +1013,7 @@ private lemma sr_chiStar_le_log_dim (sr : SandwichedRenyiInterface) {α : ℝ} (
 Strong-Converse Exponent, Section 6.2).** -/
 theorem thm4_sandwiched_renyi_and_strong_converse :
     VuongTwoRowCompression →
-      ∀ (sr : SandwichedRenyiInterface) (α : ℝ), 1 < α →
+      ∀ (sr : SandwichedLaws) (α : ℝ), 1 < α →
       ∀ (dA dB dE dA' dB' dE' : ℕ)
         (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ)
         (W : Matrix (Fin dB' × Fin dE') (Fin dA') ℂ),
@@ -1012,11 +1022,10 @@ theorem thm4_sandwiched_renyi_and_strong_converse :
         sr.chiStar α (cpTensorFin V W) = sr.chiStar α V + sr.chiStar α W ∧
         sr.CAlpha α V = sr.chiStar α V ∧
         sr.CAlpha α (cpTensorFin V W) = sr.chiStar α V + sr.CAlpha α W ∧
-        -- Eq. (1.11): exact single-letter classical strong-converse exponent & vanishing below χ(N)
+        -- Eq. (1.11): single-letter form of the strong-converse exponent
         (∀ R : ℝ, 0 ≤ R →
           sr.Esc R V =
-            sSup { u : ℝ | ∃ β : ℝ, 1 < β ∧ u = ((β - 1) / β) * (R - sr.chiStar β V) } ∧
-          (R ≤ holevoCap V → sr.Esc R V = 0)) := by
+            sSup { u : ℝ | ∃ β : ℝ, 1 < β ∧ u = ((β - 1) / β) * (R - sr.chiStar β V) }) := by
   intro hVuong sr α hα dA dB dE dA' dB' dE' V W hV hW hdim hdA hdA'
   have hNuRMult :
       ∀ (dIn dOut dE0 dIn' dOut' dE0' : ℕ)
@@ -1050,7 +1059,7 @@ theorem thm4_sandwiched_renyi_and_strong_converse :
         rw [reindex_trace, sr_trace_kronecker, hσ1_dm.2, hσ2_dm.2, mul_one]
       have hle_inf : sr.chiStar β (cpTensorFin V U) ≤
           sSup { v : ℝ | ∃ ρ : Matrix (Fin (dA * dUIn)) (Fin (dA * dUIn)) ℂ,
-            IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank β (cpApply (cpTensorFin V U) ρ) σ12 } := by
+            IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv β (cpApply (cpTensorFin V U) ρ) σ12 } := by
         rw [sr.hChiStar_radius β hβ (cpTensorFin V U) hVU hdVU]
         exact csInf_le (sr_chiStar_radius_bddBelow hβ hVU hdVU) ⟨σ12, hσ12_dm, hσ12_pd, rfl⟩
       rw [sr_sSup_sandwichedRenyi_eq_log_nuR hβ hVU hdVU hσ12_pd] at hle_inf
@@ -1075,7 +1084,7 @@ theorem thm4_sandwiched_renyi_and_strong_converse :
         sInf { u : ℝ | ∃ σ1 : Matrix (Fin dB) (Fin dB) ℂ,
           IsDensityMatrix σ1 ∧ σ1.PosDef ∧
           u = sSup { v : ℝ | ∃ ρ : Matrix (Fin dA) (Fin dA) ℂ,
-            IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank β (cpApply V ρ) σ1 } } := by
+            IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv β (cpApply V ρ) σ1 } } := by
       intro σ2 hσ2_dm hσ2_pd
       refine le_csInf (sr_chiStar_radius_nonempty hV hdA) ?_
       rintro u ⟨σ1, hσ1_dm, hσ1_pd, rfl⟩
@@ -1085,11 +1094,11 @@ theorem thm4_sandwiched_renyi_and_strong_converse :
         sInf { u : ℝ | ∃ σ1 : Matrix (Fin dB) (Fin dB) ℂ,
           IsDensityMatrix σ1 ∧ σ1.PosDef ∧
           u = sSup { v : ℝ | ∃ ρ : Matrix (Fin dA) (Fin dA) ℂ,
-            IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank β (cpApply V ρ) σ1 } } ≤
+            IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv β (cpApply V ρ) σ1 } } ≤
         sInf { u : ℝ | ∃ σ2 : Matrix (Fin dUOut) (Fin dUOut) ℂ,
           IsDensityMatrix σ2 ∧ σ2.PosDef ∧
           u = sSup { v : ℝ | ∃ ρ : Matrix (Fin dUIn) (Fin dUIn) ℂ,
-            IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank β (cpApply U ρ) σ2 } } := by
+            IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv β (cpApply U ρ) σ2 } } := by
       refine le_csInf (sr_chiStar_radius_nonempty hU hdUIn) ?_
       rintro u ⟨σ2, hσ2_dm, hσ2_pd, rfl⟩
       rw [sr_sSup_sandwichedRenyi_eq_log_nuR hβ hU hdUIn hσ2_pd]
@@ -1214,49 +1223,7 @@ theorem thm4_sandwiched_renyi_and_strong_converse :
       constructor
       · rintro ⟨β, hβ, rfl⟩; exact ⟨β, hβ, by rw [hCAlpha_V β hβ]⟩
       · rintro ⟨β, hβ, rfl⟩; exact ⟨β, hβ, by rw [hCAlpha_V β hβ]⟩
-    refine ⟨hEsc, fun hRle => ?_⟩
-    rw [hEsc]
-    set T := { u : ℝ | ∃ β : ℝ, 1 < β ∧ u = ((β - 1) / β) * (R - sr.chiStar β V) }
-    have hT_ne : T.Nonempty := ⟨((2 - 1) / 2) * (R - sr.chiStar 2 V), 2, by norm_num, rfl⟩
-    have hT_le0 : ∀ u ∈ T, u ≤ 0 := by
-      rintro u ⟨β, hβ, rfl⟩
-      have hge := sr.hChiStar_ge_holevo β hβ V hV hdA
-      exact mul_nonpos_of_nonneg_of_nonpos (div_nonneg (by linarith) (by linarith)) (by linarith)
-    have hT_bdd : BddAbove T := ⟨0, hT_le0⟩
-    refine le_antisymm (csSup_le hT_ne hT_le0) ?_
-    refine le_of_forall_lt fun c hc => ?_
-    have hB_le : ∀ β : ℝ, 1 < β → ((β - 1) / β) * (R - Real.log (dB : ℝ)) ≤ sSup T := by
-      intro β hβ
-      have hle_log := sr_chiStar_le_log_dim sr hβ hV hdA
-      have h1 : ((β - 1) / β) * (R - Real.log (dB : ℝ)) ≤ ((β - 1) / β) * (R - sr.chiStar β V) :=
-        mul_le_mul_of_nonneg_left (by linarith) (div_nonneg (by linarith) (by linarith))
-      exact le_trans h1 (le_csSup hT_bdd ⟨β, hβ, rfl⟩)
-    by_cases hM : 0 ≤ R - Real.log (dB : ℝ)
-    · have h2 := hB_le 2 (by norm_num)
-      have hnn : 0 ≤ ((2 - 1 : ℝ) / 2) * (R - Real.log (dB : ℝ)) := by positivity
-      linarith
-    · push Not at hM
-      set M : ℝ := Real.log (dB : ℝ) - R
-      have hM_pos : 0 < M := by linarith
-      set δ : ℝ := (-c) / (2 * M)
-      have hδ_pos : 0 < δ := div_pos (by linarith) (by linarith)
-      set β : ℝ := 1 + δ
-      have hβ : 1 < β := by linarith
-      have hbound : c < ((β - 1) / β) * (R - Real.log (dB : ℝ)) := by
-        have h1 : (β - 1) / β < δ := by
-          have hβ_pos : 0 < β := by linarith
-          rw [div_lt_iff₀ hβ_pos]
-          have hsub : β - 1 = δ := by dsimp only [β]; ring
-          rw [hsub]
-          nlinarith
-        have h2 : ((β - 1) / β) * M < δ * M := mul_lt_mul_of_pos_right h1 hM_pos
-        have h3 : δ * M = -c / 2 := by
-          dsimp only [δ]
-          field_simp
-        have h4 : ((β - 1) / β) * (R - Real.log (dB : ℝ)) = -(((β - 1) / β) * M) := by
-          dsimp only [M]; ring
-        linarith
-      exact lt_of_lt_of_le hbound (hB_le β hβ)
+    exact hEsc
 
 end SandwichedRenyiHelpers
 

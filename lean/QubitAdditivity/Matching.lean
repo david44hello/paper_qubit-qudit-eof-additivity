@@ -2,13 +2,13 @@
 module
 
 public import Mathlib
-public import QubitAdditivity.Core
+public import QubitAdditivity.LimitFormulas
 public import QubitAdditivity.TwoRowAnalysis
 
 /-!
 # Matching the Fuchs--Caves Basis and Polar-Unitary Purifier Ensemble (Section 3)
 
-Unconditional proofs of:
+Proofs of:
 - Shared functional-calculus (`psdPower`), unitary spectral invariance, Klein's inequality,
   concavity of von Neumann entropy, and PSD Schatten triangle inequalities;
 - Polar decomposition (`W * Z = |Z|` with unitary `W`) and Cayley-transform unitary

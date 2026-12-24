@@ -3,6 +3,7 @@ module
 
 public import Mathlib
 public import QubitAdditivity.Core
+public import QubitAdditivity.Auxiliary
 public import QubitAdditivity.TwoRowAnalysis
 public import QubitAdditivity.Matching
 
@@ -16,7 +17,7 @@ Proves:
 - Theorem 1.1(1) (mixed-state strong superadditivity for `dA ≤ 2`);
 - Theorem 1.1(2) (strong additivity `E_F(ρ ⊗ σ) = E_F(ρ) + E_F(σ)` for `dA ≤ 2`);
 - Theorem 1.1(3) (exact entanglement cost `E_C(ρ) = E_F(ρ)` and `E_C(ρ ⊗ σ) = E_F(ρ) + E_C(σ)`
-  via `EntanglementCostRegularization`).
+  from the laws of the regularized formula in `Auxiliary.lean`).
 -/
 
 @[expose] public section
@@ -1825,9 +1826,10 @@ theorem thm1_2_strong_additivity (hVuong : VuongTwoRowCompression)
     rw [marginalAB_bipartiteTensor ρ hσ.2, marginalA'B'_bipartiteTensor hρ.2 σ] at hsup
     exact hsup
 
-private def trivialOneState : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) ℂ := fun _ _ => 1
+/-- The one-dimensional state. -/
+def trivialOneState : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) ℂ := fun _ _ => 1
 
-private lemma trivialOneState_isDensityMatrix : IsDensityMatrix trivialOneState := by
+lemma trivialOneState_isDensityMatrix : IsDensityMatrix trivialOneState := by
   refine ⟨?_, ?_⟩
   · have h1 : trivialOneState = pureProj (fun _ : Fin 1 × Fin 1 => (1 : ℂ)) := by
       ext p q; simp [trivialOneState, pureProj]
@@ -1837,7 +1839,7 @@ private lemma trivialOneState_isDensityMatrix : IsDensityMatrix trivialOneState 
     rw [Fintype.sum_prod_type]
     simp
 
-private lemma entanglementOfFormation_bipartiteTensorFin_unit_left {dA dB : ℕ}
+lemma entanglementOfFormation_bipartiteTensorFin_unit_left {dA dB : ℕ}
     (ω : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
     entanglementOfFormation (bipartiteTensorFin trivialOneState ω) =
       entanglementOfFormation ω := by
@@ -1852,7 +1854,7 @@ private lemma entanglementOfFormation_bipartiteTensorFin_unit_left {dA dB : ℕ}
   rw [heq]
   exact entanglementOfFormation_reindex _ _ ω
 
-private lemma entanglementOfFormation_bipartiteTensorFin_unit_right {dA dB : ℕ}
+lemma entanglementOfFormation_bipartiteTensorFin_unit_right {dA dB : ℕ}
     (ω : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
     entanglementOfFormation (bipartiteTensorFin ω trivialOneState) =
       entanglementOfFormation ω := by
@@ -1868,7 +1870,7 @@ private lemma entanglementOfFormation_bipartiteTensorFin_comm {dA dB dA' dB' : �
   rw [entanglementOfFormation_bipartiteTensorFin, entanglementOfFormation_bipartiteTensorFin]
   exact entanglementOfFormation_bipartiteTensor_comm ρ σ
 
-private lemma entanglementOfFormation_bipartiteTensorFin_assoc {d1 d2 d3 e1 e2 e3 : ℕ}
+lemma entanglementOfFormation_bipartiteTensorFin_assoc {d1 d2 d3 e1 e2 e3 : ℕ}
     (A : Matrix (Fin d1 × Fin e1) (Fin d1 × Fin e1) ℂ)
     (B : Matrix (Fin d2 × Fin e2) (Fin d2 × Fin e2) ℂ)
     (C : Matrix (Fin d3 × Fin e3) (Fin d3 × Fin e3) ℂ) :
@@ -1888,7 +1890,7 @@ private lemma entanglementOfFormation_bipartiteTensorFin_assoc {d1 d2 d3 e1 e2 e
   rw [heq]
   exact (entanglementOfFormation_reindex fA fB _).symm
 
-private lemma entanglementOfFormation_bipartiteTensorFin_swap12 {d1 d2 d3 e1 e2 e3 : ℕ}
+lemma entanglementOfFormation_bipartiteTensorFin_swap12 {d1 d2 d3 e1 e2 e3 : ℕ}
     (A : Matrix (Fin d1 × Fin e1) (Fin d1 × Fin e1) ℂ)
     (B : Matrix (Fin d2 × Fin e2) (Fin d2 × Fin e2) ℂ)
     (C : Matrix (Fin d3 × Fin e3) (Fin d3 × Fin e3) ℂ) :
@@ -1919,7 +1921,7 @@ private lemma entanglementOfFormation_bipartiteTensorFin_swap12 {d1 d2 d3 e1 e2 
   rw [heq]
   exact (entanglementOfFormation_reindex gA gB _).symm
 
-private lemma entanglementOfFormation_bipartiteTensorFin_assoc_right {d1 d2 d3 d4 e1 e2 e3 e4 : ℕ}
+lemma entanglementOfFormation_bipartiteTensorFin_assoc_right {d1 d2 d3 d4 e1 e2 e3 e4 : ℕ}
     (A : Matrix (Fin d1 × Fin e1) (Fin d1 × Fin e1) ℂ)
     (B : Matrix (Fin d2 × Fin e2) (Fin d2 × Fin e2) ℂ)
     (C : Matrix (Fin d3 × Fin e3) (Fin d3 × Fin e3) ℂ)
@@ -2000,7 +2002,7 @@ private lemma entanglementOfFormation_pow_peel (hVuong : VuongTwoRowCompression)
 /-- **5. Theorem 1.1 (Strong Superadditivity of Entanglement of Formation and Exact Entanglement
 Cost, Section 4).**
 Parts (1)--(2) and Proposition 4.1 depend solely on `VuongTwoRowCompression`; part (3) combines
-part (2) with `[HHT01, Theorem 1]` (`EntanglementCostRegularization`). -/
+part (2) with the law of the entanglement cost. -/
 theorem thm1_strong_superadditivity_and_cost :
     VuongTwoRowCompression →
       -- Proposition 4.1 (pure-state strong superadditivity)
@@ -2023,8 +2025,8 @@ theorem thm1_strong_superadditivity_and_cost :
         dA ≤ 2 → IsDensityMatrix ρ → IsDensityMatrix σ →
         entanglementOfFormation (bipartiteTensor ρ σ) =
           entanglementOfFormation ρ + entanglementOfFormation σ) ∧
-      -- Theorem 1.1(3) (exact entanglement cost via [HHT01])
-      (∀ (ec : EntanglementCostRegularization) (dA dB dA' dB' : ℕ)
+      -- Theorem 1.1(3) (entanglement cost)
+      (∀ (ec : CostLaws) (dA dB dA' dB' : ℕ)
         (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
         (σ : Matrix (Fin dA' × Fin dB') (Fin dA' × Fin dB') ℂ),
         dA ≤ 2 → IsDensityMatrix ρ → IsDensityMatrix σ →

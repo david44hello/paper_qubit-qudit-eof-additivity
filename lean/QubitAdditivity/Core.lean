@@ -4,21 +4,9 @@ module
 public import Mathlib
 
 /-!
-# Core Definitions and Typed Interfaces for One-Qubit Quantum Additivity
+# Definitions
 
-Concrete finite-dimensional complex matrix definitions (`Matrix (Fin d) (Fin d) ℂ`) for:
-- Density matrices, pure projectors, partial traces, Kronecker and bipartite tensor products,
-  and `n`-fold tensor powers;
-- Spectral eigenvalues, functional-calculus powers `psdPower s A` (supported on `supp(A)`),
-  Schatten `p`-norms (`1 ≤ p ≤ ∞`), von Neumann entropy, and Rényi-`r` entropy;
-- Entanglement of formation `E_F`, concave-roof Schatten functional `L_r` (`1 ≤ r ≤ ∞`),
-  separable states, squared Uhlmann fidelity, `F_sep`, `E_G^{log}`, and `E_G`;
-- Finite-dimensional Stinespring completely positive maps (`cpApply`, `cpComp`, `IsCPTP`),
-  maximum output Schatten norms `ν_r`, minimum output Rényi entropies `S_{r,min}`,
-  output-entropy convex closure `Shat_N`, and unconstrained/energy-constrained Holevo quantities;
-- Explicit single matrix-analytic input `VuongTwoRowCompression` (Vuong 2026, Theorem 1.1) and
-  minimal typed interfaces for cited asymptotic operational regularizations and the separable
-  infinite-dimensional extension.
+All definitions that the compared statements use, in finite dimension.
 -/
 
 @[expose] public section
@@ -32,7 +20,8 @@ section BasicMatrixOps
 variable {α β γ δ : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
   [DecidableEq α] [DecidableEq β] [DecidableEq γ] [DecidableEq δ]
 
-/-- Rank-one projector `|ψ⟩⟨ψ|` associated with a vector `ψ : α → ℂ`. -/
+/-- The positive operator `|ψ⟩⟨ψ|` of a vector `ψ : α → ℂ`. It is the projector onto `ψ` if `ψ` is a
+unit vector. -/
 def pureProj (ψ : α → ℂ) : Matrix α α ℂ :=
   fun i j => ψ i * star (ψ j)
 
@@ -52,10 +41,6 @@ def ptraceR (ρ : Matrix (α × β) (α × β) ℂ) : Matrix α α ℂ :=
 def ptraceL (ρ : Matrix (α × β) (α × β) ℂ) : Matrix β β ℂ :=
   fun i j => ∑ k : α, ρ (k, i) (k, j)
 
-/-- Swap the two factors of a bipartite operator. -/
-def swapBipartite (ρ : Matrix (α × β) (α × β) ℂ) : Matrix (β × α) (β × α) ℂ :=
-  fun p q => ρ (p.2, p.1) (q.2, q.1)
-
 /-- Marginal on `A × B` of a four-party operator on `(A × A') × (B × B')`. -/
 def marginalAB {α' β' : Type*} [Fintype α'] [Fintype β']
     (ρ : Matrix ((α × α') × (β × β')) ((α × α') × (β × β')) ℂ) :
@@ -73,25 +58,6 @@ def bipartiteTensor {α' β' : Type*}
     (ρ : Matrix (α × β) (α × β) ℂ) (σ : Matrix (α' × β') (α' × β') ℂ) :
     Matrix ((α × α') × (β × β')) ((α × α') × (β × β')) ℂ :=
   fun p q => ρ (p.1.1, p.2.1) (q.1.1, q.2.1) * σ (p.1.2, p.2.2) (q.1.2, q.2.2)
-
-/-- Bipartite tensor product on `Fin` indices via `finProdFinEquiv`. -/
-def bipartiteTensorFin {dA dB dA' dB' : ℕ}
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
-    (σ : Matrix (Fin dA' × Fin dB') (Fin dA' × Fin dB') ℂ) :
-    Matrix (Fin (dA * dA') × Fin (dB * dB')) (Fin (dA * dA') × Fin (dB * dB')) ℂ :=
-  fun p q =>
-    let a1 := finProdFinEquiv.symm p.1
-    let b1 := finProdFinEquiv.symm p.2
-    let a2 := finProdFinEquiv.symm q.1
-    let b2 := finProdFinEquiv.symm q.2
-    ρ (a1.1, b1.1) (a2.1, b2.1) * σ (a1.2, b1.2) (a2.2, b2.2)
-
-/-- `n`-fold bipartite tensor power `ρ^{\otimes n}` on `Fin (dA ^ n) × Fin (dB ^ n)`. -/
-def bipartiteTensorPow {dA dB : ℕ}
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
-    (n : ℕ) → Matrix (Fin (dA ^ n) × Fin (dB ^ n)) (Fin (dA ^ n) × Fin (dB ^ n)) ℂ
-  | 0 => fun _ _ => 1
-  | n + 1 => bipartiteTensorFin (bipartiteTensorPow ρ n) ρ
 
 end BasicMatrixOps
 
@@ -149,12 +115,12 @@ noncomputable def entanglementOfFormation (ρ : Matrix (α × β) (α × β) ℂ
   sInf { v : ℝ | ∃ (k : ℕ) (t : Fin k → ℝ) (ψ : Fin k → α × β → ℂ),
     IsPureDecomp ρ k t ψ ∧ v = ∑ j, t j * vnEntropy (ptraceR (pureProj (ψ j))) }
 
-/-- Concave-roof Schatten functional `L_r(ρ)` for finite `1 ≤ r < ∞` (Eq. (1.12), (7.1)). -/
+/-- Concave-roof Schatten functional `L_r(ρ)` for finite `1 ≤ r < ∞` (Eq. (1.12), (A.1)). -/
 noncomputable def concaveRoofL (r : ℝ) (ρ : Matrix (α × β) (α × β) ℂ) : ℝ :=
   sSup { v : ℝ | ∃ (k : ℕ) (t : Fin k → ℝ) (ψ : Fin k → α × β → ℂ),
     IsPureDecomp ρ k t ψ ∧ v = ∑ j, t j * schattenNorm r (ptraceR (pureProj (ψ j))) }
 
-/-- Concave-roof Schatten functional `L_∞(ρ)` (Eq. (1.12), (7.1)). -/
+/-- Concave-roof Schatten functional `L_∞(ρ)` (Eq. (1.12), (A.1)). -/
 noncomputable def concaveRoofLInfty (ρ : Matrix (α × β) (α × β) ℂ) : ℝ :=
   sSup { v : ℝ | ∃ (k : ℕ) (t : Fin k → ℝ) (ψ : Fin k → α × β → ℂ),
     IsPureDecomp ρ k t ψ ∧ v = ∑ j, t j * schattenInftyNorm (ptraceR (pureProj (ψ j))) }
@@ -195,15 +161,17 @@ variable {α β γ α' β' γ' : Type*}
 def cpApply (V : Matrix (β × γ) α ℂ) (X : Matrix α α ℂ) : Matrix β β ℂ :=
   ptraceR (V * X * Vᴴ)
 
-/-- Complementary completely positive map `Φ_V^c(X) = Tr_β(V X V*)`. -/
-def cpComp (V : Matrix (β × γ) α ℂ) (X : Matrix α α ℂ) : Matrix γ γ ℂ :=
-  ptraceL (V * X * Vᴴ)
+/-- Stinespring operator of the complementary map `X ↦ Tr_β(V X V*)`: the two output factors are
+exchanged. -/
+def complementary (V : Matrix (β × γ) α ℂ) : Matrix (γ × β) α ℂ :=
+  fun p a => V (p.2, p.1) a
 
 /-- Trace-preserving (CPTP / quantum channel) condition `V* V = I`. -/
 def IsCPTP (V : Matrix (β × γ) α ℂ) : Prop :=
   Vᴴ * V = 1
 
-/-- Tensor product of two Stinespring operators `V ⊗ W` grouped as `(β × β') × (γ × γ') ← α × α'`. -/
+/-- Tensor product of two Stinespring operators `V ⊗ W` grouped as `(β × β') × (γ × γ') ← α × α'`.
+-/
 def cpTensor (V : Matrix (β × γ) α ℂ) (W : Matrix (β' × γ') α' ℂ) :
     Matrix ((β × β') × (γ × γ')) (α × α') ℂ :=
   fun p q => V (p.1.1, p.2.1) q.1 * W (p.1.2, p.2.2) q.2
@@ -286,8 +254,14 @@ def additiveHamPow {dA : ℕ} (H : Matrix (Fin dA) (Fin dA) ℂ) :
   | 0 => 0
   | n + 1 => additiveHamFin (additiveHamPow H n) H
 
-/-- Sandwiched Rényi-`α` divergence `D̃_α(ρ ‖ σ)` for full-rank `σ > 0` and `α > 1` (Eq. (6.12)). -/
-noncomputable def sandwichedRenyiDivFullRank (α : ℝ) (ρ σ : Matrix β β ℂ) : ℝ :=
+/-- The support of `ρ` lies in the support of `σ`: the kernel of `σ` lies in the kernel of `ρ`. -/
+def SupportLe (ρ σ : Matrix β β ℂ) : Prop :=
+  ∀ v : β → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0
+
+/-- The finite formula for the sandwiched Rényi-`α` divergence `D̃_α(ρ ‖ σ)`, `α > 1` (Eq. (6.12)),
+with the negative power of `σ` on its support. It is the divergence only if `supp ρ ⊆ supp σ`.
+Otherwise the divergence is `∞`, and the infima over `σ` below leave these `σ` out. -/
+noncomputable def sandwichedRenyiDiv (α : ℝ) (ρ σ : Matrix β β ℂ) : ℝ :=
   let s := (1 - α) / (2 * α)
   (α / (α - 1)) * Real.log (schattenNorm α (psdPower s σ * ρ * psdPower s σ))
 
@@ -299,379 +273,439 @@ def channelWithRef (V : Matrix (β × γ) α ℂ) (ρ : Matrix (α × α') (α �
       V (p.1, e) a1 * ρ (a1, p.2) (a2, q.2) * star (V (q.1, e) a2)
 
 /-- Maximum single-copy entanglement of formation over pure inputs `max_ψ E_F((N ⊗ I_{A'})(ψ))`
-(Eq. (1.16), (7.14)). -/
+(Eq. (1.16), (A.14)). Theorem 1.6 shows that the supremum is a maximum. -/
 noncomputable def maxChannelEoF {dA dB dE : ℕ}
     (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) : ℝ :=
   sSup { u : ℝ | ∃ ψ : Fin dA × Fin dA → ℂ, isUnitVec ψ ∧
     u = entanglementOfFormation (channelWithRef V (pureProj ψ)) }
 
-/-- Input-filtered partial-trace CP map `Φ_H(X) = Tr_B(H^{-1/2} X H^{-1/2})` represented by
-its Stinespring operator `V_H : (A × B) → (A × B)` equal to `H^{-1/2}` (Eq. (7.3)). -/
-noncomputable def dualFilterStinespring (H : Matrix (α × β) (α × β) ℂ) :
-    Matrix (α × β) (α × β) ℂ :=
-  psdPower (-(1 / 2 : ℝ)) H
-
 end CPMapsAndChannels
-
-section Section3Objects
-
-/-- Given `|Ψ⟩ = |0⟩ ⊗ |u_0⟩ + |1⟩ ⊗ |u_1⟩` with coefficient matrices `U_0, U_1 : C → B`,
-the conditional operators `P_i = U_i U_i*`, scalars `p_i = Tr(P_i)`, trace norm
-`f = ‖√P_0 √P_1‖_1`, and `2 × 2` Gram matrix `G = [[p_0, f], [f, p_1]]` (Eqs. (3.3)--(3.4)). -/
-noncomputable def gramMatrixG {dB dC : ℕ}
-    (U0 U1 : Matrix (Fin dB) (Fin dC) ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  let P0 := U0 * U0ᴴ
-  let P1 := U1 * U1ᴴ
-  let p0 : ℂ := P0.trace
-  let p1 : ℂ := P1.trace
-  let f : ℂ := (schattenNorm 1 (psdPower (1 / 2) P0 * psdPower (1 / 2) P1) : ℂ)
-  !![p0, f; f, p1]
-
-/-- Reduced bipartite operator `ρ_{AB} = Tr_C |Ψ⟩⟨Ψ|` in `2 × 2` block form `[U_i U_j*]`
-(Eq. (3.2)). -/
-def reducedRhoAB {dB dC : ℕ}
-    (U0 U1 : Matrix (Fin dB) (Fin dC) ℂ) :
-    Matrix (Fin 2 × Fin dB) (Fin 2 × Fin dB) ℂ :=
-  fun p q =>
-    match p.1.val, q.1.val with
-    | 0, 0 => (U0 * U0ᴴ) p.2 q.2
-    | 0, _ => (U0 * U1ᴴ) p.2 q.2
-    | _, 0 => (U1 * U0ᴴ) p.2 q.2
-    | _, _ => (U1 * U1ᴴ) p.2 q.2
-
-end Section3Objects
 
 section WernerHolevoObjects
 
-/-- Three-dimensional alternating symbol `ε_{ijk}` with `ε_{012} = 1` (Section 9.1). -/
+/-- Three-dimensional alternating symbol `ε_{ijk}` with `ε_{012} = 1` (Appendix C.1). -/
 def eps3 (i j k : Fin 3) : ℂ :=
-  if (i.val = 0 ∧ j.val = 1 ∧ k.val = 2) ∨
-     (i.val = 1 ∧ j.val = 2 ∧ k.val = 0) ∨
-     (i.val = 2 ∧ j.val = 0 ∧ k.val = 1) then 1
-  else if (i.val = 0 ∧ j.val = 2 ∧ k.val = 1) ∨
-          (i.val = 2 ∧ j.val = 1 ∧ k.val = 0) ∨
-          (i.val = 1 ∧ j.val = 0 ∧ k.val = 2) then -1
+  if (i.val = 0 ∧ j.val = 1 ∧ k.val = 2) ∨ (i.val = 1 ∧ j.val = 2 ∧ k.val = 0) ∨
+      (i.val = 2 ∧ j.val = 0 ∧ k.val = 1) then 1
+  else if (i.val = 0 ∧ j.val = 2 ∧ k.val = 1) ∨ (i.val = 2 ∧ j.val = 1 ∧ k.val = 0) ∨
+      (i.val = 1 ∧ j.val = 0 ∧ k.val = 2) then -1
   else 0
 
 /-- Antisymmetric Stinespring isometry `V : ℂ³ → ℂ³ ⊗ ℂ³` of the Werner--Holevo channel `W_3`
-(Eq. (9.1)). -/
+(Eq. (C.1)). -/
 noncomputable def wernerHolevoV : Matrix (Fin 3 × Fin 3) (Fin 3) ℂ :=
   fun p i => ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * eps3 i p.1 p.2
 
 /-- Explicit closed form of the 3D Werner--Holevo channel `W_3(X) = (1/2)((Tr X) I_3 - X^T)`
-(Eq. (9.2)). -/
+(Eq. (C.2)). -/
 noncomputable def wernerHolevoChannel (X : Matrix (Fin 3) (Fin 3) ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
   ((2 : ℂ)⁻¹) • (X.trace • (1 : Matrix (Fin 3) (Fin 3) ℂ) - X.transpose)
 
-/-- Normalized projection `ρ_as = (1/3) V V*` onto the 3D antisymmetric subspace (Section 9.2). -/
+/-- Normalized projection `ρ_as = (1/3) V V*` onto the 3D antisymmetric subspace (Appendix C.2). -/
 noncomputable def antisymmetricState : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=
   ((3 : ℂ)⁻¹) • (wernerHolevoV * wernerHolevoVᴴ)
 
-/-- Qutrit Kraus-rank-2 channel `N(X) = (1/2) X + (1/2) U X U*` from Remark 7.2, with
-`U = diag(1, e^{2πi/3}, e^{4πi/3})`. -/
-noncomputable def remark72QutritV : Matrix (Fin 3 × Fin 2) (Fin 3) ℂ :=
-  fun p a =>
-    let ζ := Complex.exp (2 * Real.pi * Complex.I / 3)
-    if p.1 = a then
-      if p.2.val = 0 then ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)
-      else ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) * ζ ^ a.val
-    else 0
-
 end WernerHolevoObjects
 
-section ExternalHypotheses
+section RenyiQuantities
 
-/-- **Single external matrix-analytic input:** Vuong's two-row Schatten norm compression
-inequality (upper branch `p = 2r ≥ 2`, `1 ≤ r ≤ ∞`; Vuong 2026, Theorem 1.1, (1.2), §9.8). -/
+/-- Classical-quantum operator `∑_x p_x |x⟩⟨x| ⊗ τ_x`. -/
+def cqOperator {k d : ℕ} (p : Fin k → ℝ) (τ : Fin k → Matrix (Fin d) (Fin d) ℂ) :
+    Matrix (Fin k × Fin d) (Fin k × Fin d) ℂ :=
+  fun a b => if a.1 = b.1 then (p a.1 : ℂ) * τ a.1 a.2 b.2 else 0
+
+/-- Sandwiched Rényi-`α` information of an ensemble `{p_x, τ_x}`: the infimum over all states `σ` of
+`D̃_α(∑_x p_x |x⟩⟨x| ⊗ τ_x ‖ (∑_x p_x |x⟩⟨x|) ⊗ σ)`. -/
+noncomputable def ensembleRenyiInformation (α : ℝ) {k d : ℕ} (p : Fin k → ℝ)
+    (τ : Fin k → Matrix (Fin d) (Fin d) ℂ) : ℝ :=
+  sInf { u : ℝ | ∃ σ : Matrix (Fin d) (Fin d) ℂ, IsDensityMatrix σ ∧
+    SupportLe (cqOperator p τ) (cqOperator p fun _ => σ) ∧
+    u = sandwichedRenyiDiv α (cqOperator p τ) (cqOperator p fun _ => σ) }
+
+/-- Sandwiched Rényi-`α` Holevo quantity `χ_α^*(N)` for `α > 1`: the supremum of the ensemble
+information over all finite ensembles `{p_x, ρ_x}` of input states with `p_x > 0` (Eq. (6.13)). -/
+noncomputable def sandwichedHolevo (α : ℝ) {dIn dOut dE : ℕ}
+    (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ) : ℝ :=
+  sSup { u : ℝ | ∃ (k : ℕ) (p : Fin k → ℝ) (ρ : Fin k → Matrix (Fin dIn) (Fin dIn) ℂ),
+    (∀ x, 0 < p x) ∧ ∑ x, p x = 1 ∧ (∀ x, IsDensityMatrix (ρ x)) ∧
+    u = ensembleRenyiInformation α p fun x => cpApply V (ρ x) }
+
+/-- Sandwiched Rényi-`α` divergence radius of a channel, `inf_σ sup_ρ D̃_α(N(ρ) ‖ σ)` over all
+states `σ` and input states `ρ` (Eq. (6.15)). -/
+noncomputable def sandwichedRadius (α : ℝ) {dIn dOut dE : ℕ}
+    (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ) : ℝ :=
+  sInf { u : ℝ | ∃ σ : Matrix (Fin dOut) (Fin dOut) ℂ,
+    IsDensityMatrix σ ∧ (∀ ρ, IsDensityMatrix ρ → SupportLe (cpApply V ρ) σ) ∧
+    u = sSup { v : ℝ | ∃ ρ : Matrix (Fin dIn) (Fin dIn) ℂ,
+      IsDensityMatrix ρ ∧ v = sandwichedRenyiDiv α (cpApply V ρ) σ } }
+
+/-- The exponent `-log L_{1/(1-t)}(ρ)` for `0 ≤ t ≤ 1`, with `1/(1-t) = ∞` at `t = 1`. -/
+noncomputable def roofExponent {dA dB : ℕ}
+    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (t : ℝ) : ℝ :=
+  if t = 1 then - Real.log (concaveRoofLInfty ρ) else - Real.log (concaveRoofL (1 / (1 - t)) ρ)
+
+end RenyiQuantities
+
+section SeparableSpaces
+
+open scoped BigOperators Matrix ComplexOrder ENNReal
+open MeasureTheory
+
+variable {ι α β α' β' : Type*}
+
+/-- A state on `ℓ²(ι)`: a positive semidefinite matrix with trace `1`. The matrices of the positive
+trace-class operators of trace `1` are exactly these. -/
+def IsState (ρ : Matrix ι ι ℂ) : Prop :=
+  ρ.PosSemidef ∧ HasSum (fun i => ρ i i) 1
+
+/-- Partial trace over the right system, for matrices on countable index types. -/
+noncomputable def traceRight (ρ : Matrix (α × β) (α × β) ℂ) : Matrix α α ℂ :=
+  fun i j => ∑' k, ρ (i, k) (j, k)
+
+/-- Marginal on `A : B` of a matrix on the cut `AA' : BB'`. -/
+noncomputable def marginalFirst (ω : Matrix ((α × α') × (β × β')) ((α × α') × (β × β')) ℂ) :
+    Matrix (α × β) (α × β) ℂ :=
+  fun p q => ∑' e : α' × β', ω ((p.1, e.1), (p.2, e.2)) ((q.1, e.1), (q.2, e.2))
+
+/-- Marginal on `A' : B'` of a matrix on the cut `AA' : BB'`. -/
+noncomputable def marginalSecond (ω : Matrix ((α × α') × (β × β')) ((α × α') × (β × β')) ℂ) :
+    Matrix (α' × β') (α' × β') ℂ :=
+  fun p q => ∑' e : α × β, ω ((e.1, p.1), (e.2, p.2)) ((e.1, q.1), (e.2, q.2))
+
+/-- The square-summable solutions `v` of `ρ v = x v`: the eigenspace of the operator `ρ` on `ℓ²(ι)`
+for the real number `x`. -/
+def eigenspaceOf (ρ : Matrix ι ι ℂ) (x : ℝ) : Submodule ℂ (ι → ℂ) where
+  carrier := {v | Memℓp v 2 ∧ ∀ i, HasSum (fun j => ρ i j * v j) (x * v i)}
+  zero_mem' := ⟨zero_memℓp, fun i => by simp⟩
+  add_mem' := fun {v w} hv hw => ⟨hv.1.add hw.1, fun i => by
+    simpa [mul_add] using (hv.2 i).add (hw.2 i)⟩
+  smul_mem' := fun c v hv => ⟨hv.1.const_smul c, fun i => by
+    simpa [mul_left_comm] using (hv.2 i).mul_left c⟩
+
+/-- Von Neumann entropy `S(ρ) = -∑ x log x ∈ [0, ∞]` in nats, the sum over the eigenvalues `x` of
+`ρ`, each as often as the dimension of its eigenspace. -/
+noncomputable def entropy (ρ : Matrix ι ι ℂ) : ℝ≥0∞ :=
+  ∑' x : ℝ, (Module.finrank ℂ (eigenspaceOf ρ x) : ℝ≥0∞) * ENNReal.ofReal (Real.negMulLog x)
+
+/-- `μ` is a Borel probability measure on the unit vectors `ψ` of `ℓ²(ι)`, and the barycenter of the
+pure states `|ψ⟩⟨ψ|` is `ρ`. The paper takes measures on the projectors `P`, which gives the same
+infima and suprema, because `P ↦ P e_i / √P_ii` with the first `i` such that `P_ii ≠ 0` is a Borel
+function. The Borel sets of the unit sphere are those of the product `ι → ℂ`, as `ι` is countable.
+-/
+structure Represents (μ : Measure (ι → ℂ)) (ρ : Matrix ι ι ℂ) : Prop where
+  prob : IsProbabilityMeasure μ
+  unit : ∀ᵐ ψ ∂μ, HasSum (fun i => ‖ψ i‖ ^ 2) 1
+  barycenter : ∀ i j, ∫ ψ, ψ i * star (ψ j) ∂μ = ρ i j
+
+/-- The measure convex roof `E_F^c(ρ) = inf ∫ S(Tr_B |ψ⟩⟨ψ|) dμ(ψ) ∈ [0, ∞]` over all Borel
+probability measures `μ` on pure states with barycenter `ρ` (Shirokov 2010; Eq. (B.1)). -/
+noncomputable def formationRoof (ρ : Matrix (α × β) (α × β) ℂ) : ℝ≥0∞ :=
+  ⨅ (μ : Measure (α × β → ℂ)) (_ : Represents μ ρ),
+    ∫⁻ ψ, entropy (traceRight (pureProj ψ)) ∂μ
+
+/-- The Schatten norm of the order `r ∈ [1, ∞]` of a state `ρ`: `(∑ x ^ r) ^ (1 / r)` over the
+eigenvalues `x` with their multiplicities, and the largest eigenvalue for `r = ∞`. -/
+noncomputable def stateNorm (r : ℝ≥0∞) (ρ : Matrix ι ι ℂ) : ℝ≥0∞ :=
+  if r = ⊤ then ⨆ (x : ℝ) (_ : Module.finrank ℂ (eigenspaceOf ρ x) ≠ 0), ENNReal.ofReal x
+  else (∑' x : ℝ, (Module.finrank ℂ (eigenspaceOf ρ x) : ℝ≥0∞) * ENNReal.ofReal x ^ r.toReal) ^
+    (1 / r.toReal)
+
+/-- The norm roof `L_r(ρ) = sup ∫ ‖Tr_B |ψ⟩⟨ψ|‖_r dμ(ψ)` over all Borel probability measures `μ` on
+pure states with barycenter `ρ` (Eq. (B.8)). -/
+noncomputable def normRoof (r : ℝ≥0∞) (ρ : Matrix (α × β) (α × β) ℂ) : ℝ≥0∞ :=
+  ⨆ (μ : Measure (α × β → ℂ)) (_ : Represents μ ρ),
+    ∫⁻ ψ, stateNorm r (traceRight (pureProj ψ)) ∂μ
+
+/-- Partial trace over the left system, for matrices on countable index types. -/
+noncomputable def traceLeft (ρ : Matrix (α × β) (α × β) ℂ) : Matrix β β ℂ :=
+  fun i j => ∑' k, ρ (k, i) (k, j)
+
+/-- The state `ρ^{⊗n}` on the cut `Aⁿ : Bⁿ`. -/
+def tensorPower (ρ : Matrix (α × β) (α × β) ℂ) (n : ℕ) :
+    Matrix ((Fin n → α) × (Fin n → β)) ((Fin n → α) × (Fin n → β)) ℂ :=
+  fun p q => ∏ m, ρ (p.1 m, p.2 m) (q.1 m, q.2 m)
+
+open scoped Classical in
+/-- The trace norm `‖M‖₁ ∈ [0, ∞]`: the supremum of the trace norms of the finite blocks of `M`. -/
+noncomputable def traceNorm (M : Matrix ι ι ℂ) : ℝ≥0∞ :=
+  ⨆ s : Finset ι, ENNReal.ofReal
+    (schattenNorm 1 (M.submatrix (fun i : s => (i : ι)) fun i : s => (i : ι)))
+
+/-! ### Local operations and classical communication
+
+The definitions follow Section 2.2 of Yamasaki, Kuroiwa, Hayden and Lami, arXiv:2401.09554. A
+protocol starts with the maximally entangled state `Φ_k`. All spaces are `ℓ²` spaces of countable
+index types, also between two rounds. -/
+
+section Protocols
+
+variable {α₀ β₀ α β α' β' X Y : Type}
+
+/-- The Kraus operators `K y` of a local measurement with countably many outcomes `y`:
+`∑ K_y* K_y = 1`, entry by entry. -/
+def IsInstrument (K : Y → Matrix α' α ℂ) : Prop :=
+  (∀ i, HasSum (fun p : Y × α' => ‖K p.1 p.2 i‖ ^ 2) 1) ∧
+    ∀ i j, i ≠ j → HasSum (fun p : Y × α' => K p.1 p.2 i * star (K p.1 p.2 j)) 0
+
+/-- The vector `(K ⊗ 1) v`. -/
+noncomputable def actFirst (K : Matrix α' α ℂ) (v : α × β → ℂ) : α' × β → ℂ :=
+  fun p => ∑' a, K p.1 a * v (a, p.2)
+
+/-- The vector `(1 ⊗ L) v`. -/
+noncomputable def actSecond (L : Matrix β' β ℂ) (v : α × β → ℂ) : α × β' → ℂ :=
+  fun p => ∑' b, L p.2 b * v (p.1, b)
+
+/-- The maximally entangled unit vector `Φ_k` of Schmidt rank `k ≥ 1`. -/
+noncomputable def maxEntangled (k : ℕ) : Fin k × Fin k → ℂ :=
+  fun p => if p.1 = p.2 then ((Real.sqrt k : ℝ) : ℂ)⁻¹ else 0
+
+/-- The families `v` of vectors that Alice and Bob can reach from the pure state `ψ` in finitely
+many rounds. In each round one of them measures, with Kraus operators that depend on all former
+outcomes `x`, and tells the other one the outcome `y`. The outcome `x` has the probability `‖v x‖²`.
+If this is positive, it leaves the state `v x / ‖v x‖`. A local channel is a measurement whose
+outcome nobody uses later. The outcomes may be renamed. -/
+inductive Reachable (ψ : α₀ × β₀ → ℂ) : {α β X : Type} → (X → α × β → ℂ) → Prop
+  | start : Reachable ψ fun _ : Unit => ψ
+  | rename {α β X X' : Type} {v : X → α × β → ℂ} (h : Reachable ψ v) (e : X' ≃ X) :
+      Reachable ψ fun x => v (e x)
+  | alice {α β X α' Y : Type} [Countable α'] [Countable Y] {v : X → α × β → ℂ}
+      (h : Reachable ψ v) (K : X → Y → Matrix α' α ℂ) (hK : ∀ x, IsInstrument (K x)) :
+      Reachable ψ fun z : X × Y => actFirst (K z.1 z.2) (v z.1)
+  | bob {α β X β' Y : Type} [Countable β'] [Countable Y] {v : X → α × β → ℂ}
+      (h : Reachable ψ v) (L : X → Y → Matrix β' β ℂ) (hL : ∀ x, IsInstrument (L x)) :
+      Reachable ψ fun z : X × Y => actSecond (L z.1 z.2) (v z.1)
+
+/-- The mean state `∑ |v_x⟩⟨v_x|` of a family of vectors. -/
+noncomputable def meanState (v : X → α × β → ℂ) : Matrix (α × β) (α × β) ℂ :=
+  fun p q => ∑' x, v x p * star (v x q)
+
+/-- The classes of protocols: one-way from Alice to Bob, one-way from Bob to Alice, and finitely
+many rounds in both directions. The source also allows limits of such protocols (LOCC). The cost is
+the same (Yamasaki, Kuroiwa, Hayden and Lami, Lemma 6). -/
+inductive Communication
+  | aliceToBob
+  | bobToAlice
+  | twoWay
+
+/-- `ω` is the output of a protocol of the given class that starts with `Φ_k`. In a one-way protocol
+the first party measures and tells the outcome `y`, and the other one applies a channel that depends
+on `y`. -/
+def Prepares (k : ℕ) (ω : Matrix (α × β) (α × β) ℂ) : Communication → Prop
+  | .aliceToBob => ∃ (Y Z : Type) (_ : Countable Y) (_ : Countable Z) (K : Y → Matrix α (Fin k) ℂ)
+      (L : Y → Z → Matrix β (Fin k) ℂ), IsInstrument K ∧ (∀ y, IsInstrument (L y)) ∧
+      ω = meanState fun z : Y × Z => actSecond (L z.1 z.2) (actFirst (K z.1) (maxEntangled k))
+  | .bobToAlice => ∃ (Y Z : Type) (_ : Countable Y) (_ : Countable Z) (L : Y → Matrix β (Fin k) ℂ)
+      (K : Y → Z → Matrix α (Fin k) ℂ), IsInstrument L ∧ (∀ y, IsInstrument (K y)) ∧
+      ω = meanState fun z : Y × Z => actFirst (K z.1 z.2) (actSecond (L z.1) (maxEntangled k))
+  | .twoWay => ∃ (X : Type) (v : X → α × β → ℂ), Reachable (maxEntangled k) v ∧ ω = meanState v
+
+/-- The entanglement cost of `ρ` in nats for a class of protocols: the infimum of `r log 2` over the
+rates `r > 0` such that `⌊r n⌋` ebits, the state `Φ_k` with `k = 2 ^ ⌊r n⌋`, prepare `ρ^{⊗n}` with
+an error in trace norm that tends to `0`. It is `∞` if there is no such rate. -/
+noncomputable def dilutionCost (c : Communication) (ρ : Matrix (α × β) (α × β) ℂ) : ℝ≥0∞ :=
+  ⨅ (r : ℝ) (_ : 0 < r) (_ : Filter.Tendsto (fun n : ℕ => ⨅ (ω) (_ : Prepares (2 ^ ⌊r * n⌋₊) ω c),
+    traceNorm (ω - tensorPower ρ n)) Filter.atTop (nhds 0)), ENNReal.ofReal (r * Real.log 2)
+
+/-- `ψ` is a purification of `ρ`, a vector of `ℓ²(ι × ℕ)` with the reduced matrix `ρ`. -/
+def IsPurification {ι : Type} (ψ : ι × ℕ → ℂ) (ρ : Matrix ι ι ℂ) : Prop :=
+  ∀ i j, HasSum (fun n => ψ (i, n) * star (ψ (j, n))) (ρ i j)
+
+/-- The squared Uhlmann fidelity `F(ρ, ω)`: the supremum of `|⟨ψ, φ⟩|²` over the purifications `ψ`
+of `ρ` and `φ` of `ω`. In finite dimension this is `‖√ρ √ω‖₁²` (Uhlmann's theorem). -/
+noncomputable def squaredFidelity {ι : Type} (ρ ω : Matrix ι ι ℂ) : ℝ≥0∞ :=
+  ⨆ (ψ : ι × ℕ → ℂ) (φ : ι × ℕ → ℂ) (_ : IsPurification ψ ρ) (_ : IsPurification φ ω),
+    ENNReal.ofReal (‖∑' p, star (ψ p) * φ p‖ ^ 2)
+
+/-- `F_ρ^*(n, k)`: the supremal squared fidelity to `ρ^{⊗n}` of the outputs of the protocols with
+finitely many rounds in both directions that start with the state `Φ_k`. -/
+noncomputable def dilutionFidelity (ρ : Matrix (α × β) (α × β) ℂ) (n k : ℕ) : ℝ≥0∞ :=
+  ⨆ (ω : Matrix ((Fin n → α) × (Fin n → β)) ((Fin n → α) × (Fin n → β)) ℂ)
+    (_ : Prepares k ω .twoWay), squaredFidelity (tensorPower ρ n) ω
+
+end Protocols
+
+/-- The order `1 / (1 - t) ∈ [1, ∞]` of the norm that belongs to the slope `t ∈ [0, 1]`. -/
+noncomputable def dilutionOrder (t : ℝ) : ℝ≥0∞ := (ENNReal.ofReal (1 - t))⁻¹
+
+end SeparableSpaces
+
+section Codes
+
+open scoped BigOperators Matrix ComplexOrder Topology
+open Filter
+
+variable {dA dB dE : ℕ}
+
+/-- A code for `n` uses of the channel `N(X) = Tr_E(V X V*)`: for each message a state of all `n`
+inputs, which may be entangled, and one measurement of all `n` outputs together. -/
+structure Code (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) (n : ℕ) where
+  messages : ℕ
+  messages_pos : 0 < messages
+  encoding : Fin messages → Matrix (Fin (dA ^ n)) (Fin (dA ^ n)) ℂ
+  encoding_state : ∀ m, IsDensityMatrix (encoding m)
+  decoding : Fin messages → Matrix (Fin (dB ^ n)) (Fin (dB ^ n)) ℂ
+  decoding_pos : ∀ m, (decoding m).PosSemidef
+  decoding_sum : ∑ m, decoding m = 1
+
+namespace Code
+
+variable {V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ} {n : ℕ}
+
+/-- The mean probability of a wrong message, over equiprobable messages. -/
+noncomputable def errorProb (C : Code V n) : ℝ :=
+  1 - (∑ m, (C.decoding m * cpApply (cpTensorPow V n) (C.encoding m)).trace.re) / C.messages
+
+/-- The energy `Tr(H^{(n)} ρ_m)` of a codeword. -/
+noncomputable def energy (H : Matrix (Fin dA) (Fin dA) ℂ) (C : Code V n) (m : Fin C.messages) : ℝ :=
+  (additiveHamPow H n * C.encoding m).trace.re
+
+/-- Every codeword has at most the energy `n E`. -/
+def MeetsBudget (H : Matrix (Fin dA) (Fin dA) ℂ) (E : ℝ) (C : Code V n) : Prop :=
+  ∀ m, C.energy H m ≤ n * E
+
+/-- The mean energy of the codewords is at most `n E`. -/
+def MeetsMeanBudget (H : Matrix (Fin dA) (Fin dA) ℂ) (E : ℝ) (C : Code V n) : Prop :=
+  (∑ m, C.energy H m) / C.messages ≤ n * E
+
+end Code
+
+/-- `R` (nats per use) is an achievable rate for the codes with the property `P`: there are such
+codes for all `n` whose error tends to `0` and whose rates have a lower limit of at least `R`. -/
+def IsAchievableRate (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) (P : ∀ n, Code V n → Prop) (R : ℝ) :
+    Prop :=
+  ∃ C : ∀ n, Code V n, (∀ n, P n (C n)) ∧ Tendsto (fun n => (C n).errorProb) atTop (𝓝 0) ∧
+    ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, R - ε ≤ Real.log (C n).messages / n
+
+/-- The capacity: the supremum of the achievable rates for the codes with the property `P`. -/
+noncomputable def codingCapacity (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ)
+    (P : ∀ n, Code V n → Prop) : ℝ := sSup { R : ℝ | IsAchievableRate V P R }
+
+/-- `P_s^*(n, R)`: the supremum of the mean success probabilities of the codes for `n` uses of the
+channel with at least `⌈e ^ (n R)⌉` messages. -/
+noncomputable def bestSuccess (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) (n : ℕ) (R : ℝ) : ℝ :=
+  sSup { p : ℝ | ∃ C : Code V n, ⌈Real.exp (n * R)⌉₊ ≤ C.messages ∧ p = 1 - C.errorProb }
+
+/-- The classical capacity by codes, without a budget. -/
+noncomputable def operationalCapacity (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) : ℝ :=
+  codingCapacity V fun _ _ => True
+
+end Codes
+
+section Simulations
+
+open scoped ENNReal Topology
+open Filter
+
+/-- The families of Kraus operators `A x ⊗ B x` of the LOCC protocols between Alice and Bob, who
+start with the spaces `ℂ^α₀` and `ℂ^β₀` (Berta, Brandão, Christandl and Wehner 2013, Definitions 5,
+10 and 11). The number of rounds is any finite one. The source says that its Theorem 12 holds for
+one-way protocols too, so the cost is the same. The rounds are those of `Reachable`. -/
+inductive LoccProtocol {α₀ β₀ : Type} [DecidableEq α₀] [DecidableEq β₀] :
+    {α β X : Type} → (X → Matrix α α₀ ℂ) → (X → Matrix β β₀ ℂ) → Prop
+  | start : LoccProtocol (fun _ : Unit => (1 : Matrix α₀ α₀ ℂ)) fun _ : Unit => (1 : Matrix β₀ β₀ ℂ)
+  | rename {α β X X' : Type} {A : X → Matrix α α₀ ℂ} {B : X → Matrix β β₀ ℂ} (h : LoccProtocol A B)
+      (e : X' ≃ X) : LoccProtocol (fun x => A (e x)) (fun x => B (e x))
+  | alice {α β X α' Y : Type} [Fintype α] [DecidableEq α] [Fintype α'] [Fintype X] [Fintype Y]
+      {A : X → Matrix α α₀ ℂ} {B : X → Matrix β β₀ ℂ} (h : LoccProtocol A B)
+      (K : X → Y → Matrix α' α ℂ) (hK : ∀ x, ∑ y, (K x y)ᴴ * K x y = 1) :
+      LoccProtocol (fun z : X × Y => K z.1 z.2 * A z.1) (fun z : X × Y => B z.1)
+  | bob {α β X β' Y : Type} [Fintype β] [DecidableEq β] [Fintype β'] [Fintype X] [Fintype Y]
+      {A : X → Matrix α α₀ ℂ} {B : X → Matrix β β₀ ℂ} (h : LoccProtocol A B)
+      (L : X → Y → Matrix β' β ℂ) (hL : ∀ x, ∑ y, (L x y)ᴴ * L x y = 1) :
+      LoccProtocol (fun z : X × Y => A z.1) (fun z : X × Y => L z.1 z.2 * B z.1)
+
+variable {dA dB dE : ℕ}
+
+/-- The channel with the Stinespring operator `W` is `ρ ↦ Λ(ρ ⊗ Φ_k)` for an LOCC protocol `Λ` and
+the maximally entangled state `Φ_k` of Schmidt rank `k`. Alice has the input and her half of `Φ_k`,
+and no output at the end. Bob has his half of `Φ_k` and the output. The environment of `W` is the
+register of the outcomes `x`: the entry `W (b, x) a` is `⟨b| (A x ⊗ B x) |a, Φ_k⟩`. -/
+def IsLoccSimulation (k : ℕ) {m : ℕ} (W : Matrix (Fin dB × Fin m) (Fin dA) ℂ) : Prop :=
+  ∃ (A : Fin m → Matrix Unit (Fin dA × Fin k) ℂ) (B : Fin m → Matrix (Fin dB) (Fin k) ℂ),
+    LoccProtocol A B ∧ ∀ b x a,
+      W (b, x) a = ((Real.sqrt k : ℝ) : ℂ)⁻¹ * ∑ i, A x () (a, i) * B x b i
+
+/-- The distance `‖N_V - N_W‖_◇` of two channels in the diamond norm: the supremum of
+`‖((N_V - N_W) ⊗ I_r)(X)‖₁` over all `r` and all `X` with `‖X‖₁ ≤ 1`. -/
+noncomputable def diamondDistance {dE' : ℕ} (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ)
+    (W : Matrix (Fin dB × Fin dE') (Fin dA) ℂ) : ℝ≥0∞ :=
+  ⨆ (r : ℕ) (X : Matrix (Fin dA × Fin r) (Fin dA × Fin r) ℂ) (_ : schattenNorm 1 X ≤ 1),
+    ENNReal.ofReal (schattenNorm 1 (channelWithRef V X - channelWithRef W X))
+
+/-- The rate `r` (nats per use) is enough to simulate many parallel uses of the channel: there are
+LOCC simulations of `N^{⊗n}` with the states `Φ_{k n}` whose errors in the diamond norm tend to `0`,
+and the upper limit of `log (k n) / n` is at most `r`. -/
+def IsSimulationRate (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) (r : ℝ) : Prop :=
+  ∃ (k m : ℕ → ℕ) (W : ∀ n, Matrix (Fin (dB ^ n) × Fin (m n)) (Fin (dA ^ n)) ℂ),
+    (∀ n, 0 < k n ∧ IsLoccSimulation (k n) (W n)) ∧
+    Tendsto (fun n => diamondDistance (cpTensorPow V n) (W n)) atTop (𝓝 0) ∧
+    ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, Real.log (k n) ≤ n * (r + ε)
+
+/-- The parallel simulation cost `E_C^par(N)` in nats: the infimum of the rates that are enough. -/
+noncomputable def parallelSimulationCost (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ) : ℝ≥0∞ :=
+  ⨅ (r : ℝ) (_ : 0 ≤ r) (_ : IsSimulationRate V r), ENNReal.ofReal r
+
+end Simulations
+
+section CitedInputs
+
+open scoped ENNReal Topology
+open Filter
+
+/-- Cited input 1: Vuong's two-row Schatten norm compression inequality `‖T‖_p ≤ ‖C_p(T)‖_p`
+for `p = 2r`, `1 ≤ r ≤ ∞` (Vuong 2026, Theorem 1.1, the branch `2 ≤ p ≤ ∞`), for blocks of equal
+size. A theorem that uses it has it as a hypothesis. -/
 def VuongTwoRowCompression : Prop :=
   ∀ (m n N : ℕ) (T : Matrix (Fin 2 × Fin m) (Fin N × Fin n) ℂ),
-    (∀ r : ℝ, 1 ≤ r →
-      schattenNorm (2 * r) T ≤
-        schattenNorm (2 * r) (fun (i : Fin 2) (j : Fin N) =>
-          (schattenNorm (2 * r) (fun a b => T (i, a) (j, b)) : ℂ))) ∧
-    (schattenInftyNorm T ≤
-      schattenInftyNorm (fun (i : Fin 2) (j : Fin N) =>
-        (schattenInftyNorm (fun a b => T (i, a) (j, b)) : ℂ)))
+    (∀ r : ℝ, 1 ≤ r → schattenNorm (2 * r) T ≤
+      schattenNorm (2 * r) (fun (i : Fin 2) (j : Fin N) =>
+        (schattenNorm (2 * r) (fun a b => T (i, a) (j, b)) : ℂ))) ∧
+    (schattenInftyNorm T ≤ schattenInftyNorm (fun (i : Fin 2) (j : Fin N) =>
+      (schattenInftyNorm (fun a b => T (i, a) (j, b)) : ℂ)))
 
-/-- Regularization theorem of Hayden--Horodecki--Terhal (2001, Theorem 1) for finite-dimensional
-asymptotic LOCC entanglement cost `E_C(ω) = lim_{n → ∞} n⁻¹ E_F(ω^{\otimes n})`. -/
-structure EntanglementCostRegularization where
-  EC : ∀ {dA dB : ℕ}, Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ → ℝ
-  hEC_reg : ∀ {dA dB : ℕ} (ω : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ),
-    IsDensityMatrix ω →
-    Filter.Tendsto
-      (fun n : ℕ => ((n + 1 : ℝ)⁻¹) * entanglementOfFormation (bipartiteTensorPow ω (n + 1)))
-      Filter.atTop (nhds (EC ω))
+/-- Cited input 2: `χ_α^*(N) + χ_α^*(M) ≤ χ_α^*(N ⊗ M)` for any two channels and `α > 1`
+(Beigi 2013, Theorem 12). Only Theorem 1.4 uses it, as a hypothesis. -/
+def BeigiSuperadditivity : Prop :=
+  ∀ (α : ℝ), 1 < α →
+    ∀ {dIn dOut dE dIn' dOut' dE' : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
+      (W : Matrix (Fin dOut' × Fin dE') (Fin dIn') ℂ), IsCPTP V → IsCPTP W → 0 < dIn → 0 < dIn' →
+      sandwichedHolevo α V + sandwichedHolevo α W ≤ sandwichedHolevo α (cpTensorFin V W)
 
-/-- Holevo--Schumacher--Westmoreland (1998) operational classical capacity interface for
-finite-dimensional quantum channels (unconstrained regularization plus energy-constrained
-weak converse and random-coding achievability). -/
-structure HolevoCodingInterface where
-  /-- Operational unconstrained unassisted classical capacity `C(V)`. -/
-  C : ∀ {dIn dOut dE : ℕ}, Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ → ℝ
-  /-- HSW regularization `C(V) = lim_{n → ∞} n⁻¹ χ(V^{\otimes n})`. -/
-  hC_reg : ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ),
-    IsCPTP V → 0 < dIn →
-    Filter.Tendsto
-      (fun n : ℕ => ((n + 1 : ℝ)⁻¹) * holevoCap (cpTensorPow V (n + 1)))
-      Filter.atTop (nhds (C V))
-  /-- Operational energy-constrained classical capacity `C(V; H, E)`. -/
-  CE : ∀ {dIn dOut dE : ℕ},
-    Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ → Matrix (Fin dIn) (Fin dIn) ℂ → ℝ → ℝ
-  /-- Weak converse (Fano + Holevo bound from Beigi 2013 data processing): if every `n`-use
-  average state satisfying per-use budget `E` has `χ(V^{\otimes n}, ρ) ≤ n B`, then
-  `CE V H E ≤ B`. -/
-  hCE_converse : ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
-    (H : Matrix (Fin dIn) (Fin dIn) ℂ) (E B : ℝ),
-    IsCPTP V → 0 < dIn → H.IsHermitian → minEig H ≤ E →
-    (∀ (n : ℕ) (ρ : Matrix (Fin (dIn ^ (n + 1))) (Fin (dIn ^ (n + 1))) ℂ),
-      IsDensityMatrix ρ →
-      ((additiveHamPow H (n + 1)) * ρ).trace.re ≤ (n + 1 : ℝ) * E →
-      holevoAt (cpTensorPow V (n + 1)) ρ ≤ (n + 1 : ℝ) * B) →
-    CE V H E ≤ B
-  /-- Ground-subspace achievability (`E = E_min(H)`): HSW restricted to `ker(H - E_min I)`. -/
-  hCE_achiev_min : ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
-    (H : Matrix (Fin dIn) (Fin dIn) ℂ),
-    IsCPTP V → 0 < dIn → H.IsHermitian →
-    holevoCapConstrained V H (minEig H) ≤ CE V H (minEig H)
-  /-- Interior strict-slack achievability (`E > E_min(H)`): for any `δ ∈ (0, E - E_min(H))`,
-  random coding + expurgation achieves `χ(V; H, E - δ)`. -/
-  hCE_achiev_slack : ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
-    (H : Matrix (Fin dIn) (Fin dIn) ℂ) (E δ : ℝ),
-    IsCPTP V → 0 < dIn → H.IsHermitian → 0 < δ → minEig H ≤ E - δ →
-    holevoCapConstrained V H (E - δ) ≤ CE V H E
-
-/-- Interface for sandwiched Rényi-`α` Holevo information (`α > 1`) and the classical
-strong-converse exponent (Mosonyi--Ogawa 2018, Beigi 2013, Cheng--Tomamichel 2026). -/
-structure SandwichedRenyiInterface where
-  /-- One-shot sandwiched Rényi-`α` Holevo quantity `χ_α^*(V)` (Eq. (6.13)). -/
-  chiStar : ℝ → ∀ {dIn dOut dE : ℕ}, Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ → ℝ
-  /-- Regularized Rényi-`α` classical capacity `C_α(V) = lim n⁻¹ χ_α^*(V^{\otimes n})`. -/
-  CAlpha : ℝ → ∀ {dIn dOut dE : ℕ}, Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ → ℝ
-  /-- Operational unconstrained classical strong-converse exponent `E_{sc,c}(R, V)`. -/
-  Esc : ℝ → ∀ {dIn dOut dE : ℕ}, Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ → ℝ
-  /-- Radius representation with full-rank upper bound (Mosonyi--Ogawa 2018, Prop. IV.2
-  and Lemma III.26(1)): `χ_α^*(V) = inf_{σ > 0} sup_ρ D̃_α(V(ρ) ‖ σ)`. -/
-  hChiStar_radius : ∀ (α : ℝ), 1 < α →
+/-- Cited input 3: `χ_α^*(N)` is the divergence radius of the image of `N`, for every channel
+and `α > 1` (Mosonyi and Ogawa 2017, Proposition IV.2). Only Theorem 1.4 uses it, as a
+hypothesis. -/
+def MosonyiOgawaRadius : Prop :=
+  ∀ (α : ℝ), 1 < α →
     ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ),
-      IsCPTP V → 0 < dIn →
-      chiStar α V =
-        sInf { u : ℝ | ∃ σ : Matrix (Fin dOut) (Fin dOut) ℂ,
-          IsDensityMatrix σ ∧ σ.PosDef ∧
-          u = sSup { v : ℝ | ∃ ρ : Matrix (Fin dIn) (Fin dIn) ℂ,
-            IsDensityMatrix ρ ∧ v = sandwichedRenyiDivFullRank α (cpApply V ρ) σ } }
-  /-- Superadditivity of `χ_α^*` on tensor products (Beigi 2013, Theorems 11 and 12). -/
-  hChiStar_superadd : ∀ (α : ℝ), 1 < α →
-    ∀ {dIn dOut dE dIn' dOut' dE' : ℕ}
-      (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
-      (W : Matrix (Fin dOut' × Fin dE') (Fin dIn') ℂ),
-      IsCPTP V → IsCPTP W → 0 < dIn → 0 < dIn' →
-      chiStar α V + chiStar α W ≤ chiStar α (cpTensorFin V W)
-  /-- Monotonicity `χ(V) ≤ χ_α^*(V)` for all `α > 1` (monotonicity of `D̃_α` in `α`). -/
-  hChiStar_ge_holevo : ∀ (α : ℝ), 1 < α →
-    ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ),
-      IsCPTP V → 0 < dIn → holevoCap V ≤ chiStar α V
-  /-- Regularized capacity limit `C_α(V) = lim_{n → ∞} n⁻¹ χ_α^*(V^{\otimes n})`. -/
-  hCAlpha_reg : ∀ (α : ℝ), 1 < α →
-    ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ),
-      IsCPTP V → 0 < dIn →
-      Filter.Tendsto
-        (fun n : ℕ => ((n + 1 : ℝ)⁻¹) * chiStar α (cpTensorPow V (n + 1)))
-        Filter.atTop (nhds (CAlpha α V))
-  /-- Cheng--Tomamichel (2026, Theorem 5): exact regularized strong-converse exponent
-  `E_{sc,c}(R, V) = sup_{α > 1} ((α - 1)/α)(R - C_α(V))`. -/
-  hEsc_formula : ∀ (R : ℝ), 0 ≤ R →
-    ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ),
-      IsCPTP V → 0 < dIn →
-      Esc R V = sSup { u : ℝ | ∃ α : ℝ, 1 < α ∧ u = ((α - 1) / α) * (R - CAlpha α V) }
+      IsCPTP V → 0 < dIn → sandwichedHolevo α V = sandwichedRadius α V
 
-/-- Interface for the LOCC entanglement dilution strong-converse exponent (Gao--Adesso 2026,
-Eq. (3) and Supplemental Material (S52), (S56)--(S57)). -/
-structure DilutionExponentInterface where
-  /-- Operational LOCC dilution strong-converse exponent `E_dil(ρ, R)`. -/
-  Edil : ∀ {dA dB : ℕ}, Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ → ℝ → ℝ
-  /-- Regularized intercept `a(t) = lim_{n → ∞} -n⁻¹ log L_{1/(1-t)}(ρ^{\otimes n})`. -/
-  aReg : ∀ {dA dB : ℕ}, Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ → ℝ → ℝ
-  haReg_zero : ∀ {dA dB : ℕ} (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ),
-    IsDensityMatrix ρ → aReg ρ 0 = 0
-  haReg_finite : ∀ {dA dB : ℕ} (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (t : ℝ),
-    IsDensityMatrix ρ → 0 < t → t < 1 →
-    Filter.Tendsto
-      (fun n : ℕ =>
-        - ((n + 1 : ℝ)⁻¹) * Real.log (concaveRoofL (1 / (1 - t)) (bipartiteTensorPow ρ (n + 1))))
-      Filter.atTop (nhds (aReg ρ t))
-  haReg_one : ∀ {dA dB : ℕ} (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ),
-    IsDensityMatrix ρ →
-    Filter.Tendsto
-      (fun n : ℕ =>
-        - ((n + 1 : ℝ)⁻¹) * Real.log (concaveRoofLInfty (bipartiteTensorPow ρ (n + 1))))
-      Filter.atTop (nhds (aReg ρ 1))
-  hEdil_formula : ∀ {dA dB : ℕ} (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (R : ℝ),
-    IsDensityMatrix ρ → 0 ≤ R →
-    Edil ρ R = sSup { u : ℝ | ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ u = aReg ρ t - t * R }
+/-- Cited input 4: if one of the two marginal entropies of a state `ρ` on separable spaces is
+finite, then for each class of protocols the entanglement cost is `lim_n n⁻¹ E_F^c(ρ^{⊗n})`
+(Yamasaki, Kuroiwa, Hayden and Lami, arXiv:2401.09554v2, Theorem 7). Theorems 1.1 (3) and 1.7 (2)
+use it, as a hypothesis. -/
+def DilutionCostTheorem : Prop :=
+  ∀ (α β : Type) [Countable α] [Countable β] (ρ : Matrix (α × β) (α × β) ℂ), IsState ρ →
+    entropy (traceRight ρ) ≠ ⊤ ∨ entropy (traceLeft ρ) ≠ ⊤ → ∀ c : Communication,
+      Tendsto (fun n : ℕ => formationRoof (tensorPower ρ n) / n) atTop (𝓝 (dilutionCost c ρ))
 
-/-- Interface for parallel LOCC channel simulation cost (Berta--Brandão--Christandl--Wehner
-2015, Theorem 12 and Corollary 17). -/
-structure ParallelSimCostInterface where
-  /-- Entanglement cost regularization `[HHT01]`. -/
-  ec : EntanglementCostRegularization
-  /-- Operational parallel LOCC simulation cost `E_C^{par}(V)`. -/
-  ECpar : ∀ {dIn dOut dE : ℕ}, Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ → ℝ
-  /-- Regularized formula (Eq. (7.12), `[BBCW15, Thm. 12]`). -/
-  hECpar_reg : ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ),
-    IsCPTP V → 0 < dIn →
-    Filter.Tendsto
-      (fun n : ℕ => ((n + 1 : ℝ)⁻¹) * maxChannelEoF (cpTensorPow V (n + 1)))
-      Filter.atTop (nhds (ECpar V))
-  /-- Single-copy sandwich (Eq. (7.13), `[BBCW15, Cor. 17]`). -/
-  hECpar_lower : ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
-    (ψ : Fin dIn × Fin dIn → ℂ),
-    IsCPTP V → 0 < dIn → isUnitVec ψ →
-    ec.EC (channelWithRef V (pureProj ψ)) ≤ ECpar V
-  hECpar_upper : ∀ {dIn dOut dE : ℕ} (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ),
-    IsCPTP V → 0 < dIn → ECpar V ≤ maxChannelEoF V
-  /-- Subadditivity under parallel execution (diamond-norm stability). -/
-  hECpar_subadd : ∀ {dIn dOut dE dIn' dOut' dE' : ℕ}
-    (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
-    (W : Matrix (Fin dOut' × Fin dE') (Fin dIn') ℂ),
-    IsCPTP V → IsCPTP W → 0 < dIn → 0 < dIn' →
-    ECpar (cpTensorFin V W) ≤ ECpar V + ECpar W
+/-- Cited input 5: the strong-converse exponent of a channel `N` for a rate `R ≥ 0` exists and is
+`sup_{α > 1} ((α - 1)/α)(R - C_α(N))` with `C_α(N) = lim_n n⁻¹ χ_α^*(N^{⊗n})` (Cheng and Tomamichel,
+arXiv:2609.08998, Theorem 5, there in bits). Only Theorem 1.4 uses it, as a hypothesis. -/
+def StrongConverseExponentTheorem : Prop :=
+  ∀ {dA dB dE : ℕ} (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ), IsCPTP V → 0 < dA → ∀ C : ℝ → ℝ,
+    (∀ α : ℝ, 1 < α → Tendsto (fun n : ℕ =>
+      ((n + 1 : ℝ)⁻¹) * sandwichedHolevo α (cpTensorPow V (n + 1))) atTop (𝓝 (C α))) →
+    ∀ R : ℝ, 0 ≤ R → Tendsto (fun n : ℕ => -Real.log (bestSuccess V n R) / n) atTop
+      (𝓝 (sSup { u : ℝ | ∃ α : ℝ, 1 < α ∧ u = ((α - 1) / α) * (R - C α) }))
 
-/-- Typed interface for the separable infinite-dimensional Hilbert space extension
-(Theorem 1.7 / Section 8, packaging Shirokov 2008, Yamasaki--Kuroiwa--Hayden--Lami 2024,
-Gao--Adesso 2026, and finite-rank local truncations `Λ_m`). -/
-structure SeparableHilbertSystem where
-  /-- Bipartite state on `A : B` with `dim A ≤ 2` and separable `B`. -/
-  QubitState : Type
-  /-- Arbitrary bipartite state on separable `A' : B'`. -/
-  PartnerState : Type
-  /-- Joint four-party state on `AA' : BB'`. -/
-  JointState : Type
-  /-- Marginals and product of states (including embedding a qubit state as a partner state
-  for multi-copy tensor powers). -/
-  margAB : JointState → QubitState
-  margA'B' : JointState → PartnerState
-  prodJoint : QubitState → PartnerState → JointState
-  asPartner : QubitState → PartnerState
-  prodPartner : QubitState → PartnerState → PartnerState
-  hmargAB_prod : ∀ ρ σ, margAB (prodJoint ρ σ) = ρ
-  hmargA'B'_prod : ∀ ρ σ, margA'B' (prodJoint ρ σ) = σ
-  /-- Local truncation sequences `ω_m → ω`, one-sided truncation `ρ_m → ρ` on `B`, and
-  partner truncation `σ_m → σ` on `A' B'`. -/
-  truncJoint : ℕ → JointState → JointState
-  truncQubit : ℕ → QubitState → QubitState
-  truncPartner : ℕ → PartnerState → PartnerState
-  /-- Measure convex roof `E_F^c` taking values in `[0, +∞]`. -/
-  EFcJoint : JointState → ENNReal
-  EFcQubit : QubitState → ENNReal
-  EFcPartner : PartnerState → ENNReal
-  hEFc_asPartner : ∀ ρ, EFcPartner (asPartner ρ) = EFcQubit ρ
-  hEFc_prodPartner : ∀ ρ σ, EFcPartner (prodPartner ρ σ) = EFcJoint (prodJoint ρ σ)
-  /-- `n + 1`-fold tensor powers: `powQubit n ρ` represents `ρ^{\otimes (n + 1)}`,
-  `powPartner n σ` represents `σ^{\otimes (n + 1)}`, and `powProd n ρ σ` represents
-  `(ρ ⊗ σ)^{\otimes (n + 1)}`. -/
-  powQubit : ℕ → QubitState → PartnerState
-  powPartner : ℕ → PartnerState → PartnerState
-  powProd : ℕ → QubitState → PartnerState → PartnerState
-  hpowQubit_zero : ∀ ρ, powQubit 0 ρ = asPartner ρ
-  hpowQubit_succ : ∀ n ρ, powQubit (n + 1) ρ = prodPartner ρ (powQubit n ρ)
-  /-- Reassociation of `(ρ ⊗ σ)^{\otimes (n + 1)}` into `n + 1` copies of `ρ` tensored with
-  `σ^{\otimes (n + 1)}` (iterated `prodPartner`). -/
-  hEFc_powProd_reassoc : ∀ n ρ σ,
-    EFcPartner (powProd n ρ σ) =
-      EFcPartner (Nat.iterate (prodPartner ρ) (n + 1) (powPartner n σ))
-  /-- Entanglement costs (unrestricted, forward one-way, backward one-way) in `[0, +∞]`. -/
-  ECQubit : QubitState → ENNReal
-  ECtoQubit : QubitState → ENNReal
-  ECfromQubit : QubitState → ENNReal
-  ECPartner : PartnerState → ENNReal
-  ECProd : QubitState → PartnerState → ENNReal
-  /-- Regularized measure-roof limits `E_F^{c,∞}` (`[YKHL24, Thm. 7]`). -/
-  EFcQubitReg : QubitState → ENNReal
-  EFcPartnerReg : PartnerState → ENNReal
-  EFcProdReg : QubitState → PartnerState → ENNReal
-  /-- Finite-marginal-entropy predicate `min(S(σ_{A'}), S(σ_{B'})) < ∞`. -/
-  hasFiniteMarginalEntropy : PartnerState → Prop
-  /-- Local-channel monotonicity and finite-dimensional superadditivity on truncations (Eq. (8.3)). -/
-  hEFc_local_mono : ∀ m ω, EFcJoint (truncJoint m ω) ≤ EFcJoint ω
-  hEFc_trunc_superadd : ∀ m ω,
-    EFcQubit (margAB (truncJoint m ω)) + EFcPartner (margA'B' (truncJoint m ω)) ≤
-      EFcJoint (truncJoint m ω)
-  /-- Lower semicontinuity of `E_F^c` along truncations (`[Shi08, Thm. 2(A-2)]`). -/
-  hEFc_lsc_AB : ∀ ω,
-    EFcQubit (margAB ω) ≤ Filter.liminf (fun m => EFcQubit (margAB (truncJoint m ω))) Filter.atTop
-  hEFc_lsc_A'B' : ∀ ω,
-    EFcPartner (margA'B' ω) ≤
-      Filter.liminf (fun m => EFcPartner (margA'B' (truncJoint m ω))) Filter.atTop
-  hEFc_lsc_qubit : ∀ ρ,
-    EFcQubit ρ ≤ Filter.liminf (fun m => EFcQubit (truncQubit m ρ)) Filter.atTop
-  /-- Subadditivity on product states (product of pure-state measures). -/
-  hEFc_prod_subadd : ∀ ρ σ, EFcJoint (prodJoint ρ σ) ≤ EFcQubit ρ + EFcPartner σ
-  /-- `[YKHL24, Thm. 7]`: regularization `E_C = E_{C,→} = E_{C,←} = E_F^{c,∞}` whenever at least
-  one marginal has finite entropy (always true for `ρ` since `S(ρ_A) ≤ log 2`, for `σ` under
-  `hasFiniteMarginalEntropy σ`, and for `truncQubit m ρ ⊗ σ` since both margins of `ρ_m` are finite). -/
-  hEFcQubitReg_lim : ∀ ρ,
-    Filter.Tendsto
-      (fun n : ℕ => ((n + 1 : ℕ) : ENNReal)⁻¹ * EFcPartner (powQubit n ρ))
-      Filter.atTop (nhds (EFcQubitReg ρ))
-  hEFcPartnerReg_lim : ∀ σ, hasFiniteMarginalEntropy σ →
-    Filter.Tendsto
-      (fun n : ℕ => ((n + 1 : ℕ) : ENNReal)⁻¹ * EFcPartner (powPartner n σ))
-      Filter.atTop (nhds (EFcPartnerReg σ))
-  hEFcProdReg_lim : ∀ m ρ σ, hasFiniteMarginalEntropy σ →
-    Filter.Tendsto
-      (fun n : ℕ => ((n + 1 : ℕ) : ENNReal)⁻¹ * EFcPartner (powProd n (truncQubit m ρ) σ))
-      Filter.atTop (nhds (EFcProdReg (truncQubit m ρ) σ))
-  hYKHL_qubit : ∀ ρ,
-    ECQubit ρ = EFcQubitReg ρ ∧ ECtoQubit ρ = EFcQubitReg ρ ∧ ECfromQubit ρ = EFcQubitReg ρ
-  hYKHL_partner : ∀ σ, hasFiniteMarginalEntropy σ → ECPartner σ = EFcPartnerReg σ
-  hYKHL_trunc_prod : ∀ m ρ σ, hasFiniteMarginalEntropy σ →
-    ECProd (truncQubit m ρ) σ = EFcProdReg (truncQubit m ρ) σ
-  /-- Subadditivity of `E_C` by parallel dilution protocols and local postprocessing monotonicity
-  under one-sided truncation `ρ ↦ ρ_m` on `B`. -/
-  hECProd_subadd : ∀ ρ σ, ECProd ρ σ ≤ ECQubit ρ + ECPartner σ
-  hECProd_trunc_mono : ∀ m ρ σ, ECProd (truncQubit m ρ) σ ≤ ECProd ρ σ
-  /-- Measure-roof Schatten functional `L_r` (`1 ≤ r ≤ ∞`, encoded by `t ∈ [0, 1]`). -/
-  LrQubit : ℝ → QubitState → ℝ
-  LrPartner : ℝ → PartnerState → ℝ
-  LrProd : ℝ → QubitState → PartnerState → ℝ
-  hLr_asPartner : ∀ t ρ, LrPartner t (asPartner ρ) = LrQubit t ρ
-  hLr_prodPartner : ∀ t ρ σ, LrPartner t (prodPartner ρ σ) = LrProd t ρ σ
-  hLr_pos : ∀ t ρ, 0 ≤ t → t ≤ 1 → 0 < LrQubit t ρ
-  hLr_le_one : ∀ t ρ, 0 ≤ t → t ≤ 1 → LrQubit t ρ ≤ 1
-  /-- Finite-rank multiplicativity on two-sided truncations (from Theorem 1.5(1)) and separate
-  trace-norm continuities (`[Shi08, Cor. 2]`). -/
-  hLr_trunc_finite_mult : ∀ t m ρ σ, 0 ≤ t → t ≤ 1 →
-    LrProd t (truncQubit m ρ) (truncPartner m σ) =
-      LrQubit t (truncQubit m ρ) * LrPartner t (truncPartner m σ)
-  hLr_qubit_cont : ∀ t ρ, 0 ≤ t → t ≤ 1 →
-    Filter.Tendsto (fun m => LrQubit t (truncQubit m ρ)) Filter.atTop (nhds (LrQubit t ρ))
-  hLr_partner_cont : ∀ t σ, 0 ≤ t → t ≤ 1 →
-    Filter.Tendsto (fun m => LrPartner t (truncPartner m σ)) Filter.atTop (nhds (LrPartner t σ))
-  hLr_prod_cont : ∀ t ρ σ, 0 ≤ t → t ≤ 1 →
-    Filter.Tendsto
-      (fun m => LrProd t (truncQubit m ρ) (truncPartner m σ))
-      Filter.atTop (nhds (LrProd t ρ σ))
-  /-- Regularized LOCC dilution exponent in separable spaces (`[GA26, (3), (S50), (S52), (S56)--(S57)]`). -/
-  EdilInf : QubitState → ℝ → ℝ
-  aRegInf : QubitState → ℝ → ℝ
-  haRegInf_lim : ∀ t ρ, 0 ≤ t → t ≤ 1 →
-    Filter.Tendsto
-      (fun n : ℕ => - ((n + 1 : ℝ)⁻¹) * Real.log (LrPartner t (powQubit n ρ)))
-      Filter.atTop (nhds (aRegInf ρ t))
-  hEdilInf_formula : ∀ ρ R, 0 ≤ R →
-    EdilInf ρ R = sSup { u : ℝ | ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ u = aRegInf ρ t - t * R }
-  /-- Binary-simplex upper bound `-log L_{1/(1-t)}(ρ) ≤ t E_F^c(ρ)` and right derivative at `0`
-  (Eq. (8.11)). -/
-  hEFcQubit_finite : ∀ ρ, EFcQubit ρ ≠ ⊤
-  hLr_jensen : ∀ t ρ, 0 ≤ t → t ≤ 1 →
-    - Real.log (LrQubit t ρ) ≤ t * (EFcQubit ρ).toReal
-  hLr_right_deriv : ∀ ρ,
-    Filter.Tendsto
-      (fun t : ℝ => (- Real.log (LrQubit t ρ)) / t)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (EFcQubit ρ).toReal)
+/-- Cited input 6: the parallel simulation cost of a channel `N` is
+`lim_n n⁻¹ max_ψ E_F((N^{⊗n} ⊗ I)(ψ))` (Berta, Brandão, Christandl and Wehner, arXiv:1108.5357v3,
+Theorem 12). Only Theorem 1.6 uses it, as a hypothesis. -/
+def ParallelCostTheorem : Prop :=
+  ∀ {dA dB dE : ℕ} (V : Matrix (Fin dB × Fin dE) (Fin dA) ℂ), IsCPTP V → 0 < dA →
+    Tendsto (fun n : ℕ => ENNReal.ofReal (((n + 1 : ℝ)⁻¹) * maxChannelEoF (cpTensorPow V (n + 1))))
+      atTop (𝓝 (parallelSimulationCost V))
 
-end ExternalHypotheses
+end CitedInputs
 
 end QubitAdditivity

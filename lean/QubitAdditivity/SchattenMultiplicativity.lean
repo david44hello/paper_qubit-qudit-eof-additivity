@@ -3,6 +3,7 @@ module
 
 public import Mathlib
 public import QubitAdditivity.Core
+public import QubitAdditivity.Auxiliary
 public import QubitAdditivity.TwoRowAnalysis
 public import QubitAdditivity.Matching
 public import QubitAdditivity.EntanglementOfFormation
@@ -753,7 +754,7 @@ private lemma quadForm_mul_conjTranspose' {dB dC : ℕ}
   simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.conj_mul',
     ← Complex.ofReal_pow, Complex.re_sum, Complex.ofReal_re]
 
-private lemma nuR_cpTensorFin_eq_cpTensor {dIn dOut dE dIn' dOut' dE' : ℕ}
+lemma nuR_cpTensorFin_eq_cpTensor {dIn dOut dE dIn' dOut' dE' : ℕ}
     (r : ℝ) (hr : 1 ≤ r)
     (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
     (W : Matrix (Fin dOut' × Fin dE') (Fin dIn') ℂ) :
@@ -808,7 +809,7 @@ private lemma nuR_cpTensorFin_eq_cpTensor {dIn dOut dE dIn' dOut' dE' : ℕ}
             star ((cpTensor V W *ᵥ φ) (finProdFinEquiv.symm b2, e))
       rw [hcp, schattenNorm_reindex finProdFinEquiv finProdFinEquiv _ (by linarith)]
 
-private lemma nuInfty_cpTensorFin_eq_cpTensor {dIn dOut dE dIn' dOut' dE' : ℕ}
+lemma nuInfty_cpTensorFin_eq_cpTensor {dIn dOut dE dIn' dOut' dE' : ℕ}
     (V : Matrix (Fin dOut × Fin dE) (Fin dIn) ℂ)
     (W : Matrix (Fin dOut' × Fin dE') (Fin dIn') ℂ) :
     nuInfty (cpTensorFin V W) = nuInfty (cpTensor V W) := by
@@ -1451,53 +1452,48 @@ private lemma nuR_cpTensor_le_mul_of_dOut_le_two (hVuong : VuongTwoRowCompressio
       · rw [Set.not_nonempty_iff_eq_empty.mp hne, Real.sSup_empty]
         exact mul_nonneg (nuInfty_nonneg V) (nuInfty_nonneg W)
 
-/-- Complementary Stinespring operator `V^c : α → γ × β` obtained by swapping output and
-environment factors. -/
-def swapStinespring {α β γ : Type*} (V : Matrix (β × γ) α ℂ) : Matrix (γ × β) α ℂ :=
-  fun p a => V (p.2, p.1) a
-
-lemma nuR_swapStinespring {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+lemma nuR_complementary {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     [DecidableEq β] [DecidableEq γ]
     {r : ℝ} (hr : 1 ≤ r) (V : Matrix (β × γ) α ℂ) :
-    nuR r (swapStinespring V) = nuR r V := by
+    nuR r (complementary V) = nuR r V := by
   unfold nuR
   congr 1
   ext u
   constructor <;> rintro ⟨ψ, hψ, rfl⟩ <;> refine ⟨ψ, hψ, ?_⟩
-  · have hcp : cpApply (swapStinespring V) (pureProj ψ) = ptraceL (pureProj (V *ᵥ ψ)) := by
+  · have hcp : cpApply (complementary V) (pureProj ψ) = ptraceL (pureProj (V *ᵥ ψ)) := by
       rw [cpApply_pureProj]
       ext e1 e2
-      change ∑ b : β, (swapStinespring V *ᵥ ψ) (e1, b) * star ((swapStinespring V *ᵥ ψ) (e2, b)) =
+      change ∑ b : β, (complementary V *ᵥ ψ) (e1, b) * star ((complementary V *ᵥ ψ) (e2, b)) =
         ∑ b : β, (V *ᵥ ψ) (b, e1) * star ((V *ᵥ ψ) (b, e2))
       rfl
     rw [hcp, cpApply_pureProj, schattenNorm_ptraceR_eq_ptraceL _ hr]
-  · have hcp : cpApply (swapStinespring V) (pureProj ψ) = ptraceL (pureProj (V *ᵥ ψ)) := by
+  · have hcp : cpApply (complementary V) (pureProj ψ) = ptraceL (pureProj (V *ᵥ ψ)) := by
       rw [cpApply_pureProj]
       ext e1 e2
-      change ∑ b : β, (swapStinespring V *ᵥ ψ) (e1, b) * star ((swapStinespring V *ᵥ ψ) (e2, b)) =
+      change ∑ b : β, (complementary V *ᵥ ψ) (e1, b) * star ((complementary V *ᵥ ψ) (e2, b)) =
         ∑ b : β, (V *ᵥ ψ) (b, e1) * star ((V *ᵥ ψ) (b, e2))
       rfl
     rw [hcp, cpApply_pureProj, schattenNorm_ptraceR_eq_ptraceL _ hr]
 
-lemma nuInfty_swapStinespring {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+lemma nuInfty_complementary {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     [DecidableEq β] [DecidableEq γ] (V : Matrix (β × γ) α ℂ) :
-    nuInfty (swapStinespring V) = nuInfty V := by
+    nuInfty (complementary V) = nuInfty V := by
   unfold nuInfty
   congr 1
   ext u
   constructor <;> rintro ⟨ψ, hψ, rfl⟩ <;> refine ⟨ψ, hψ, ?_⟩
-  · have hcp : cpApply (swapStinespring V) (pureProj ψ) = ptraceL (pureProj (V *ᵥ ψ)) := by
+  · have hcp : cpApply (complementary V) (pureProj ψ) = ptraceL (pureProj (V *ᵥ ψ)) := by
       rw [cpApply_pureProj]
       ext e1 e2; rfl
     rw [hcp, cpApply_pureProj, schattenInftyNorm_ptraceR_eq_ptraceL]
-  · have hcp : cpApply (swapStinespring V) (pureProj ψ) = ptraceL (pureProj (V *ᵥ ψ)) := by
+  · have hcp : cpApply (complementary V) (pureProj ψ) = ptraceL (pureProj (V *ᵥ ψ)) := by
       rw [cpApply_pureProj]
       ext e1 e2; rfl
     rw [hcp, cpApply_pureProj, schattenInftyNorm_ptraceR_eq_ptraceL]
 
-private lemma cpTensor_swapStinespring_eq {α β γ α' β' γ' : Type*}
+private lemma cpTensor_complementary_eq {α β γ α' β' γ' : Type*}
     (V : Matrix (β × γ) α ℂ) (W : Matrix (β' × γ') α' ℂ) :
-    cpTensor (swapStinespring V) (swapStinespring W) = swapStinespring (cpTensor V W) := by
+    cpTensor (complementary V) (complementary W) = complementary (cpTensor V W) := by
   ext ⟨⟨e, e'⟩, ⟨b, b'⟩⟩ ⟨a, a'⟩
   rfl
 
@@ -1887,16 +1883,16 @@ theorem thm2_all_order_schatten_multiplicativity :
       exact ⟨fun r hr => le_antisymm (hle.1 r hr) (nuR_cpTensor_ge_mul hr V W),
              le_antisymm hle.2 (nuInfty_cpTensor_ge_mul V W)⟩
     · have hle := nuR_cpTensor_le_mul_of_dOut_le_two hVuong
-        (swapStinespring V) (swapStinespring W) hdE
+        (complementary V) (complementary W) hdE
       refine ⟨fun r hr => le_antisymm ?_ (nuR_cpTensor_ge_mul hr V W),
               le_antisymm ?_ (nuInfty_cpTensor_ge_mul V W)⟩
       · have h1 := hle.1 r hr
-        rw [cpTensor_swapStinespring_eq, nuR_swapStinespring hr,
-            nuR_swapStinespring hr, nuR_swapStinespring hr] at h1
+        rw [cpTensor_complementary_eq, nuR_complementary hr,
+            nuR_complementary hr, nuR_complementary hr] at h1
         exact h1
       · have h2 := hle.2
-        rw [cpTensor_swapStinespring_eq, nuInfty_swapStinespring,
-            nuInfty_swapStinespring, nuInfty_swapStinespring] at h2
+        rw [cpTensor_complementary_eq, nuInfty_complementary,
+            nuInfty_complementary, nuInfty_complementary] at h2
         exact h2
   refine ⟨fun r hr => ⟨hnu_eq.1 r hr, by rw [nuR_cpTensorFin_eq_cpTensor r hr, hnu_eq.1 r hr]⟩,
           ⟨hnu_eq.2, by rw [nuInfty_cpTensorFin_eq_cpTensor, hnu_eq.2]⟩, ?_⟩
