@@ -1,9 +1,9 @@
 # One Local Qubit Forces Universal Additivity and Single-Letter Classical Capacities
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v5` (2026-12-24)  
+**Version:** `v6` (2026-12-24)  
 **Permanent record:** https://mathpreprints.org/ANECV.DWSAJ  
-**Preprint (Zenodo, v5):** https://doi.org/10.5281/zenodo.25567388  
+**Preprint (Zenodo, v6):** https://doi.org/10.5281/zenodo.25610827  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25243259  
 **Hexagon Math:** https://hexagonmath.org/2612.02400
 
@@ -15,7 +15,7 @@ High-dimensional quantum states and channels violate additivity of entanglement 
 
 Lean 4 source: https://github.com/david44hello/paper_qubit-qudit-eof-additivity/tree/main/lean (the main theorems are checked with lake comparator using nanoda 0.4.32). 1 of 13 checked statements (Theorem 1.8) is proved unconditionally, and 12 (Theorems 1.1–1.7, with Lemma 6.1 and the coding theorem of Appendix D.1) are proved from theorems of other authors passed as theorem inputs (not formalized in Lean, and not custom Lean axioms): all 12 from Vuong's two-row compression inequality (T. D. Vuong, 2026, a preprint), Theorems 1.1(3) and 1.7(2) also from the formula for the entanglement cost (Yamasaki, Kuroiwa, Hayden and Lami, 2025), Theorem 1.4 also from the superadditivity of χ*_α (Beigi, 2013), its formula as a divergence radius (Mosonyi and Ogawa, 2017) and, for the exponent, the regularized formula of Cheng and Tomamichel (2026, a preprint), and Theorem 1.6 also from the formula for the parallel simulation cost (Berta, Brandão, Christandl and Wehner, 2013). In Lean, "Kraus rank at most two" means that the environment of a Stinespring operator has dimension at most two. Not formalized, besides smaller remarks: the remark after Theorem 1.7 on countable ensembles, the remark in Section 6.2 on the rates with exponent zero, Remark A.2, and the numbers in the captions of Figures 1 and 4.
 
-Theorem numbers as in version 5 of the paper.
+Theorem numbers as in version 6 of the paper.
 
 Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000042&version=1
 
@@ -23,10 +23,11 @@ Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_qubit-
 
 ## Contents
 
-- `paper/goel_qubit_additivity_v5.pdf`: the paper (v5, 33 pages).
-- `paper/goel_qubit_additivity_v5.tex`: its LaTeX source.
+- `paper/goel_qubit_additivity_v6.pdf`: the paper (v6, 33 pages).
+- `paper/goel_qubit_additivity_v6.tex`: its LaTeX source.
 - `paper/fig1_qubit_additivity_landscape.pdf, paper/fig2_channel_phase_diagram.pdf, paper/fig3_single_letter_exponents.pdf, paper/fig4_werner_holevo_sharpness.pdf`: the figures.
 - `lean/`: the Lean 4 formalization.
+- To check the Lean files: install Lean with [`elan`](https://github.com/leanprover/elan), then `cd lean && bash scripts/check.sh`.
 - `SHA256SUMS`: checksums of the files.
 
 Earlier versions remain available at their tags.

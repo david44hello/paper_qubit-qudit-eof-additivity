@@ -7,7 +7,7 @@ authors:
     given-names: "Dave"
     orcid: "https://orcid.org/0009-0008-7568-1943"
 date-released: 2026-12-24
-version: "v5"
+version: "v6"
 doi: "10.5281/zenodo.25243259"
 url: "https://github.com/david44hello/paper_qubit-qudit-eof-additivity"
 keywords:
